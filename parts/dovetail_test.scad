@@ -1,0 +1,55 @@
+// =============================================================================
+// Stopped Dovetail Tolerance Test Coupon
+// Matches exact chassis floor seam geometry (7.6mm thick, 2.0mm Z-stop)
+// Prints 1 male tenon + 3 labeled female sockets (0.15, 0.20, 0.25 mm clearance)
+// =============================================================================
+
+include <../config.scad>
+use <../lib/primitives.scad>
+
+coupon_h = floor_t + 4.0;   // 7.6 mm (matches chassis seam rib thickness)
+coupon_w = 24.0;            // Width of each block in X
+coupon_d = 34.0;            // Length along Y
+tols     = [0.15, 0.20, 0.25];
+
+module male_coupon() {
+    difference() {
+        union() {
+            // Base block
+            cube([coupon_w, coupon_d, coupon_h]);
+            // Stopped dovetail tenon protruding +X, starting at dt_stop_h + dt_tol
+            translate([coupon_w, coupon_d / 2, dt_stop_h + 0.20])
+                linear_extrude(height = coupon_h - (dt_stop_h + 0.20))
+                    dovetail_2d(expand = 0);
+        }
+        // Embossed "M" label on top
+        translate([coupon_w / 2, coupon_d / 2, coupon_h - 0.6])
+            linear_extrude(height = 1.0)
+                text("M", size = 8, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
+    }
+}
+
+module female_coupon(t = 0.20) {
+    difference() {
+        // Base block
+        cube([coupon_w + dt_depth, coupon_d, coupon_h]);
+
+        // Blind stopped dovetail pocket (open at top, closed by dt_stop_h = 2.0mm at bottom)
+        translate([0, coupon_d / 2, dt_stop_h])
+            linear_extrude(height = coupon_h - dt_stop_h + 1)
+                dovetail_2d(expand = t);
+
+        // Embossed tolerance label on top
+        translate([dt_depth + coupon_w / 2, coupon_d / 2, coupon_h - 0.6])
+            linear_extrude(height = 1.0)
+                text(str(t), size = 6.5, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
+    }
+}
+
+// Print-ready plate layout: 1 male coupon on the left, 3 female sockets on the right
+male_coupon();
+
+for (i = [0 : len(tols) - 1]) {
+    translate([coupon_w + dt_depth + 14, i * (coupon_d + 8), 0])
+        female_coupon(t = tols[i]);
+}

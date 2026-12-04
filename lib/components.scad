@@ -1,0 +1,69 @@
+// =============================================================================
+// Component Ghost / Fit-Check Models (4U Compact-Depth Layout)
+// Radxa ROCK 5 ITX, ASRock CL-550B PSU (vertical), 3.5" SATA HDDs, 120mm Fans
+// =============================================================================
+
+include <../config.scad>
+
+module mock_rock5_itx() {
+    // PCB
+    color("#1b5e20", 0.9)
+    cube([itx_w, itx_d, itx_pcb_t]);
+
+    // Rear I/O block (facing FRONT, Y=0)
+    color("#b0bec5", 0.9)
+    translate([io_cutout_x_offset + 2, 0, itx_pcb_t])
+        cube([io_cutout_w - 4, 24, 38]);
+
+    // RK3588 CPU + Active Heatsink
+    color("#37474f", 0.9)
+    translate([65, 55, itx_pcb_t])
+        cube([65, 65, 32]);
+
+    // 4x SATA connectors (rear/left area)
+    color("#212121", 0.9)
+    translate([10, 125, itx_pcb_t])
+        cube([16, 36, 12]);
+
+    // 24-pin ATX power header
+    color("#eceff1", 0.9)
+    translate([152, 85, itx_pcb_t])
+        cube([12, 52, 14]);
+}
+
+module mock_asrock_cl550b() {
+    // Vertical PSU body: 86mm (X) x 140mm (Y) x 150mm (Z)
+    color("#263238", 0.85)
+    cube([psu_w, psu_d, psu_h]);
+
+    // 120mm intake fan on RIGHT face (+X)
+    color("#455a64", 0.9)
+    translate([psu_w, psu_d / 2, psu_h / 2])
+        rotate([0, 90, 0])
+            cylinder(h = 1, d = 120);
+
+    // Non-modular cable bundle exiting FRONT (-Y) into open front-right bay
+    color("#ff6f00", 0.6)
+    translate([18, -35, 15])
+        cube([32, 35, 30]);
+}
+
+module mock_hdd_35() {
+    // Vertical 3.5" HDD: 26.1 (X) x 147 (Y) x 101.6 (Z)
+    color("#546e7a", 0.85)
+    cube([hdd_w, hdd_l, hdd_h]);
+
+    // SATA data + power connector block facing FRONT (-Y) for tool-less front access!
+    color("#212121", 0.95)
+    translate([4, -14, 10])
+        cube([12, 14, 46]);
+}
+
+module mock_fan_120() {
+    color("#37474f", 0.75)
+    difference() {
+        cube([fan_size, fan_thickness, fan_size], center = true);
+        rotate([90, 0, 0])
+            cylinder(h = fan_thickness + 2, d = fan_bore_d, center = true);
+    }
+}

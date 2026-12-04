@@ -1,0 +1,107 @@
+// =============================================================================
+// Alcatraz Case - Parametric Configuration (4U Compact-Depth Layout)
+// 4U Enclosed 3D-Printed Server Case for VEVOR 2U 14" 19" Rack Shelf
+// Components: Radxa ROCK 5 ITX, ASRock CL-550B ATX PSU (vertical, front-facing),
+//             4x 3.5" SATA HDDs on front-removable sleds, 2x 120mm rear fans
+// =============================================================================
+
+$fn = 36;
+
+// --- Rack & Outer Case Envelope (4U = 177.8mm max) ---
+case_w = 432.0;        // Fits inside 19" rack shelf (~435-440mm inner width)
+case_d = 235.0;        // Compact depth! (~105mm shallower than 3U layout)
+case_h = 170.0;        // Under 4U (177.8mm)
+
+wall_t   = 3.2;        // Side/front/rear wall thickness (8x 0.4mm perimeters)
+floor_t  = 3.6;        // Bottom plate thickness
+lid_t    = 3.2;        // Top lid thickness
+corner_r = 4.0;        // Outer vertical corner fillet radius
+
+inner_w = case_w - 2 * wall_t;      // 425.6 mm
+inner_d = case_d - 2 * wall_t;      // 228.6 mm
+inner_h = case_h - floor_t - lid_t; // 163.2 mm
+
+// --- Print Split Coordinate (Only 2 Halves: 216 x 235 x 170 mm for Bambu Lab X2D) ---
+split_x = case_w / 2;  // 216.0 mm
+split_clearance = 0.2; // Fit tolerance between Left & Right halves
+
+// --- Hardwareless Dovetail Joint Parameters (stopped vertical Z-slide) ---
+dt_neck    = 12.0;     // Narrow neck width at seam
+dt_tip     = 18.0;     // Wide tip width
+dt_depth   = 10.0;     // Protrusion depth (+X into right half)
+dt_tol     = 0.20;     // Sliding clearance (tune 0.15-0.25 for Bambu X2D)
+dt_stop_h  = 2.0;      // Positive Z-stop floor thickness on chassis right half
+lid_stop_h = 1.2;      // Positive Z-stop cap thickness on lid top surface
+dt_y_pos   = [38, 118, 198]; // Y positions along the floor & lid seam
+
+// --- Fasteners & Tolerances ---
+tol         = 0.25;    // General sliding/fit tolerance
+m3_hole_d   = 3.4;     // M3 clearance hole
+m3_insert_d = 4.6;     // M3 heat-set insert hole (Voron/standard)
+m3_insert_h = 6.0;     // M3 heat-set insert depth
+m4_hole_d   = 4.4;     // M4 clearance hole (shelf & fan mounting)
+
+// --- 3.5" SATA HDD & Front-Removable Sled ---
+hdd_w = 26.1;          // Drive thickness (vertical orientation)
+hdd_h = 101.6;         // Drive width (standing vertically)
+hdd_l = 147.0;         // Drive length
+
+sled_wall   = 2.4;
+sled_gap    = 0.5;     // Clearance around drive in sled
+sled_rail_h = 3.0;     // Bottom/top rail thickness
+sled_pitch  = 33.5;    // Center-to-center bay spacing
+hdd_count   = 4;
+
+cage_wall   = 3.2;
+cage_w      = hdd_count * sled_pitch + 2 * cage_wall; // 140.4 mm
+cage_d      = 158.0;   // Depth of HDD cage
+cage_h      = hdd_h + 2 * sled_rail_h + 4.0;          // 111.6 mm
+cage_x      = wall_t + 2.0;                           // Left-aligned inside case (5.2 mm)
+cage_recess = 30.0;    // Recessed behind front door for SATA data + power plugs
+cage_y      = wall_t + cage_recess;                   // 33.2 mm from front wall
+
+// --- Radxa ROCK 5 ITX (Standard Mini-ITX, I/O facing FRONT) ---
+itx_w = 170.0;
+itx_d = 170.0;
+itx_pcb_t = 1.6;
+itx_standoff_h = 10.0;
+
+// Position ITX board in Front-Center, I/O flush with front wall
+itx_x = cage_x + cage_w + 10.0; // 155.6 mm (leaves 10mm gap to HDD cage)
+itx_y = wall_t + 1.5;           // Slight clearance behind front I/O shield
+
+// Standard Mini-ITX 4 mounting holes relative to board corner (0,0) = Front-Left
+// I/O edge is along Y=0
+itx_holes = [
+    [6.35,   33.02],   // C (near front I/O)
+    [163.83, 10.16],   // F (front-right)
+    [6.35,   165.10],  // H (rear-left)
+    [163.83, 165.10]   // J (rear-right)
+];
+
+// Standard ATX/Mini-ITX Rear I/O Shield Cutout
+io_cutout_w = 158.75;
+io_cutout_h = 44.45;
+io_cutout_x_offset = 5.6;
+
+// --- ASRock Challenger CL-550B ATX PSU (Vertical, Rear-Facing!) ---
+// Standing vertically on its 86mm side at Rear-Right:
+//   - 86mm width along X
+//   - 140mm depth along Y (AC inlet & switch on REAR panel, cables exit FRONT into open bay)
+//   - 150mm height along Z (120mm intake fan faces RIGHT wall vent)
+psu_w = 86.0;          // Along X (vertical orientation)
+psu_d = 140.0;         // Along Y
+psu_h = 150.0;         // Along Z
+psu_pad_h = 4.0;       // Anti-vibration cradle height
+
+psu_x = case_w - wall_t - psu_w - 2.0; // Right-aligned (340.8 mm, leaves ~15mm gap to ITX)
+psu_y = case_d - wall_t - psu_d;       // Flush with REAR wall!
+
+// --- Cooling Fans (2x 120mm Rear Exhaust) ---
+fan_size         = 120.0;
+fan_hole_spacing = 105.0;
+fan_thickness    = 25.0;
+fan_bore_d       = 116.0;
+
+// --- Front Panel Controls ---
+pwr_btn_d = 16.2;      // 16mm momentary power button

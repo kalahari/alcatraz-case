@@ -1,0 +1,68 @@
+// =============================================================================
+// 4-Bay Vertical 3.5" HDD Cage (Recessed Behind Front Door)
+// Features top & bottom catch notches for tool-less pinch-latch sleds
+// =============================================================================
+
+include <../config.scad>
+use <../lib/primitives.scad>
+
+module hdd_cage() {
+    bay_w = sled_pitch;
+    rail_guide_w = 2.0;
+    rail_guide_h = 3.0;
+
+    difference() {
+        union() {
+            // Left and Right outer cage walls
+            cube([cage_wall, cage_d, cage_h]);
+            translate([cage_w - cage_wall, 0, 0])
+                cube([cage_wall, cage_d, cage_h]);
+
+            // Top plate (with airflow cutouts)
+            translate([0, 0, cage_h - cage_wall])
+                cube([cage_w, cage_d, cage_wall]);
+
+            // Internal guide ribs on floor and ceiling between each bay
+            for (i = [1 : hdd_count - 1]) {
+                gx = cage_wall + i * bay_w - rail_guide_w / 2;
+                // Bottom guide rib
+                translate([gx, 0, 0])
+                    cube([rail_guide_w, cage_d, rail_guide_h]);
+                // Top guide rib
+                translate([gx, 0, cage_h - cage_wall - rail_guide_h])
+                    cube([rail_guide_w, cage_d, rail_guide_h]);
+            }
+
+            // Front top & bottom catch bars for pinch-latch teeth
+            translate([0, -5.0, cage_h - cage_wall])
+                cube([cage_w, 5.0, cage_wall]);
+            translate([0, -5.0, 0])
+                cube([cage_w, 5.0, 2.5]);
+        }
+
+        // Top airflow vents
+        for (i = [0 : hdd_count - 1]) {
+            bx = cage_wall + i * bay_w + bay_w / 2;
+            translate([bx, cage_d / 2, cage_h - cage_wall / 2])
+                slot_vent(bay_w - 8, cage_d - 28, slot_w = 4.0, pitch = 7.5, depth = cage_wall + 4);
+        }
+
+        // Side wall airflow cutouts
+        for (sx = [0, cage_w - cage_wall]) {
+            translate([sx + cage_wall / 2, cage_d / 2, cage_h / 2])
+                rotate([0, 90, 0])
+                    slot_vent(cage_h - 28, cage_d - 36, slot_w = 6.0, pitch = 11.0, depth = cage_wall + 4);
+        }
+
+        // Pinch-latch catch notches on front top & bottom catch bars
+        for (i = [0 : hdd_count - 1]) {
+            bx = cage_wall + i * bay_w + bay_w / 2;
+            // Top notch
+            translate([bx - 6.0, -4.5, cage_h - cage_wall - 1])
+                cube([12.0, 4.0, cage_wall + 2]);
+            // Bottom notch
+            translate([bx - 6.0, -4.5, -1])
+                cube([12.0, 4.0, 4.5]);
+        }
+    }
+}
