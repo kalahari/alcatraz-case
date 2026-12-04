@@ -1,0 +1,131 @@
+# Alcatraz Case
+
+A 3D-printable, fully enclosed **4U compact-depth rack-server case** designed in parametric OpenSCAD. It sits on a **VEVOR 2U 14" 19" rack shelf** and is engineered to print on a **Bambu Lab X2D** with hardwareless dovetail joinery, front-accessible I/O and drives, and front-to-back cooling.
+
+![Front 3/4 Isometric View](renders/preview_front_iso.png)
+
+---
+
+## Target Hardware
+
+| Component | Model / Spec | Placement & Orientation |
+| :--- | :--- | :--- |
+| **Motherboard** | Radxa ROCK 5 ITX (Mini-ITX, 170 × 170 mm) | Front-center on 10 mm M3 standoffs; I/O shield flush with the front wall |
+| **Power Supply** | ASRock Challenger CL-550B (ATX, 86 × 140 × 150 mm) | Rear-right, standing vertically on 4 mm rails; AC inlet on the rear, cables exit forward, 120 mm intake faces the right-wall vent |
+| **Storage** | 4 × 3.5" SATA HDDs | Front-left in a standalone elevated cage with tool-less front-removable pinch-latch sleds behind a hinged perforated door |
+| **Cooling** | 2 × 120 mm × 25 mm fans | Rear exhaust (M4 mounting holes + outer zip-tie holes) |
+| **Front Control** | 16 mm momentary power button | Front panel |
+| **Rack Mount** | VEVOR 2U 14" 19" rack shelf | Case rests on the shelf; another device sits directly on top of the lid |
+
+---
+
+## Renders
+
+### Open-Lid Interior Layout
+Shows the recessed 4-bay HDD cage on the left, front-facing Mini-ITX board in the center, vertical ATX PSU at rear-right, and dual 120 mm rear exhaust fans.
+
+![Open-Lid Interior Layout](renders/preview_interior.png)
+
+### Exploded Dovetail Joinery
+Shows the two-half split (`X = 216 mm`), floor and lid stopped Z-slide dovetails, full-height vertical seam tongue-and-groove, and the segmented drop-in lid rails.
+
+![Exploded Dovetail Seam View](renders/preview_dovetails.png)
+
+### Front-Removable HDD Sled & Dovetail Tolerance Coupon
+
+| Tool-less Pinch-Latch Sled | Dovetail Fit Test Coupon |
+| :---: | :---: |
+| ![HDD Sled](renders/preview_sled.png) | ![Dovetail Test Coupon](renders/preview_dovetail_test.png) |
+
+---
+
+## Design Constraints & Key Decisions
+
+### 1. Envelope & Rack Constraints
+- **Outer dimensions:** `432.0 mm (W) × 235.0 mm (D) × 170.0 mm (H)` — fits inside the ~435–440 mm inner width of a 19" rack shelf and stays under the **4U limit (177.8 mm)**.
+- **Solid lid:** Another rack device sits directly on top of the case, so the lid (`3.2 mm` thick with underside stiffening ribs) is completely solid with no top vents or protruding fasteners.
+- **Wall & floor thickness:** `3.2 mm` walls (8 × 0.4 mm perimeters) and `3.6 mm` floor for rigidity under drive and PSU weight.
+- **Front-first access:** Motherboard I/O, power button, and all four 3.5" drive bays face the front. Only the PSU AC inlet/switch and the two 120 mm exhaust fans are on the rear.
+
+### 2. Two-Half Split & Hardwareless Joinery
+To fit the **Bambu Lab X2D** build volume without gluing or metal brackets along the center seam, the chassis and lid are each split down the middle at `X = 216.0 mm` (`216 × 235 × 170 mm` per half):
+
+- **Chassis floor dovetails:** 9 stopped vertical Z-slide dovetails evenly spaced at a `24.0 mm` pitch along the floor seam (`dt_neck = 12 mm`, `dt_tip = 18 mm`, `dt_depth = 10 mm`, `dt_tol = 0.20 mm`). A `2.0 mm` positive Z-stop floor on the right half prevents over-insertion when sliding the left half straight down.
+- **Full-height vertical tongue-and-groove:** Both the front and rear walls carry a full-height tongue (`1.6 mm` wide × `3.0 mm` deep) on the left half mating into a groove on the right half. Running it full height keeps the two halves aligned vertically without interfering with the Z-slide assembly. The front upper vent is split into two banks so no vent slot straddles the seam.
+- **Lid seam dovetails:** 7 stopped Z-slide dovetails at a `32.0 mm` pitch with a `1.2 mm` top Z-stop cap, contained entirely within the `3.2 mm` lid plate so they never interfere with the chassis ledges or drop-in motion.
+- **Tolerance test coupon:** `parts/dovetail_test.scad` generates a small calibration print to dial in `dt_tol` for your filament and printer before committing to the full chassis halves.
+
+### 3. Drop-In Sliding Lid Lock
+The lid locks onto the chassis without screws using **segmented sliding dovetail rails**:
+- **Side rails:** Each side wall has an inner ledge (`24.0 mm` wide, `8.8 mm` tall, underside at `Z = 158.0 mm`) with 3 alternating locking sections and 3 drop-in pockets (`30 mm` segments, `32 mm` slide distance), plus a rear-edge locking rail (`Y = 206 mm`).
+- **Assembly motion:** Hold the lid offset `+32 mm` toward the rear, drop it straight down onto the chassis rim, then slide it `32 mm` forward until it locks and hits the front stop.
+- **Center locking rails:** Short front and rear dovetail rails sit `±20 mm` from the `X = 216 mm` seam (wide enough to clear the lid's seam tenon pockets).
+  - The **front center ledge** ends cleanly at `Y = 36 mm` so the front center rails drop over open air with no drop-in pocket required.
+  - The **rear center rails** are extended by `4 mm` (`26 mm` total) and the chassis rear center ledge starts at `Y = 201.5 mm` to give the rear seam extra strength while staying clear of the lid's underside ribs during the `+32 mm` drop.
+
+### 4. Standalone Elevated HDD Cage, Sleds & Door
+Printing the 4-bay HDD cage integrated into the left chassis half would have required heavy internal supports and risked a failed full-half print. Instead, the cage is a **separate printable part** (`parts/hdd_cage.scad`):
+- **Elevated `8 mm` on four corner feet:** Lifting the drive bays off the floor makes gripping and removing the lower sled latches much easier.
+- **Support-free cage orientation:** Designed to print with the **rear face on the build plate**; the front legs have 45° bevels on their rear faces so they print cleanly without supports.
+- **Tool-less retention inside the case:**
+  - **Bottom:** Four raised pockets on the left chassis floor (`7.7 mm` deep, matching the `8 mm` feet) locate the cage in X and Y.
+  - **Sides / Fore-Aft:** Stays on the inside of the left wall (`0.2 mm` gap) keep the top of the cage from shifting forward or back. The stays extend down with a **45° bottom bevel** that meets the wall at the drive-bay shelf height (`Z = 126.4 mm`) so they print without supports. The cage itself sits at `X = 9.7 mm` to clear the left-wall stiffening ribs (`X = 3.2–9.2 mm`).
+  - **Top:** Two `9 mm` capture pads on the underside of the lid (`X = 40–60 mm` and `110–130 mm`, starting at `Y = 160 mm`) press down over the cage's top capture plate (`0.3 mm` clearance) once the lid slides forward, while staying completely clear during the `+32 mm` drop-in.
+- **Recessed front bays & hinged door:** The cage is recessed `30 mm` behind the front wall to leave room for SATA data and power plugs. Each drive mounts in a tool-less **pinch-latch sled** (`parts/hdd_sled.scad`), concealed behind a **hinged perforated front door** (`parts/hdd_door.scad`, 1.75 mm filament or M3 hinge pin on the left, snap-catch on the right).
+
+### 5. Airflow, Fans & Printability Trade-offs
+- **Front-to-back cooling:** Intake enters through the perforated HDD door and front upper vents, flows across the drives and Mini-ITX board, and exhausts through two 120 mm rear fans. The PSU has its own dedicated vertical-slotted intake vent on the right wall.
+- **Rear fan placement:** The right-side 120 mm fan is positioned at `X = 280.0 mm` so its bore clears both the `X = 216 mm` chassis seam and the PSU cutout on the right.
+- **Zip-tie fan mounting:** In addition to standard `105 mm`-spaced M4 holes, extra zip-tie holes sit `14 mm` above the top row and `14 mm` below the bottom row (outside the 120 mm fan frame).
+- **Support-friendly vents & grilles:**
+  - Side PSU vent slots are oriented **vertically** to print cleanly without bridges.
+  - Rear fan grilles use **9 vertical spars** (`2.2 mm` wide, `8 mm` pitch) with **rounded top and bottom openings** (`2.9 mm` radius, including the outer D-shaped bore openings) so they print without supports.
+- **Tree supports on the side lid ledges:** The inner side ledges sit at `Z = 158.0 mm`. Within the 4U height envelope, a 45° underside bevel on the right ledge would collide with the PSU (top at `Z = 157.6 mm`), and a 45° underside bevel on the left ledge would collide with the HDD cage top (`Z = 157.5 mm`). Rather than exceeding 4U or shrinking the internal layout, the side ledges are left flat and printed using **tree supports** in the slicer.
+
+---
+
+## Project Structure
+
+```text
+alcatraz-case/
+├── config.scad              # All parametric dimensions, clearances, and positions
+├── assembly.scad            # Full assembly view & single-part export router
+├── lib/
+│   ├── primitives.scad      # Rounded boxes, dovetails, fan grilles, vents, standoffs
+│   └── components.scad      # Reference models (ITX board, PSU, HDDs, fans)
+├── parts/
+│   ├── chassis.scad         # Left & right chassis halves, seam tongue/groove, stays, pockets
+│   ├── lid.scad             # Left & right lid halves, drop-in rails, ribs, cage capture pads
+│   ├── hdd_cage.scad        # Standalone elevated 4-bay HDD cage
+│   ├── hdd_sled.scad        # Tool-less pinch-latch 3.5" drive sled (print 4x)
+│   ├── hdd_door.scad        # Hinged perforated front drive bay door
+│   └── dovetail_test.scad   # Tolerance calibration coupon
+├── renders/                 # Generated preview PNGs
+├── stl/                     # Exported STL files ready for slicing
+├── render.sh                # Regenerate preview PNGs via OpenSCAD (Manifold)
+└── export_stls.sh           # Export all printable STLs via OpenSCAD (Manifold)
+```
+
+---
+
+## Building & Exporting
+
+Requires [OpenSCAD](https://openscad.org/) with the **Manifold** backend (macOS path `/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD` is configured in the scripts).
+
+### Export all STLs
+```bash
+./export_stls.sh
+```
+Outputs to `stl/`:
+- `chassis_left.stl` / `chassis_right.stl`
+- `lid_left.stl` / `lid_right.stl`
+- `hdd_cage.stl`
+- `hdd_sled.stl` (print 4×)
+- `hdd_door.stl`
+- `dovetail_test_females_0.10-0.05.stl`
+
+### Regenerate preview renders
+```bash
+./render.sh
+```
+Outputs `preview_front_iso.png`, `preview_interior.png`, and `preview_dovetails.png` to `renders/`.
