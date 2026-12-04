@@ -48,7 +48,7 @@ module full_assembly() {
                 color("#1976d2")
                     hdd_sled();
                 if (show_components) {
-                    translate([sled_wall + sled_gap, 2.0, sled_rail_h])
+                    translate([sled_wall + sled_gap, 0, sled_rail_h])
                         mock_hdd_35();
                 }
             }

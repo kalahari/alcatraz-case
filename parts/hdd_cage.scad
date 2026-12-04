@@ -102,15 +102,33 @@ module hdd_bay() {
                     slot_vent(cage_h - 28, cage_d - 36, slot_w = 6.0, pitch = 11.0, depth = cage_wall + 4);
         }
 
-        // Pinch-latch catch notches on front top & bottom catch bars
+        // Pinch-latch catch indents (45-deg V-grooves matching the sled's triangular teeth)
+        indent_h  = sled_rail_h / 2 + 0.2; // 1.7 mm deep (0.2 mm clearance over 1.5 mm tooth)
+        indent_cy = -2.5;                  // Centered on the 5 mm catch bar (matches sled tooth Y = -2.5)
         for (i = [0 : hdd_count - 1]) {
             bx = cage_wall + i * bay_w + bay_w / 2;
-            // Top notch
-            translate([bx - 6.0, -4.5, cage_h - cage_wall - 1])
-                cube([12.0, 4.0, cage_wall + 2]);
-            // Bottom notch
-            translate([bx - 6.0, -4.5, -cage_wall - 1])
-                cube([12.0, 4.0, cage_wall + 2]);
+            // Top indent (cut upward into underside of top catch bar)
+            translate([bx - 6.0, 0, 0])
+                rotate([90, 0, 90])
+                    linear_extrude(height = 12.0)
+                        polygon([
+                            [indent_cy - indent_h, cage_h - cage_wall - 0.1],
+                            [indent_cy + indent_h, cage_h - cage_wall - 0.1],
+                            [indent_cy + indent_h, cage_h - cage_wall],
+                            [indent_cy,            cage_h - cage_wall + indent_h],
+                            [indent_cy - indent_h, cage_h - cage_wall]
+                        ]);
+            // Bottom indent (cut downward into top of bottom catch bar)
+            translate([bx - 6.0, 0, 0])
+                rotate([90, 0, 90])
+                    linear_extrude(height = 12.0)
+                        polygon([
+                            [indent_cy - indent_h, 0.1],
+                            [indent_cy + indent_h, 0.1],
+                            [indent_cy + indent_h, 0],
+                            [indent_cy,            -indent_h],
+                            [indent_cy - indent_h, 0]
+                        ]);
         }
     }
 }
