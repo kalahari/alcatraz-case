@@ -24,9 +24,10 @@ export_part "lid_r" "lid_right.stl"
 export_part "sled"  "hdd_sled.stl"
 export_part "door"  "hdd_door.stl"
 
-echo "Exporting dovetail_test_coupon.stl..."
+echo "Exporting dovetail_test_females_0.10-0.05.stl..."
 "$OPENSCAD" --backend=Manifold \
-  -o "${OUT_DIR}/dovetail_test_coupon.stl" \
+  -D "show_male=false" \
+  -o "${OUT_DIR}/dovetail_test_females_0.10-0.05.stl" \
   "${SCRIPT_DIR}/parts/dovetail_test.scad"
 
 echo ""

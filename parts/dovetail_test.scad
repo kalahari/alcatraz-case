@@ -1,7 +1,7 @@
 // =============================================================================
 // Stopped Dovetail Tolerance Test Coupon
 // Matches exact chassis floor seam geometry (7.6mm thick, 2.0mm Z-stop)
-// Prints 1 male tenon + 3 labeled female sockets (0.15, 0.20, 0.25 mm clearance)
+// Prints 1 male tenon + 2 labeled female sockets (0.10, 0.05 mm clearance)
 // =============================================================================
 
 include <../config.scad>
@@ -10,7 +10,10 @@ use <../lib/primitives.scad>
 coupon_h = floor_t + 4.0;   // 7.6 mm (matches chassis seam rib thickness)
 coupon_w = 24.0;            // Width of each block in X
 coupon_d = 34.0;            // Length along Y
-tols     = [0.15, 0.20, 0.25];
+tols     = [0.10, 0.05];
+
+// Set show_male=false (-D show_male=false) to export only the female sockets
+show_male = true;
 
 module male_coupon() {
     difference() {
@@ -46,8 +49,8 @@ module female_coupon(t = 0.20) {
     }
 }
 
-// Print-ready plate layout: 1 male coupon on the left, 3 female sockets on the right
-male_coupon();
+// Print-ready plate layout: 1 male coupon on the left, 2 female sockets on the right
+if (show_male) male_coupon();
 
 for (i = [0 : len(tols) - 1]) {
     translate([coupon_w + dt_depth + 14, i * (coupon_d + 8), 0])
