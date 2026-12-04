@@ -50,13 +50,13 @@ Shows the two-half split (`X = 216 mm`), floor and lid stopped Z-slide dovetails
 ### 2. Two-Half Split & Hardwareless Joinery
 To fit the **Bambu Lab X2D** build volume without gluing or metal brackets along the center seam, the chassis and lid are each split down the middle at `X = 216.0 mm` (`216 × 235 × 170 mm` per half):
 
-- **Chassis floor dovetails:** 9 stopped vertical Z-slide dovetails evenly spaced at a `24.0 mm` pitch along the floor seam (`dt_neck = 12 mm`, `dt_tip = 18 mm`, `dt_depth = 10 mm`, `dt_tol = 0.20 mm`). A `2.0 mm` positive Z-stop floor on the right half prevents over-insertion when sliding the left half straight down.
+- **Chassis floor dovetails:** 9 stopped vertical Z-slide dovetails evenly spaced at a `24.0 mm` pitch along the floor seam (`dt_neck = 12 mm`, `dt_tip = 18 mm`, `dt_depth = 10 mm`, `dt_tol = 0.05 mm`). A `2.0 mm` positive Z-stop floor on the right half prevents over-insertion when sliding the left half straight down.
 - **Full-height vertical tongue-and-groove:** Both the front and rear walls carry a full-height tongue (`1.6 mm` wide × `3.0 mm` deep) on the left half mating into a groove on the right half. Running it full height keeps the two halves aligned vertically without interfering with the Z-slide assembly. The front upper vent is split into two banks, and the left bank is shifted `5 mm` to the left so no vent slot reaches the seam tongue/groove (`4.8 mm` clearance).
 - **Lid seam dovetails:** 7 stopped Z-slide dovetails at a `32.0 mm` pitch with a `1.2 mm` top Z-stop cap, contained entirely within the `3.2 mm` lid plate so they never interfere with the chassis ledges or drop-in motion.
 - **Tolerance test coupon:** `parts/dovetail_test.scad` generates a small calibration print to dial in `dt_tol` for your filament and printer before committing to the full chassis halves.
 
 ### 3. Drop-In Sliding Lid Lock
-The lid locks onto the chassis without screws using **segmented sliding dovetail rails**:
+The lid locks onto the chassis without screws using **segmented sliding dovetail rails** (`lid_rail_tol = 0.10 mm`):
 - **Side rails:** Each side wall has an inner ledge (`24.0 mm` wide, `8.8 mm` tall, underside at `Z = 158.0 mm`) with 3 alternating locking sections and 3 drop-in pockets (`30 mm` segments, `32 mm` slide distance), plus a rear-edge locking rail (`Y = 206 mm`).
 - **Assembly motion:** Hold the lid offset `+32 mm` toward the rear, drop it straight down onto the chassis rim, then slide it `32 mm` forward until it locks and hits the front stop.
 - **Center locking rails:** Short front and rear dovetail rails sit `±20 mm` from the `X = 216 mm` seam (wide enough to clear the lid's seam tenon pockets).

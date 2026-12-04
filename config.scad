@@ -35,7 +35,7 @@ seam_tongue_d = 3.0; // Tongue depth past the seam into the right half
 dt_neck    = 12.0;     // Narrow neck width at seam
 dt_tip     = 18.0;     // Wide tip width
 dt_depth   = 10.0;     // Protrusion depth (+X into right half)
-dt_tol     = 0.20;     // Sliding clearance (tune 0.15-0.25 for Bambu X2D)
+dt_tol     = 0.05;     // Seam dovetail & tongue/groove clearance between left & right halves
 dt_stop_h  = 2.0;      // Positive Z-stop floor thickness on chassis right half
 lid_stop_h = 1.2;      // Positive Z-stop cap thickness on lid top surface
 // Chassis seam tenons (floor-to-top, along the whole chassis split): 9 evenly spaced at a 24 mm pitch,
@@ -56,6 +56,7 @@ lid_seat_z      = case_h - lid_t; // Top of side walls / underside of lid when s
 lid_rail_d      = 8.0;            // Rail depth hanging below lid underside
 lid_rail_neck   = 8.0;            // Rail neck width at lid underside
 lid_rail_tip    = 14.0;           // Rail tip width (wider at bottom = locks upward)
+lid_rail_tol    = 0.10;           // Sliding clearance between lid rails and chassis channels
 lid_rail_xl     = 13.0;           // Left rail centre X
 lid_rail_xr     = case_w - 13.0;  // Right rail centre X
 lid_ledge_w     = 24.0;           // Ledge width inside each side wall
