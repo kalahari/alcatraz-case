@@ -52,6 +52,11 @@ module fan_cutout(size = fan_size, spacing = fan_hole_spacing, bore_d = fan_bore
         translate([sx * spacing / 2, sy * spacing / 2, 0])
             cylinder(h = depth, d = m4_hole_d, center = true);
     }
+    // Extra zip-tie holes above the top row and below the bottom row
+    for (sx = [-1, 1], sy = [-1, 1]) {
+        translate([sx * spacing / 2, sy * (spacing / 2 + fan_zip_off), 0])
+            cylinder(h = depth, d = m4_hole_d, center = true);
+    }
 }
 
 // Slotted vent array (centered at [0,0], cuts along Z)

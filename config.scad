@@ -145,6 +145,7 @@ fan_size         = 120.0;
 fan_hole_spacing = 105.0;
 fan_thickness    = 25.0;
 fan_bore_d       = 116.0;
+fan_zip_off      = 14.0;   // Extra zip-tie holes: 14 mm beyond the top/bottom M4 rows (outside the 120 mm frame edge)
 
 // --- Front Panel Controls ---
 pwr_btn_d = 16.2;      // 16mm momentary power button
