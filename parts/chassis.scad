@@ -136,8 +136,9 @@ module chassis_solid() {
             cube([io_cutout_w, wall_t + 4, io_cutout_h]);
 
         // 3. Front-Center Upper Intake Vent + 16mm Power Button + 3mm LED (above ITX I/O)
-        // Split into left & right banks to skip the slot that sat on the vertical seam & tongue/groove
-        for (vx = [itx_x + itx_w / 2 - 22 - 27, itx_x + itx_w / 2 - 22 + 27]) {
+        // Split into left & right banks. The left bank is shifted 5 mm toward the left so its right-most slot
+        // clears the vertical seam tongue/groove (X = 215.9+); the right bank stays clear of the seam.
+        for (vx = [itx_x + itx_w / 2 - 22 - 27 - 5, itx_x + itx_w / 2 - 22 + 27]) {
             translate([vx, wall_t / 2, floor_t + 105])
                 rotate([90, 0, 0])
                     slot_vent(41, 46, slot_w = 5.0, pitch = 9.0, depth = wall_t + 4);
