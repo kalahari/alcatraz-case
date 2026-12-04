@@ -11,6 +11,7 @@ sled_outer_w = sled_inner_w + 2 * sled_wall; // 31.9 mm (fits in 33.5mm pitch)
 sled_outer_h = hdd_h + 2 * sled_rail_h;      // 107.6 mm
 sled_depth   = hdd_l + 4.0;                  // 151.0 mm
 rear_t       = 3.2;                          // Rear connecting plate thickness
+flange_h     = 16.0;                         // C-channel flange height/depth (~2/3 of prior 24 mm)
 
 module pinch_latch(is_top = true) {
     z_base = is_top ? sled_outer_h : 0;
@@ -52,14 +53,14 @@ module hdd_sled() {
             translate([0, 0, sled_outer_h - sled_rail_h])
                 cube([sled_outer_w, sled_depth, sled_rail_h]);
 
-            // Left & right side walls (24 mm C-channel flanges along top, bottom, and rear)
+            // Left & right side walls (C-channel flanges along top, bottom, and rear)
             for (sx = [0, sled_outer_w - sled_wall]) {
                 translate([sx, 0, 0])
-                    cube([sled_wall, sled_depth, 24.0]);
-                translate([sx, 0, sled_outer_h - 24.0])
-                    cube([sled_wall, sled_depth, 24.0]);
-                translate([sx, sled_depth - 24.0, 0])
-                    cube([sled_wall, 24.0, sled_outer_h]);
+                    cube([sled_wall, sled_depth, flange_h]);
+                translate([sx, 0, sled_outer_h - flange_h])
+                    cube([sled_wall, sled_depth, flange_h]);
+                translate([sx, sled_depth - flange_h, 0])
+                    cube([sled_wall, flange_h, sled_outer_h]);
             }
 
             // Tool-less top & bottom pinch latches
