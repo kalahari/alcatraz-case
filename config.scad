@@ -34,6 +34,17 @@ dt_stop_h  = 2.0;      // Positive Z-stop floor thickness on chassis right half
 lid_stop_h = 1.2;      // Positive Z-stop cap thickness on lid top surface
 dt_y_pos   = [38, 118, 198]; // Y positions along the floor & lid seam
 
+// --- Lid-to-Case Sliding Dovetail (lid slides in from the rear, stops at front wall) ---
+lid_seat_z    = case_h - lid_t; // Top of side walls / underside of lid when seated (166.8)
+lid_rail_d    = 8.0;            // Rail depth hanging below lid underside
+lid_rail_neck = 8.0;            // Rail neck width at lid underside
+lid_rail_tip  = 14.0;           // Rail tip width (wider at the far end = locks upward)
+lid_rail_xl   = 13.0;           // Left rail centre X
+lid_rail_xr   = case_w - 13.0;  // Right rail centre X
+lid_ledge_w   = 24.0;           // Ledge width inside each side wall
+lid_ledge_h   = 8.8;            // Ledge height below wall top (0.4mm clearance over PSU top at 157.6)
+
+
 // --- Fasteners & Tolerances ---
 tol         = 0.25;    // General sliding/fit tolerance
 m3_hole_d   = 3.4;     // M3 clearance hole

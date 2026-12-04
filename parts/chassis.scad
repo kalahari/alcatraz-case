@@ -45,16 +45,11 @@ module chassis_solid() {
             translate([psu_x + 20, psu_y - 3.2, floor_t])
                 cube([46.0, 3.2, psu_pad_h + 10.0]);
 
-            // Top rim M3 lid mounting tabs (around perimeter)
-            lid_tab_positions = [
-                [30, wall_t], [split_x - 20, wall_t], [split_x + 20, wall_t], [case_w - 30, wall_t],
-                [30, case_d - wall_t - 10], [split_x - 20, case_d - wall_t - 10],
-                [split_x + 20, case_d - wall_t - 10], [case_w - 30, case_d - wall_t - 10]
-            ];
-            for (p = lid_tab_positions) {
-                translate([p[0] - 6, p[1], case_h - lid_t - 10])
-                    cube([12, 10, 10]);
-            }
+            // Top rim lid ledges: solid strips along the inside top of both side walls for the sliding dovetails
+            translate([2.0, wall_t, lid_seat_z - lid_ledge_h])
+                cube([lid_ledge_w - 2.0, case_d - 2 * wall_t, lid_ledge_h]);
+            translate([case_w - lid_ledge_w, wall_t, lid_seat_z - lid_ledge_h])
+                cube([lid_ledge_w - 2.0, case_d - 2 * wall_t, lid_ledge_h]);
 
             // Front-left hinge bosses for the HDD bay door (mate with hdd_door knuckles)
             for (hz = [floor_t + 2.0, floor_t + 34.0, floor_t + cage_h - 14.0]) {
@@ -144,16 +139,11 @@ module chassis_solid() {
                 rbox(16, m4_hole_d, floor_t + 4, r = m4_hole_d / 2 - 0.1, center = true);
         }
 
-        // --- LID MOUNTING M3 HEAT-SET INSERT HOLES ---
-        lid_tab_holes = [
-            [30, wall_t + 5], [split_x - 20, wall_t + 5], [split_x + 20, wall_t + 5], [case_w - 30, wall_t + 5],
-            [30, case_d - wall_t - 5], [split_x - 20, case_d - wall_t - 5],
-            [split_x + 20, case_d - wall_t - 5], [case_w - 30, case_d - wall_t - 5]
-        ];
-        for (p = lid_tab_holes) {
-            translate([p[0], p[1], case_h - lid_t - m3_insert_h])
-                cylinder(h = m3_insert_h + 1, d = m3_insert_d);
-        }
+        // --- LID SLIDING DOVETAIL CHANNELS (open at the top and rear; front end is the stop) ---
+        dovetail_run_y(lid_rail_xl, lid_seat_z, wall_t, case_d + 1,
+                       lid_rail_neck, lid_rail_tip, lid_rail_d, expand = dt_tol);
+        dovetail_run_y(lid_rail_xr, lid_seat_z, wall_t, case_d + 1,
+                       lid_rail_neck, lid_rail_tip, lid_rail_d, expand = dt_tol);
     }
 }
 

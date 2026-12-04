@@ -103,6 +103,28 @@ module dovetail_2d(neck = dt_neck, tip = dt_tip, depth = dt_depth, expand = 0) {
     ]);
 }
 
+// Dovetail profile in the XZ plane: u = X offset from centre, v = Z.
+// Neck at v = 0 widening to the tip at v = -depth. Extends to v = +1 for overlap.
+module dovetail_profile_xz(neck = 8, tip = 14, depth = 8, expand = 0) {
+    polygon([
+        [-(neck / 2 + expand),  1],
+        [ (neck / 2 + expand),  1],
+        [ (neck / 2 + expand),  0],
+        [ (tip / 2 + expand), -(depth + expand)],
+        [-(tip / 2 + expand), -(depth + expand)],
+        [-(neck / 2 + expand),  0]
+    ]);
+}
+
+// Extrude an XZ dovetail profile along Y from y0 to y1, centred at X = xc, profile origin at Z = z0.
+module dovetail_run_y(xc, z0, y0, y1, neck = 8, tip = 14, depth = 8, expand = 0) {
+    translate([xc, y1, z0])
+        rotate([90, 0, 0])
+            linear_extrude(height = y1 - y0)
+                dovetail_profile_xz(neck, tip, depth, expand);
+}
+
+
 // 3D Stopped Dovetail Split Mask for the LEFT half
 // Tenons only exist in [dt_z_min .. dt_z_max], leaving a positive Z-stop shelf on the right half!
 // expand = 0 for left half (male), expand = dt_tol for right half subtraction (female)
