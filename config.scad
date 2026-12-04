@@ -101,7 +101,7 @@ cage_w      = hdd_count * sled_pitch + 2 * cage_wall; // 140.4 mm
 cage_d      = 158.0;   // Depth of HDD cage
 cage_h      = hdd_h + 2 * sled_rail_h + 4.0;          // 111.6 mm
 cage_x      = wall_t + 6.5;                           // Clears the left-side stiffening ribs (x 3.2..9.2)
-cage_lift   = 8.0;                                    // Cage feet height above the chassis floor (eases drive removal)
+cage_lift   = 11.0;                                   // Cage base height above the chassis floor (clears the 10 mm ITX standoffs)
 cage_base_z = cage_lift + cage_wall;                  // Z of the drive-bay floor inside the cage
 cage_pad_h  = 9.0;                                    // Lid capture pads hanging below the lid underside
 cage_pad_gap = 0.3;                                   // Clearance between pad bottoms and the cage capture plate
@@ -133,6 +133,8 @@ itx_holes = [
     [6.35,   165.10],  // H (rear-left)
     [163.83, 165.10]   // J (rear-right)
 ];
+// Front-right cage foot is set back (+Y) by this amount so it clears ITX standoff C (9 mm OD, 0.5 mm clearance)
+cage_fr_dy = (itx_y + itx_holes[0][1] + 4.5 + 0.5) - cage_y;
 
 // Standard ATX/Mini-ITX Rear I/O Shield Cutout
 io_cutout_w = 158.75;

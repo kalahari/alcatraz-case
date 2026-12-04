@@ -13,12 +13,14 @@ module hdd_cage() {
     riser_h = cage_cap_top - (cage_base_z + cage_h);
     union() {
         // Feet (elevate the cage so drives can be pulled out easily)
+        // Front-right foot is set back by cage_fr_dy to clear ITX standoff C
         for (fx = [0, cage_w - 12.0], fy = [0, cage_d - 12.0]) {
-            translate([fx, fy, 0]) cube([12.0, 12.0, cage_lift]);
+            fy_eff = (fx == cage_w - 12.0 && fy == 0) ? cage_fr_dy : fy;
+            translate([fx, fy_eff, 0]) cube([12.0, 12.0, cage_lift]);
         }
         // 45-deg bevel on the rear of the front legs so they print support-free with the rear on the build plate
         for (fx = [0, cage_w - 12.0]) {
-            translate([fx, 0, 0])
+            translate([fx, (fx == cage_w - 12.0) ? cage_fr_dy : 0, 0])
                 rotate([90, 0, 90])
                     linear_extrude(height = 12.0)
                         polygon([

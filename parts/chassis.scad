@@ -41,19 +41,22 @@ module chassis_solid() {
 
             // Raised locating pockets on the floor for the 4 HDD cage feet (12x12 mm feet, 0.3 mm clearance)
             // Front pockets are open on the +Y side to clear the 45-deg rear bevel; rear pockets wrap all 4 sides.
+            // All pockets are open on the +X (right) side so the cage can slide in from the right; the -X walls stop it.
             foot_s = 12.0;
             pkt_c  = 0.3;
             pkt_w  = 2.4;
-            pkt_h  = cage_lift - 0.3; // Full foot height (7.7 mm), 0.3 mm clear of the cage base plate
-            for (fx = [cage_x, cage_x + cage_w - foot_s], fy = [cage_y, cage_y + cage_d - foot_s]) {
-                is_front = (fy == cage_y);
+            pkt_h  = cage_lift - 0.3; // Full foot height (10.7 mm), 0.3 mm clear of the cage base plate
+            for (fx = [cage_x, cage_x + cage_w - foot_s], fy0 = [cage_y, cage_y + cage_d - foot_s]) {
+                is_front = (fy0 == cage_y);
+                // Front-right pocket follows the cage foot set back by cage_fr_dy
+                fy = (is_front && fx == cage_x + cage_w - foot_s) ? cage_y + cage_fr_dy : fy0;
                 difference() {
                     translate([fx - pkt_c - pkt_w, fy - pkt_c - pkt_w, floor_t])
                         cube([foot_s + 2 * (pkt_c + pkt_w),
                               foot_s + (is_front ? (pkt_c + pkt_w) : 2 * (pkt_c + pkt_w)),
                               pkt_h]);
                     translate([fx - pkt_c, fy - pkt_c, floor_t - 0.5])
-                        cube([foot_s + 2 * pkt_c,
+                        cube([foot_s + 2 * pkt_c + pkt_w + 1.0,
                               foot_s + (is_front ? (pkt_c + pkt_w + 1.0) : 2 * pkt_c),
                               pkt_h + 1.5]);
                 }
