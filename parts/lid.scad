@@ -91,7 +91,7 @@ module lid_solid() {
         for (rx = [lid_ctr_xl, lid_ctr_xr]) {
             dovetail_run_y(rx, 0, lid_ctr_front_y, lid_ctr_front_y + lid_ctr_len,
                            lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
-            dovetail_run_y(rx, 0, lid_ctr_back_y, case_d - wall_t,
+            dovetail_run_y(rx, 0, lid_ctr_back_y, case_d,
                            lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
         }
     }
