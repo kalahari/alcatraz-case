@@ -32,7 +32,11 @@ dt_depth   = 10.0;     // Protrusion depth (+X into right half)
 dt_tol     = 0.20;     // Sliding clearance (tune 0.15-0.25 for Bambu X2D)
 dt_stop_h  = 2.0;      // Positive Z-stop floor thickness on chassis right half
 lid_stop_h = 1.2;      // Positive Z-stop cap thickness on lid top surface
-dt_y_pos   = [88, 118, 148]; // Y positions of the chassis floor seam tenons
+// Chassis seam tenons (floor-to-top, along the whole chassis split): 9 evenly spaced at a 24 mm pitch,
+// centred on the seam. Outer tips sit ~9 mm clear of the front and rear inner walls.
+dt_count = 9;
+dt_pitch = 24.0;
+dt_y_pos = [for (i = [0 : dt_count - 1]) case_d / 2 + (i - (dt_count - 1) / 2) * dt_pitch];
 
 // Lid seam tenons: evenly spaced along the FULL seam (front to back), symmetric about the seam centre.
 // They live inside the 3.2 mm lid plate, so they never interfere with the ledges or the drop-in.
