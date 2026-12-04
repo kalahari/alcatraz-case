@@ -44,7 +44,7 @@ module full_assembly() {
         for (i = [0 : hdd_count - 1]) {
             pull = (i == 0) ? pull_sled_0 : 0;
             bx = cage_x + cage_wall + i * sled_pitch + (sled_pitch - (hdd_w + 2*sled_gap + 2*sled_wall)) / 2;
-            translate([bx, cage_y - pull, floor_t + cage_base_z + 1.0]) {
+            translate([bx, cage_y - pull, floor_t + cage_base_z]) {
                 color("#1976d2")
                     hdd_sled();
                 if (show_components) {

@@ -95,12 +95,12 @@ hdd_l = 147.0;         // Drive length
 sled_wall   = 2.4;
 sled_gap    = 0.5;     // Clearance around drive in sled
 sled_rail_h = 3.0;     // Bottom/top rail thickness
-sled_pitch  = 33.5;    // Center-to-center bay spacing
+sled_pitch  = 34.5;    // Center-to-center bay spacing (+0.6 mm clearance between 2 mm guide ribs)
 hdd_count   = 4;
 
 cage_wall    = 3.2;
 cage_guide_w = 2.0;                                                   // Internal guide rib (spacer) width
-cage_w       = hdd_count * sled_pitch + 2 * cage_wall + cage_guide_w; // 142.4 mm (+1 spacer on right wall)
+cage_w       = hdd_count * sled_pitch + 2 * cage_wall + cage_guide_w; // 146.4 mm (+1 spacer on right wall)
 cage_d      = 158.0;   // Depth of HDD cage
 cage_h      = hdd_h + 2 * sled_rail_h + 4.0;          // 111.6 mm
 cage_x      = wall_t + 6.5;                           // Clears the left-side stiffening ribs (x 3.2..9.2)
@@ -151,7 +151,7 @@ itx_pcb_t = 1.6;
 itx_standoff_h = 10.0;
 
 // Position ITX board in Front-Center, I/O flush with front wall
-itx_x = cage_x + cage_w + 10.0; // 155.6 mm (leaves 10mm gap to HDD cage)
+itx_x = cage_x + cage_w + 6.0;  // 162.1 mm (leaves 6mm gap to HDD cage, clears PSU & seam vent)
 itx_y = wall_t + 1.5;           // Slight clearance behind front I/O shield
 
 // Standard Mini-ITX 4 mounting holes relative to board corner (0,0) = Front-Left
