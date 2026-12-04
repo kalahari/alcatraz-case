@@ -86,6 +86,7 @@ Printing the 4-bay HDD cage integrated into the left chassis half would have req
 - **Front-to-back cooling:** Intake enters through the perforated HDD door and front upper vents, flows across the drives and Mini-ITX board, and exhausts through two 120 mm rear fans. The PSU has its own dedicated vertical-slotted intake vent on the right wall.
 - **Rear fan placement:** The right-side 120 mm fan is positioned at `X = 280.0 mm` so its bore clears both the `X = 216 mm` chassis seam and the PSU cutout on the right.
 - **Zip-tie fan mounting:** In addition to standard `105 mm`-spaced M4 holes, extra zip-tie holes sit `14 mm` above the top row and `14 mm` below the bottom row (outside the 120 mm fan frame).
+- **Front-wall cable zip-tie anchors:** Ten support-free zip-tie loops (`7.5 × 3.2 mm` horizontal pass-through tunnel, 45° bottom bevel and peaked roof) line the inside of the front wall above and below the front-center upper vent banks (`X = 180, 252 mm`), power button/LED (`X = 307.6 mm`), and front-right intake vent (`X = 366, 398 mm`).
 - **Support-friendly vents & grilles:**
   - Side PSU vent slots are oriented **vertically** to print cleanly without bridges.
   - Rear fan grilles use **9 vertical spars** (`2.2 mm` wide, `8 mm` pitch) with **rounded top and bottom openings** (`2.9 mm` radius, including the outer D-shaped bore openings) so they print without supports.

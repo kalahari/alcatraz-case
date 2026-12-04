@@ -173,6 +173,16 @@ module chassis_solid() {
                 translate([cx, cy, floor_t])
                     cube([6.0, 6.0, inner_h - 12]);
             }
+
+            // Inside front-wall cable zip-tie anchors (above & below front vents and power button/LED)
+            // Front-center upper vent banks + power button/LED column (above Z = 139, below Z = 72)
+            for (zx = [180, 252, itx_x + itx_w - 18], zz = [72, 139]) {
+                front_zip_tie_anchor(zx, zz);
+            }
+            // Front-right intake vent (above Z = 150, below Z = 17)
+            for (zx = [366, 398], zz = [17, 150]) {
+                front_zip_tie_anchor(zx, zz);
+            }
         }
 
         // --- FRONT PANEL CUTOUTS (Y = 0) ---
@@ -271,6 +281,38 @@ module chassis_solid() {
             dovetail_run_y(rx, lid_seat_z, lid_ctr_back_y - 1.5, case_d + 1,
                            lid_rail_neck, lid_rail_tip, lid_rail_d, expand = lid_rail_tol);
         }
+    }
+}
+
+// Support-free zip-tie anchor loop on the inside of the front wall (Y = wall_t).
+// Tunnel runs horizontally along X (7.5 mm tall x 3.2 mm deep) with 45-deg bottom bevel and roof.
+module front_zip_tie_anchor(xc, zc) {
+    w   = 10.0; // Anchor width along X
+    d   = 5.8;  // Total protrusion into case (+Y from wall_t)
+    gap = 3.2;  // Zip-tie pass-through depth (Y)
+    h   = 7.5;  // Zip-tie pass-through height (Z)
+    difference() {
+        translate([xc - w / 2, 0, 0])
+            rotate([90, 0, 90])
+                linear_extrude(height = w)
+                    polygon([
+                        [wall_t - 0.5, zc - h / 2 - 1.5 - d],
+                        [wall_t,       zc - h / 2 - 1.5 - d],
+                        [wall_t + d,   zc - h / 2 - 1.5],
+                        [wall_t + d,   zc + h / 2 + 2.5],
+                        [wall_t - 0.5, zc + h / 2 + 2.5]
+                    ]);
+        // Pass-through tunnel with 45-deg peaked roof for support-free printing
+        translate([xc - w / 2 - 1, 0, 0])
+            rotate([90, 0, 90])
+                linear_extrude(height = w + 2)
+                    polygon([
+                        [wall_t,       zc - h / 2],
+                        [wall_t + gap, zc - h / 2],
+                        [wall_t + gap, zc + h / 2 - gap / 2],
+                        [wall_t + gap / 2, zc + h / 2],
+                        [wall_t,       zc + h / 2 - gap / 2]
+                    ]);
     }
 }
 
