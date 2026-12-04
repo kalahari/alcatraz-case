@@ -9,7 +9,9 @@ use <hdd_cage.scad>
 
 // Rear exhaust fans (2x 120mm)
 rear_fan1_cx = cage_x + cage_w / 2;     // Behind 4-bay HDD cage (~75.4 mm)
-rear_fan2_cx = itx_x + itx_w / 2;       // Behind Radxa ROCK 5 ITX (~240.6 mm)
+// Right rear fan: moved toward the PSU so its bore (x 222..338) sits fully right of the chassis seam (x 216)
+// and clear of the PSU rear exhaust (x ~345+).
+rear_fan2_cx = 280.0;
 rear_fan_cz  = floor_t + inner_h / 2;   // Centered vertically
 
 module chassis_solid() {
