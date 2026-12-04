@@ -23,6 +23,7 @@ export_part "lid_l" "lid_left.stl"
 export_part "lid_r" "lid_right.stl"
 export_part "sled"  "hdd_sled.stl"
 export_part "door"  "hdd_door.stl"
+export_part "cage"  "hdd_cage.stl"
 
 echo "Exporting dovetail_test_females_0.10-0.05.stl..."
 "$OPENSCAD" --backend=Manifold \

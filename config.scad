@@ -100,7 +100,13 @@ cage_wall   = 3.2;
 cage_w      = hdd_count * sled_pitch + 2 * cage_wall; // 140.4 mm
 cage_d      = 158.0;   // Depth of HDD cage
 cage_h      = hdd_h + 2 * sled_rail_h + 4.0;          // 111.6 mm
-cage_x      = wall_t + 2.0;                           // Left-aligned inside case (5.2 mm)
+cage_x      = wall_t + 6.5;                           // Clears the left-side stiffening ribs (x 3.2..9.2)
+cage_lift   = 8.0;                                    // Cage feet height above the chassis floor (eases drive removal)
+cage_base_z = cage_lift + cage_wall;                  // Z of the drive-bay floor inside the cage
+cage_pad_h  = 9.0;                                    // Lid capture pads hanging below the lid underside
+cage_pad_gap = 0.3;                                   // Clearance between pad bottoms and the cage capture plate
+cage_cap_top = lid_seat_z - cage_pad_h - cage_pad_gap - floor_t; // Cage capture plate top (local; 153.9)
+cage_pad_y0 = 160.0;                                  // Lid capture pads start Y (lid coords); clear of cage during the +32 drop
 cage_recess = 30.0;    // Recessed behind front door for SATA data + power plugs
 cage_y      = wall_t + cage_recess;                   // 33.2 mm from front wall
 

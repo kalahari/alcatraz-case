@@ -13,9 +13,10 @@ use <parts/chassis.scad>
 use <parts/hdd_sled.scad>
 use <parts/hdd_door.scad>
 use <parts/lid.scad>
+use <parts/hdd_cage.scad>
 
 // --- Selector ---
-// "assembly", "left", "right", "sled", "door", "lid_l", "lid_r"
+// "assembly", "left", "right", "sled", "door", "lid_l", "lid_r", "cage"
 part = "assembly";
 
 // --- Assembly Display Toggles ---
@@ -23,6 +24,7 @@ show_components = true;
 show_lid        = true;
 show_sleds      = true;
 show_door       = true;
+show_cage       = true;
 door_open_angle = 0;    // Swing front HDD door open (0 = closed, 110 = open)
 pull_sled_0     = 0;    // Pull out drive bay 0 by N mm to show removability
 explode         = 0;    // Explode distance (mm)
@@ -42,7 +44,7 @@ module full_assembly() {
         for (i = [0 : hdd_count - 1]) {
             pull = (i == 0) ? pull_sled_0 : 0;
             bx = cage_x + cage_wall + i * sled_pitch + (sled_pitch - (hdd_w + 2*sled_gap + 2*sled_wall)) / 2;
-            translate([bx, cage_y - pull, floor_t + 1.0]) {
+            translate([bx, cage_y - pull, floor_t + cage_base_z + 1.0]) {
                 color("#1976d2")
                     hdd_sled();
                 if (show_components) {
@@ -68,6 +70,13 @@ module full_assembly() {
             mock_fan_120();
         translate([itx_x + itx_w / 2, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])
             mock_fan_120();
+    }
+
+    // Separate 4-Bay HDD cage (feet on the floor, captured by the lid)
+    if (show_cage) {
+        color("#5d4037")
+        translate([cage_x, cage_y, floor_t])
+            hdd_cage();
     }
 
     // Hinged Front Drive Bay Door
@@ -106,4 +115,6 @@ if (part == "assembly") {
     lid_half("left");
 } else if (part == "lid_r") {
     lid_half("right");
+} else if (part == "cage") {
+    hdd_cage();
 }

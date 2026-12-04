@@ -5,7 +5,6 @@
 
 include <../config.scad>
 use <../lib/primitives.scad>
-use <hdd_cage.scad>
 
 // Rear exhaust fans (2x 120mm)
 rear_fan1_cx = cage_x + cage_w / 2;     // Behind 4-bay HDD cage (~75.4 mm)
@@ -24,9 +23,25 @@ module chassis_solid() {
                     rbox(inner_w, inner_d, case_h, r = max(1, corner_r - wall_t));
             }
 
-            // Integrated 4-Bay HDD Cage (Front-Left)
-            translate([cage_x, cage_y, floor_t])
-                hdd_cage();
+            // Raised locating pockets on the floor for the 4 HDD cage feet (12x12 mm feet, 0.3 mm clearance)
+            // Front pockets are open on the +Y side to clear the 45-deg rear bevel; rear pockets wrap all 4 sides.
+            foot_s = 12.0;
+            pkt_c  = 0.3;
+            pkt_w  = 2.4;
+            pkt_h  = cage_lift - 0.3; // Full foot height (7.7 mm), 0.3 mm clear of the cage base plate
+            for (fx = [cage_x, cage_x + cage_w - foot_s], fy = [cage_y, cage_y + cage_d - foot_s]) {
+                is_front = (fy == cage_y);
+                difference() {
+                    translate([fx - pkt_c - pkt_w, fy - pkt_c - pkt_w, floor_t])
+                        cube([foot_s + 2 * (pkt_c + pkt_w),
+                              foot_s + (is_front ? (pkt_c + pkt_w) : 2 * (pkt_c + pkt_w)),
+                              pkt_h]);
+                    translate([fx - pkt_c, fy - pkt_c, floor_t - 0.5])
+                        cube([foot_s + 2 * pkt_c,
+                              foot_s + (is_front ? (pkt_c + pkt_w + 1.0) : 2 * pkt_c),
+                              pkt_h + 1.5]);
+                }
+            }
 
             // Radxa ROCK 5 ITX Standoffs (4x M3 heat-set bosses)
             for (h = itx_holes) {
@@ -95,7 +110,7 @@ module chassis_solid() {
         // --- FRONT PANEL CUTOUTS (Y = 0) ---
         // 1. 4-Bay HDD Sled Opening (recessed 30mm behind front door; cables stay internal!)
         translate([cage_x + cage_wall - 0.5, -1, floor_t + 0.5])
-            cube([cage_w - 2 * cage_wall + 1.0, wall_t + 4, cage_h + 8.0]);
+            cube([cage_w - 2 * cage_wall + 1.0, wall_t + 4, cage_base_z + cage_h + 8.0 - 0.5]);
 
         // 2. Radxa ROCK 5 ITX Rear I/O Shield Cutout (facing FRONT)
         translate([itx_x + io_cutout_x_offset, -1, floor_t + itx_standoff_h + itx_pcb_t - 2.0])

@@ -43,6 +43,13 @@ module lid_solid() {
         dovetail_run_y(lid_rail_xr, 0, lid_rear_lock_y, case_d,
                        lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
 
+        // Capture pads: press on the HDD cage's capture plate when seated (hold the cage in place)
+        // Placed at the rear of the cage zone so they clear the cage during the +32 mm drop offset
+        for (px = [[40, 60], [110, 130]]) {
+            translate([px[0], cage_pad_y0, -cage_pad_h])
+                cube([px[1] - px[0], 16, cage_pad_h]);
+        }
+
         // Short centre locking rails: one pair at the front, one pair at the back, straddling the lid seam
         for (rx = [lid_ctr_xl, lid_ctr_xr]) {
             dovetail_run_y(rx, 0, lid_ctr_front_y, lid_ctr_front_y + lid_ctr_len,

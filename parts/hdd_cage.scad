@@ -6,7 +6,44 @@
 include <../config.scad>
 use <../lib/primitives.scad>
 
+// Standalone cage part. Local origin = bottom of the feet (sits on the chassis floor at floor_t).
+// Stack (bottom to top): 4 feet -> base plate -> drive bays -> riser walls -> capture plate.
+// The capture plate is pressed on by pads hanging from the lid, so the cage is held in place by the top.
 module hdd_cage() {
+    riser_h = cage_cap_top - (cage_base_z + cage_h);
+    union() {
+        // Feet (elevate the cage so drives can be pulled out easily)
+        for (fx = [0, cage_w - 12.0], fy = [0, cage_d - 12.0]) {
+            translate([fx, fy, 0]) cube([12.0, 12.0, cage_lift]);
+        }
+        // 45-deg bevel on the rear of the front legs so they print support-free with the rear on the build plate
+        for (fx = [0, cage_w - 12.0]) {
+            translate([fx, 0, 0])
+                rotate([90, 0, 90])
+                    linear_extrude(height = 12.0)
+                        polygon([
+                            [11.5, 0],
+                            [12.0, 0],
+                            [12.0 + cage_lift, cage_lift],
+                            [12.0 + cage_lift, cage_lift + 0.5],
+                            [11.5, cage_lift + 0.5]
+                        ]);
+        }
+        // Base plate
+        translate([0, 0, cage_lift]) cube([cage_w, cage_d, cage_wall]);
+        // Drive bays
+        translate([0, 0, cage_base_z]) hdd_bay();
+        // Riser side walls up to the capture plate
+        for (sx = [0, cage_w - cage_wall]) {
+            translate([sx, 0, cage_base_z + cage_h - 0.5]) cube([cage_wall, cage_d, riser_h + 0.5]);
+        }
+        // Capture plate (lid pads press on its top surface)
+        translate([0, 0, cage_cap_top - cage_wall]) cube([cage_w, cage_d, cage_wall]);
+    }
+}
+
+// Drive bay body (sled slots, rails, catch notches, vents)
+module hdd_bay() {
     bay_w = sled_pitch;
     rail_guide_w = 2.0;
     rail_guide_h = 3.0;
