@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+OPENSCAD="/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+OUT_DIR="${SCRIPT_DIR}/stl"
+
+mkdir -p "$OUT_DIR"
+
+export_part() {
+  local part_name="$1"
+  local out_file="$2"
+  echo "Exporting ${out_file}..."
+  "$OPENSCAD" --backend=Manifold \
+    -D "part=\"${part_name}\"" \
+    -o "${OUT_DIR}/${out_file}" \
+    "${SCRIPT_DIR}/assembly.scad"
+}
+
+export_part "left"  "chassis_left.stl"
+export_part "right" "chassis_right.stl"
+export_part "lid_l" "lid_left.stl"
+export_part "lid_r" "lid_right.stl"
+export_part "sled"  "hdd_sled.stl"
+export_part "door"  "hdd_door.stl"
+
+echo "Exporting dovetail_test_coupon.stl..."
+"$OPENSCAD" --backend=Manifold \
+  -o "${OUT_DIR}/dovetail_test_coupon.stl" \
+  "${SCRIPT_DIR}/parts/dovetail_test.scad"
+
+echo ""
+echo "All STLs exported to ${OUT_DIR}/:"
+ls -lh "${OUT_DIR}"/*.stl

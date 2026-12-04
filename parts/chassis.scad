@@ -139,11 +139,24 @@ module chassis_solid() {
                 rbox(16, m4_hole_d, floor_t + 4, r = m4_hole_d / 2 - 0.1, center = true);
         }
 
-        // --- LID SLIDING DOVETAIL CHANNELS (open at the top and rear; front end is the stop) ---
-        dovetail_run_y(lid_rail_xl, lid_seat_z, wall_t, case_d + 1,
+        // --- LID SEGMENTED DROP-IN DOVETAIL CHANNELS + REAR-EDGE LOCK ---
+        // Full dovetail channel from front stop (lid_seg_start) through the rear wall entry
+        dovetail_run_y(lid_rail_xl, lid_seat_z, lid_seg_start, case_d + 1,
                        lid_rail_neck, lid_rail_tip, lid_rail_d, expand = dt_tol);
-        dovetail_run_y(lid_rail_xr, lid_seat_z, wall_t, case_d + 1,
+        dovetail_run_y(lid_rail_xr, lid_seat_z, lid_seg_start, case_d + 1,
                        lid_rail_neck, lid_rail_tip, lid_rail_d, expand = dt_tol);
+
+        // Straight-sided drop-in pockets (wide enough for lid_rail_tip) at the 3 offset sections
+        drop_w = lid_rail_tip + 2 * dt_tol + 0.4;
+        drop_h = lid_rail_d + dt_tol + 1.0;
+        for (i = [0 : lid_seg_count - 1]) {
+            py0 = lid_seg_start + i * (2 * lid_seg_slide) + lid_seg_slide - 1.0;
+            py_len = lid_seg_len + 2.0;
+            for (rx = [lid_rail_xl, lid_rail_xr]) {
+                translate([rx - drop_w / 2, py0, lid_seat_z - lid_rail_d - dt_tol])
+                    cube([drop_w, py_len, drop_h]);
+            }
+        }
     }
 }
 

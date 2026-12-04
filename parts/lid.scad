@@ -26,11 +26,20 @@ module lid_solid() {
                 cube([rib_w, case_d - 36, rib_h]);
         }
 
-        // Sliding dovetail rails hanging from the lid underside (run along Y, slide in from the rear).
-        // Front end stops against the front wall; rear end is open for removal.
-        dovetail_run_y(lid_rail_xl, 0, wall_t, case_d - wall_t,
+        // Segmented drop-in sliding dovetail rails (3 interior segments + 1 rear-edge lock per side)
+        // Drop lid in offset +32mm to the rear, then slide forward 32mm to lock against front stop.
+        for (i = [0 : lid_seg_count - 1]) {
+            y0 = lid_seg_start + i * (2 * lid_seg_slide);
+            y1 = y0 + lid_seg_len;
+            dovetail_run_y(lid_rail_xl, 0, y0, y1,
+                           lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
+            dovetail_run_y(lid_rail_xr, 0, y0, y1,
+                           lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
+        }
+        // Rear-edge locking rail segment (extends flush to case_d so rear wall notch is completely filled)
+        dovetail_run_y(lid_rail_xl, 0, lid_rear_lock_y, case_d,
                        lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
-        dovetail_run_y(lid_rail_xr, 0, wall_t, case_d - wall_t,
+        dovetail_run_y(lid_rail_xr, 0, lid_rear_lock_y, case_d,
                        lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
     }
 }
