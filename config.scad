@@ -111,7 +111,6 @@ cage_stay_t   = 2.2;                                  // Stay thickness (Y)
 cage_stay_x1  = cage_x + 4.5;                         // Stays run from the left wall to this X (overlap cage top)
 cage_stay_z0  = floor_t + cage_base_z + cage_h;       // Stay bottom bevel meets wall at top of drive bay shelf (126.4)
 cage_stay_z1  = 157.0;                                // Stay top Z (abs; below the 158 ledge bottom)
-cage_pad_y0 = 160.0;                                  // Lid capture pads start Y (lid coords); clear of cage during the +32 drop
 cage_recess = 30.0;    // Recessed behind front door for SATA data + power plugs
 cage_y      = wall_t + cage_recess;                   // 33.2 mm from front wall
 

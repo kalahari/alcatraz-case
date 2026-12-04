@@ -21,8 +21,9 @@ module lid_solid() {
             translate([split_x + dt_depth + 8, ry - rib_w / 2, -rib_h])
                 cube([case_w - lid_ledge_w - 2 - (split_x + dt_depth + 8), rib_w, rib_h]);
         }
-        // Transverse ribs end before the rear wall so the lid can be lowered at the +32 mm drop offset
-        for (rx = [75, 155, 275, 355]) {
+        // Transverse ribs on the right lid half (left half is stiffened by the full-depth HDD cage capture ribs);
+        // end before the rear wall so the lid can be lowered at the +32 mm drop offset
+        for (rx = [275, 355]) {
             translate([rx - rib_w / 2, 18, -rib_h])
                 cube([rib_w, (case_d - wall_t - lid_seg_slide - 1) - 18, rib_h]);
         }
@@ -43,12 +44,33 @@ module lid_solid() {
         dovetail_run_y(lid_rail_xr, 0, lid_rear_lock_y, case_d,
                        lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
 
-        // Capture pads: press on the HDD cage's capture plate when seated (hold the cage in place)
-        // Placed at the rear of the cage zone so they clear the cage during the +32 mm drop offset
-        for (px = [[40, 60], [110, 130]]) {
-            translate([px[0], cage_pad_y0, -cage_pad_h])
-                cube([px[1] - px[0], 16, cage_pad_h]);
+        // Capture ribs: run the full depth of the HDD cage to hold it down when the lid is seated
+        // (left edge of the cage is already captured by the left lid ledge).
+        // Both ends are filleted in the YZ plane so they don't catch on the cage when sliding the lid.
+        cap_rib_w = 4.0;
+        cap_rib_r = 4.0;
+        for (cx = [cage_x + cage_w / 2, cage_x + cage_w - 6.0]) {
+            translate([cx - cap_rib_w / 2, cage_y, 0])
+                rotate([90, 0, 90])
+                    linear_extrude(height = cap_rib_w)
+                        hull() {
+                            // Top edge flush with lid underside
+                            translate([0, -0.5]) square([cage_d, 0.5]);
+                            // Filleted bottom-front and bottom-rear corners
+                            translate([cap_rib_r, -cage_pad_h + cap_rib_r]) circle(r = cap_rib_r);
+                            translate([cage_d - cap_rib_r, -cage_pad_h + cap_rib_r]) circle(r = cap_rib_r);
+                        }
         }
+        // Third capture rib: drops down along the right side of the cage to prevent +X movement once seated
+        side_rib_h = cage_pad_h + 10.0;
+        translate([cage_x + cage_w + cage_pad_gap, cage_y, 0])
+            rotate([90, 0, 90])
+                linear_extrude(height = cap_rib_w)
+                    hull() {
+                        translate([0, -0.5]) square([cage_d, 0.5]);
+                        translate([cap_rib_r, -side_rib_h + cap_rib_r]) circle(r = cap_rib_r);
+                        translate([cage_d - cap_rib_r, -side_rib_h + cap_rib_r]) circle(r = cap_rib_r);
+                    }
 
         // Short centre locking rails: one pair at the front, one pair at the back, straddling the lid seam
         for (rx = [lid_ctr_xl, lid_ctr_xr]) {
