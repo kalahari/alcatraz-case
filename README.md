@@ -62,6 +62,7 @@ The lid locks onto the chassis without screws using **segmented sliding dovetail
 - **Center locking rails:** Short front and rear dovetail rails sit `±20 mm` from the `X = 216 mm` seam (wide enough to clear the lid's seam tenon pockets).
   - The **front center ledge** ends cleanly at `Y = 36 mm` so the front center rails drop over open air with no drop-in pocket required.
   - The **rear center rails** are extended by `4 mm` (`26 mm` total) and the chassis rear center ledge starts at `Y = 201.5 mm` to give the rear seam extra strength while staying clear of the lid's underside ribs during the `+32 mm` drop.
+  - Four `12 × 12 × 4 mm` 45° triangular gussets reinforce the underside of the front and rear center ledges directly beneath the center rails (`X = 196 mm` and `X = 236 mm`), printing support-free floor-down while clearing the rear exhaust fan.
 
 ### 4. Standalone Elevated HDD Cage, Sleds & Door
 Printing the 4-bay HDD cage integrated into the left chassis half would have required heavy internal supports and risked a failed full-half print. Instead, the cage is a **separate printable part** (`parts/hdd_cage.scad`):

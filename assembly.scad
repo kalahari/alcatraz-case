@@ -68,7 +68,7 @@ module full_assembly() {
         // 2x Rear 120mm Exhaust Fans
         translate([cage_x + cage_w / 2, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])
             mock_fan_120();
-        translate([itx_x + itx_w / 2, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])
+        translate([280.0, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])
             mock_fan_120();
     }
 

@@ -93,6 +93,36 @@ module chassis_solid() {
             translate([split_x - 32, lid_ctr_back_ledge_start, lid_seat_z - lid_ledge_h])
                 cube([64, case_d - wall_t - lid_ctr_back_ledge_start, lid_ledge_h]);
 
+            // Triangular gussets under the front & rear centre ledges, aligned with the centre rails
+            // (12 mm legs, 4 mm thick; 45-deg hypotenuse prints support-free floor-down and clears the rear fan)
+            ctr_gusset_g = 12.0;
+            ctr_gusset_t = 4.0;
+            ctr_ledge_z  = lid_seat_z - lid_ledge_h;
+            for (gx = [lid_ctr_xl, lid_ctr_xr]) {
+                // Front centre ledge gusset
+                translate([gx - ctr_gusset_t / 2, 0, 0])
+                    rotate([90, 0, 90])
+                        linear_extrude(height = ctr_gusset_t)
+                            polygon([
+                                [wall_t - 0.5,          ctr_ledge_z + 0.5],
+                                [wall_t - 0.5,          ctr_ledge_z - ctr_gusset_g],
+                                [wall_t,                ctr_ledge_z - ctr_gusset_g],
+                                [wall_t + ctr_gusset_g, ctr_ledge_z],
+                                [wall_t + ctr_gusset_g, ctr_ledge_z + 0.5]
+                            ]);
+                // Rear centre ledge gusset
+                translate([gx - ctr_gusset_t / 2, 0, 0])
+                    rotate([90, 0, 90])
+                        linear_extrude(height = ctr_gusset_t)
+                            polygon([
+                                [case_d - wall_t + 0.5,          ctr_ledge_z + 0.5],
+                                [case_d - wall_t + 0.5,          ctr_ledge_z - ctr_gusset_g],
+                                [case_d - wall_t,                ctr_ledge_z - ctr_gusset_g],
+                                [case_d - wall_t - ctr_gusset_g, ctr_ledge_z],
+                                [case_d - wall_t - ctr_gusset_g, ctr_ledge_z + 0.5]
+                            ]);
+            }
+
             // Front-left hinge bosses for the HDD bay door (mate with hdd_door knuckles)
             for (hz = [floor_t + 2.0, floor_t + 34.0, floor_t + cage_h - 14.0]) {
                 translate([cage_x + cage_wall - 4.0, -1.6, hz])
