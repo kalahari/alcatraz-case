@@ -74,7 +74,7 @@ lid_ctr_len     = 22.0;           // Length of each short centre rail
 lid_ctr_front_y = 6.0;            // Front centre rails start Y (lid coords)
 lid_ctr_back_len = lid_ctr_len + 4.0; // Rear centre rails are 4 mm longer (more strength at the rear joint ends)
 lid_ctr_back_y  = case_d - wall_t - lid_ctr_back_len; // Back centre rails start Y (lid coords, 205.8)
-lid_ctr_front_ledge_end  = 62.0;  // Chassis front centre ledge Y end (covers drop-in at +32 offset)
+lid_ctr_front_ledge_end  = 36.0;  // Chassis front centre ledge & channel end (just ahead of the drop-in area; rails drop over open air)
 lid_ctr_back_ledge_start = 201.5; // Chassis back centre ledge (tab joining the rear channels) forward edge; ~4 mm ahead of rail end, clears the lid rib at +32 mm offset
 
 
