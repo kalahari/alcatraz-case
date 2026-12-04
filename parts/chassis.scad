@@ -52,10 +52,10 @@ module chassis_solid() {
                 cube([lid_ledge_w - 2.0, case_d - 2 * wall_t, lid_ledge_h]);
 
             // Short centre ledges (front and back) straddling the chassis seam for the centre locking rails
-            translate([split_x - 28, wall_t, lid_seat_z - lid_ledge_h])
-                cube([56, lid_ctr_front_ledge_end - wall_t, lid_ledge_h]);
-            translate([split_x - 28, lid_ctr_back_ledge_start, lid_seat_z - lid_ledge_h])
-                cube([56, case_d - wall_t - lid_ctr_back_ledge_start, lid_ledge_h]);
+            translate([split_x - 32, wall_t, lid_seat_z - lid_ledge_h])
+                cube([64, lid_ctr_front_ledge_end - wall_t, lid_ledge_h]);
+            translate([split_x - 32, lid_ctr_back_ledge_start, lid_seat_z - lid_ledge_h])
+                cube([64, case_d - wall_t - lid_ctr_back_ledge_start, lid_ledge_h]);
 
             // Front-left hinge bosses for the HDD bay door (mate with hdd_door knuckles)
             for (hz = [floor_t + 2.0, floor_t + 34.0, floor_t + cage_h - 14.0]) {

@@ -57,8 +57,9 @@ lid_seg_count   = 3;              // 3 interior locking sections + 3 drop-in poc
 lid_rear_lock_y = 206.0;          // Rear-edge locking rail start Y (slides in from behind rear wall)
 
 // --- Short centre locking rails (front & back, either side of the lid seam) ---
-lid_ctr_xl      = split_x - 16.0; // Left-half centre rails X
-lid_ctr_xr      = split_x + 16.0; // Right-half centre rails X
+lid_ctr_off     = 20.0;           // Centre rail offset from the seam (clears the seam tenon pocket)
+lid_ctr_xl      = split_x - lid_ctr_off; // Left-half centre rails X
+lid_ctr_xr      = split_x + lid_ctr_off; // Right-half centre rails X
 lid_ctr_len     = 22.0;           // Length of each short centre rail
 lid_ctr_front_y = 6.0;            // Front centre rails start Y (lid coords)
 lid_ctr_back_y  = case_d - wall_t - lid_ctr_len; // Back centre rails start Y (lid coords, 209.8)
