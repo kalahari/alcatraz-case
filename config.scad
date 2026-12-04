@@ -25,6 +25,12 @@ inner_h = case_h - floor_t - lid_t; // 163.2 mm
 split_x = case_w / 2;  // 216.0 mm
 split_clearance = 0.2; // Fit tolerance between Left & Right halves
 
+// Vertical seam tongue & groove (left half = tongue, right half = groove), set in the middle of each wall.
+// Spans the full vertical height of the case so the left half slides straight down into the right half
+// without interference; intersecting with chassis_solid() keeps it clear of front I/O and vent cutouts.
+seam_tongue_w = 1.6; // Tongue width (across the wall thickness)
+seam_tongue_d = 3.0; // Tongue depth past the seam into the right half
+
 // --- Hardwareless Dovetail Joint Parameters (stopped vertical Z-slide) ---
 dt_neck    = 12.0;     // Narrow neck width at seam
 dt_tip     = 18.0;     // Wide tip width

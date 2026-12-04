@@ -102,9 +102,12 @@ module chassis_solid() {
             cube([io_cutout_w, wall_t + 4, io_cutout_h]);
 
         // 3. Front-Center Upper Intake Vent + 16mm Power Button + 3mm LED (above ITX I/O)
-        translate([itx_x + itx_w / 2 - 22, wall_t / 2, floor_t + 105])
-            rotate([90, 0, 0])
-                slot_vent(100, 46, slot_w = 5.0, pitch = 9.0, depth = wall_t + 4);
+        // Split into left & right banks to skip the slot that sat on the vertical seam & tongue/groove
+        for (vx = [itx_x + itx_w / 2 - 22 - 27, itx_x + itx_w / 2 - 22 + 27]) {
+            translate([vx, wall_t / 2, floor_t + 105])
+                rotate([90, 0, 0])
+                    slot_vent(41, 46, slot_w = 5.0, pitch = 9.0, depth = wall_t + 4);
+        }
 
         translate([itx_x + itx_w - 18, wall_t / 2, floor_t + 115])
             rotate([90, 0, 0])
@@ -181,18 +184,33 @@ module chassis_solid() {
     }
 }
 
+// Vertical seam tongue (expand = 0, left half) or groove (expand = dt_tol, right half)
+// Spans full height in both front and rear walls so Z-slide mating never interferes.
+module seam_tongue_all(expand = 0) {
+    x0 = split_x - split_clearance / 2;
+    x1 = split_x + seam_tongue_d;
+    for (yc = [wall_t / 2, case_d - wall_t / 2]) {
+        translate([x0, yc - seam_tongue_w / 2 - expand, -5])
+            cube([x1 + expand - x0, seam_tongue_w + 2 * expand, case_h + 15]);
+    }
+}
+
 // Extract one of the 2 printable halves: "left" or "right" with stopped hardwareless dovetails
 // Left half slides DOWN into Right half and bottoms out flush on the 2.0mm Z-stop floor!
 module chassis_half(side = "left") {
     if (side == "left") {
         intersection() {
             chassis_solid();
-            dovetail_left_mask(dt_z_min = dt_stop_h + dt_tol, dt_z_max = case_h + 10, expand = 0);
+            union() {
+                dovetail_left_mask(dt_z_min = dt_stop_h + dt_tol, dt_z_max = case_h + 10, expand = 0);
+                seam_tongue_all(expand = 0);
+            }
         }
     } else {
         difference() {
             chassis_solid();
             dovetail_left_mask(dt_z_min = dt_stop_h, dt_z_max = case_h + 10, expand = dt_tol);
+            seam_tongue_all(expand = dt_tol);
         }
     }
 }
