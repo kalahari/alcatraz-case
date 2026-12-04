@@ -115,6 +115,33 @@ cage_stay_z1  = 157.0;                                // Stay top Z (abs; below 
 cage_recess = 30.0;    // Recessed behind front door for SATA data + power plugs
 cage_y      = wall_t + cage_recess;                   // 33.2 mm from front wall
 
+// --- Front Drive Door: stepped hook retention (option 1: fixed inside hooks) ---
+// The door's side edges carry three 25 mm hook segments each. A hook head sits inside the case behind a
+// matching lug on the front wall's inside face. To engage, the door is raised to the entry position, pushed
+// in through a notch in the wall, then lowered so each head sits behind its lug. The door foot rests on the sill.
+sled_open_x0   = cage_x + cage_wall - 0.5;                    // Sled opening left edge (world X, 12.4)
+sled_open_x1   = sled_open_x0 + (cage_w - 2 * cage_wall + 1.0); // Sled opening right edge (world X, 147.4)
+sled_open_z0   = floor_t + 0.5;                               // Sled opening bottom (world Z, 4.1)
+sled_open_z1   = 158.0;                                       // Sled opening top (world Z); clears the top hook stems and sits at the lid ledge underside
+
+door_x0        = cage_x + cage_wall - 4.0;                    // Door left edge (world X, 8.9)
+door_w         = cage_w - 2 * cage_wall + 8.0;                // 142.0 mm
+door_t         = 3.2;                                         // Door panel thickness (outside the front wall)
+door_z0        = sled_open_z0;                                // Door bottom (world Z, 4.1)
+door_h         = sled_open_z1 - sled_open_z0;                 // Door height = sled opening height (153.9)
+door_seg_len   = 25.0;                                        // Hook segment length (Z); 3 sets per edge
+door_seg_local = [3.0, 53.0, 103.0];                          // Hook segment bottoms, local Z, when locked (25 mm pitch 50)
+door_entry_lift = door_seg_len;                               // Door raised this much for the push-in entry
+door_lug_w     = 3.0;                                         // Lug / notch width in X, at each side of the opening
+door_lug_y1    = 4.7;                                         // Lug front-to-back extent into the case (Y)
+door_head_y0   = door_lug_y1 + lid_rail_tol;                  // Hook head inner face, 0.1 mm clear of the lug
+door_head_y1   = door_head_y0 + 1.7;                          // Hook head outer face (Y)
+door_foot_h    = 2.0;                                         // Door foot height; rests on the sill (Z 4.1)
+door_tol       = lid_rail_tol;                                // Same sliding clearance as the lid rails
+door_handle_neck = lid_rail_neck;                             // Full-height center dovetail handle neck width (8.0)
+door_handle_tip  = lid_rail_tip;                              // Full-height center dovetail handle tip width (14.0)
+door_handle_d    = lid_rail_d;                                // Full-height center dovetail handle protrusion (8.0)
+
 // --- Radxa ROCK 5 ITX (Standard Mini-ITX, I/O facing FRONT) ---
 itx_w = 170.0;
 itx_d = 170.0;

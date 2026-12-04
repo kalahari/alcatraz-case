@@ -25,7 +25,7 @@ show_lid        = true;
 show_sleds      = true;
 show_door       = true;
 show_cage       = true;
-door_open_angle = 0;    // Swing front HDD door open (0 = closed, 110 = open)
+door_lift       = 0;    // Raise front door N mm (0 = locked, door_entry_lift = pushed-in entry position)
 pull_sled_0     = 0;    // Pull out drive bay 0 by N mm to show removability
 explode         = 0;    // Explode distance (mm)
 
@@ -79,12 +79,11 @@ module full_assembly() {
             hdd_cage();
     }
 
-    // Hinged Front Drive Bay Door
+    // Front Drive Bay Door (stepped hooks behind the front wall lugs)
     if (show_door) {
         color("#37474f")
-        translate([cage_x + cage_wall - 4.0 - explode, 0, floor_t])
-            rotate([0, 0, -door_open_angle])
-                hdd_door();
+        translate([door_x0 - explode, 0, door_z0 + door_lift])
+            hdd_door();
     }
 
     // Removable Vented Top Lid

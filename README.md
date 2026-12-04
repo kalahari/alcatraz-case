@@ -12,7 +12,7 @@ A 3D-printable, fully enclosed **4U compact-depth rack-server case** designed in
 | :--- | :--- | :--- |
 | **Motherboard** | Radxa ROCK 5 ITX (Mini-ITX, 170 × 170 mm) | Front-center on 10 mm M3 standoffs; I/O shield flush with the front wall |
 | **Power Supply** | ASRock Challenger CL-550B (ATX, 86 × 140 × 150 mm) | Rear-right, standing vertically on 4 mm rails; AC inlet on the rear, cables exit forward, 120 mm intake faces the right-wall vent |
-| **Storage** | 4 × 3.5" SATA HDDs | Front-left in a standalone elevated cage with tool-less front-removable pinch-latch sleds behind a hinged perforated door |
+| **Storage** | 4 × 3.5" SATA HDDs | Front-left in a standalone elevated cage with tool-less front-removable pinch-latch sleds behind a sliding perforated door |
 | **Cooling** | 2 × 120 mm × 25 mm fans | Rear exhaust (M4 mounting holes + outer zip-tie holes) |
 | **Front Control** | 16 mm momentary power button | Front panel |
 | **Rack Mount** | VEVOR 2U 14" 19" rack shelf | Case rests on the shelf; another device sits directly on top of the lid |
@@ -74,7 +74,11 @@ Printing the 4-bay HDD cage integrated into the left chassis half would have req
   - **Insertion:** The lid ledge overhangs the cage top (cage top `Z = 157.5 mm`, ledge underside `Z = 158.0 mm`), so the cage cannot be lowered straight into place. Drop it in just past the ledge edge (about `X = 26 mm`), then slide it left under the ledge onto the feet. The Mini-ITX board and PSU must be installed after the cage.
   - **Sides / Fore-Aft:** Stays on the inside of the left wall (`0.2 mm` gap) keep the top of the cage from shifting forward or back. The stays extend down with a **45° bottom bevel** that meets the wall at the drive-bay shelf height (`Z = 129.4 mm`) so they print without supports. The cage itself sits at `X = 9.7 mm` to clear the left-wall stiffening ribs (`X = 3.2–9.2 mm`).
   - **Top / Right:** Three full-depth `4.0 mm` capture ribs on the underside of the left lid (`Y = 33.2–191.2 mm`, replacing the left lid's original front-to-back stiffening ribs) lock the cage in place once the lid slides forward: two `9 mm` tall ribs (at the cage center `X = 79.9 mm` and near the right edge `X = 144.1 mm`) hold the top capture plate down (`0.3 mm` clearance; the left edge is already captured by the lid ledge), and a third `19 mm` tall rib drops down along the right side of the cage (`X = 150.4–154.4 mm`, `0.3 mm` gap) to prevent rightward movement. All three ribs have `4.0 mm` filleted ends so they glide over the cage without catching during the `+32 mm` lid slide.
-- **Recessed front bays & hinged door:** The cage is recessed `30 mm` behind the front wall to leave room for SATA data and power plugs. Each drive mounts in a tool-less **pinch-latch sled** (`parts/hdd_sled.scad`), concealed behind a **hinged perforated front door** (`parts/hdd_door.scad`, 1.75 mm filament or M3 hinge pin on the left, snap-catch on the right).
+- **Recessed front bays & sliding door:** The cage is recessed `30 mm` behind the front wall to leave room for SATA data and power plugs. Each drive mounts in a tool-less **pinch-latch sled** (`parts/hdd_sled.scad`), concealed behind a **perforated front door** (`parts/hdd_door.scad`) with a full-height center dovetail handle matching the case/lid joint profile.
+  - **Attachment:** The door's side edges carry three `25 mm` hook segments each (`3` sets per edge). Each hook has a stem through the sled opening and a head that reaches inside the case, behind a matching lug on the front wall's inside face (`3 mm` wide, `Y = 3.2–4.7 mm`).
+  - **Locking:** Raise the door `25 mm` to the entry position, push it in through the `3 mm` notches in the wall beside the opening, then lower it. The hook heads sit behind the lugs, so the door can't pull outward. A foot on the bottom edge rests on the sill (`Z = 4.1 mm`) and sets the locked height. To remove it, raise the door and pull it off.
+  - **Handle:** A single full-height center dovetail on the outer face, using the same profile as the lid rails (`8 mm` neck, `14 mm` tip, `8 mm` proud of the panel, running `Z = 4.1–158.0 mm`). The vents are split into two banks either side of a `17 mm` solid spine that backs the handle.
+  - **Clearance:** `lid_rail_tol = 0.10 mm` between the hook heads and the lugs. The sled opening and door span `Z = 4.1–158.0 mm` (`153.9 mm` tall), which leaves about `29 mm` of clear space above the drive sleds (`Z ≈ 129.4 mm`) for finger access when adding or removing drives. The top of the opening matches the lid ledge underside (`Z = 158.0 mm`), which the top hook stems need to clear. The lugs sit at `Z ≈ 7–32 mm`, `57–82 mm` and `107–132 mm`, and the entry notches at `Z ≈ 32–57 mm`, `82–107 mm` and `132–157 mm`.
 
 ### 5. Airflow, Fans & Printability Trade-offs
 - **Front-to-back cooling:** Intake enters through the perforated HDD door and front upper vents, flows across the drives and Mini-ITX board, and exhausts through two 120 mm rear fans. The PSU has its own dedicated vertical-slotted intake vent on the right wall.
@@ -101,7 +105,7 @@ alcatraz-case/
 │   ├── lid.scad             # Left & right lid halves, drop-in rails, ribs, cage capture pads
 │   ├── hdd_cage.scad        # Standalone elevated 4-bay HDD cage
 │   ├── hdd_sled.scad        # Tool-less pinch-latch 3.5" drive sled (print 4x)
-│   ├── hdd_door.scad        # Hinged perforated front drive bay door
+│   ├── hdd_door.scad        # Perforated front drive bay door (stepped side hooks, full-height dovetail handle)
 │   └── dovetail_test.scad   # Tolerance calibration coupon
 ├── renders/                 # Generated preview PNGs
 ├── stl/                     # Exported STL files ready for slicing

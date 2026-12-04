@@ -81,6 +81,14 @@ module chassis_solid() {
             translate([psu_x + 20, psu_y - 3.2, floor_t])
                 cube([46.0, 3.2, psu_pad_h + 10.0]);
 
+            // Door hook lugs on the inside of the front wall, either side of the sled opening (2 segments per side)
+            for (lz = door_seg_local) {
+                for (lx = [sled_open_x0 - door_lug_w, sled_open_x1]) {
+                    translate([lx, wall_t - 0.2, door_z0 + lz])
+                        cube([door_lug_w, door_lug_y1 - (wall_t - 0.2), door_seg_len]);
+                }
+            }
+
             // Top rim lid ledges: solid strips along the inside top of both side walls for the sliding dovetails
             translate([2.0, wall_t, lid_seat_z - lid_ledge_h])
                 cube([lid_ledge_w - 2.0, case_d - 2 * wall_t, lid_ledge_h]);
@@ -123,16 +131,6 @@ module chassis_solid() {
                             ]);
             }
 
-            // Front-left hinge bosses for the HDD bay door (mate with hdd_door knuckles)
-            for (hz = [floor_t + 2.0, floor_t + 34.0, floor_t + cage_h - 14.0]) {
-                translate([cage_x + cage_wall - 4.0, -1.6, hz])
-                    difference() {
-                        cylinder(h = 12.0, d = 6.5);
-                        translate([0, 0, -1])
-                            cylinder(h = 14.0, d = 2.2);
-                    }
-            }
-
             // Internal reinforced dovetail seam rib along split_x (floor)
             translate([split_x - 8, wall_t + 6, floor_t])
                 cube([24, inner_d - 12, 4.0]);
@@ -157,9 +155,18 @@ module chassis_solid() {
         }
 
         // --- FRONT PANEL CUTOUTS (Y = 0) ---
+        // 0. Door entry notches: 3 mm wide strips through the front wall beside the sled opening, at the
+        //    two entry heights, so the door's hook heads can pass into the case before they drop behind the lugs.
+        for (lz = door_seg_local) {
+            for (nx = [sled_open_x0 - door_lug_w, sled_open_x1]) {
+                translate([nx, -1, door_z0 + lz + door_entry_lift])
+                    cube([door_lug_w, wall_t + 1, door_seg_len]);
+            }
+        }
+
         // 1. 4-Bay HDD Sled Opening (recessed 30mm behind front door; cables stay internal!)
-        translate([cage_x + cage_wall - 0.5, -1, floor_t + 0.5])
-            cube([cage_w - 2 * cage_wall + 1.0, wall_t + 4, cage_base_z + cage_h + 8.0 - 0.5]);
+        translate([cage_x + cage_wall - 0.5, -1, sled_open_z0])
+            cube([cage_w - 2 * cage_wall + 1.0, wall_t + 4, sled_open_z1 - sled_open_z0]);
 
         // 2. Radxa ROCK 5 ITX Rear I/O Shield Cutout (facing FRONT)
         translate([itx_x + io_cutout_x_offset, -1, floor_t + itx_standoff_h + itx_pcb_t - 2.0])
