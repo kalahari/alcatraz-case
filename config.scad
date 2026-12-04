@@ -61,6 +61,7 @@ lid_rail_xl     = 13.0;           // Left rail centre X
 lid_rail_xr     = case_w - 13.0;  // Right rail centre X
 lid_ledge_w     = 24.0;           // Ledge width inside each side wall
 lid_ledge_h     = 8.8;            // Ledge height below wall top (0.4mm clearance over PSU top at 157.6)
+wall_top_lip    = 6.0;            // Triangular stiffening lip (width & 45-deg drop) along top inside of front/back walls
 lid_seg_start   = 8.0;            // Front stop Y coordinate
 lid_seg_len     = 30.0;           // Length of each of the 3 interior locking rail segments
 lid_seg_slide   = 32.0;           // Slide distance (1 section)
@@ -111,7 +112,7 @@ cage_stay_gap = 0.2;                                  // Clearance between the w
 cage_stay_t   = 2.2;                                  // Stay thickness (Y)
 cage_stay_x1  = cage_x + 4.5;                         // Stays run from the left wall to this X (overlap cage top)
 cage_stay_z0  = floor_t + cage_base_z + cage_h;       // Stay bottom bevel meets wall at top of drive bay shelf (126.4)
-cage_stay_z1  = 157.0;                                // Stay top Z (abs; below the 158 ledge bottom)
+cage_stay_z1  = lid_seat_z - lid_ledge_h;             // Stay top Z (abs; meets the 158 ledge bottom)
 cage_recess = 30.0;    // Recessed behind front door for SATA data + power plugs
 cage_y      = wall_t + cage_recess;                   // 33.2 mm from front wall
 

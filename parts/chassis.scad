@@ -34,8 +34,8 @@ module chassis_solid() {
                                 [-0.5,   cage_stay_z0],
                                 [0,      cage_stay_z0],
                                 [stay_w, cage_stay_z0 + stay_w],
-                                [stay_w, cage_stay_z1],
-                                [-0.5,   cage_stay_z1]
+                                [stay_w, cage_stay_z1 + 0.5],
+                                [-0.5,   cage_stay_z1 + 0.5]
                             ]);
             }
 
@@ -100,6 +100,27 @@ module chassis_solid() {
                 cube([64, lid_ctr_front_ledge_end - wall_t, lid_ledge_h]);
             translate([split_x - 32, lid_ctr_back_ledge_start, lid_seat_z - lid_ledge_h])
                 cube([64, case_d - wall_t - lid_ctr_back_ledge_start, lid_ledge_h]);
+
+            // Triangular stiffening lips along the inside top of the front and back walls
+            // (flat top flush with lid_seat_z, 45-deg bottom slope prints support-free)
+            translate([wall_t, 0, 0])
+                rotate([90, 0, 90])
+                    linear_extrude(height = inner_w)
+                        polygon([
+                            [wall_t - 0.5,                   lid_seat_z],
+                            [wall_t + wall_top_lip,          lid_seat_z],
+                            [wall_t,                         lid_seat_z - wall_top_lip],
+                            [wall_t - 0.5,                   lid_seat_z - wall_top_lip]
+                        ]);
+            translate([wall_t, 0, 0])
+                rotate([90, 0, 90])
+                    linear_extrude(height = inner_w)
+                        polygon([
+                            [case_d - wall_t + 0.5,          lid_seat_z],
+                            [case_d - wall_t - wall_top_lip, lid_seat_z],
+                            [case_d - wall_t,                lid_seat_z - wall_top_lip],
+                            [case_d - wall_t + 0.5,          lid_seat_z - wall_top_lip]
+                        ]);
 
             // Triangular gussets under the front & rear centre ledges, aligned with the centre rails
             // (12 mm legs, 4 mm thick; 45-deg hypotenuse prints support-free floor-down and clears the rear fan)

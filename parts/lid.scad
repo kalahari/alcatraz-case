@@ -22,10 +22,10 @@ module lid_solid() {
                 cube([case_w - lid_ledge_w - 2 - (split_x + dt_depth + 8), rib_w, rib_h]);
         }
         // Transverse ribs on the right lid half (left half is stiffened by the full-depth HDD cage capture ribs);
-        // end before the rear wall so the lid can be lowered at the +32 mm drop offset
+        // end before the rear wall lip so the lid can be lowered at the +32 mm drop offset
         for (rx = [275, 355]) {
             translate([rx - rib_w / 2, 18, -rib_h])
-                cube([rib_w, (case_d - wall_t - lid_seg_slide - 1) - 18, rib_h]);
+                cube([rib_w, (case_d - wall_t - wall_top_lip - lid_seg_slide - 1) - 18, rib_h]);
         }
 
         // Segmented drop-in sliding dovetail rails (3 interior segments + 1 rear-edge lock per side)
