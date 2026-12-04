@@ -35,8 +35,8 @@ module hdd_cage() {
         translate([0, 0, cage_lift]) cube([cage_w, cage_d, cage_wall]);
         // Drive bays
         translate([0, 0, cage_base_z]) hdd_bay();
-        // Riser side walls up to the capture plate
-        for (sx = [0, cage_w - cage_wall]) {
+        // Riser side walls + center reinforcement wall up to the capture plate
+        for (sx = [0, (cage_w - cage_wall) / 2, cage_w - cage_wall]) {
             translate([sx, 0, cage_base_z + cage_h - 0.5]) cube([cage_wall, cage_d, riser_h + 0.5]);
         }
         // Capture plate (lid pads press on its top surface)
@@ -75,8 +75,17 @@ module hdd_bay() {
             // Front top & bottom catch bars for pinch-latch teeth
             translate([0, -5.0, cage_h - cage_wall])
                 cube([cage_w, 5.0, cage_wall]);
-            translate([0, -5.0, 0])
-                cube([cage_w, 5.0, 2.5]);
+            translate([0, -5.0, -cage_wall])
+                cube([cage_w, 5.0, cage_wall]);
+
+            // Rear top & bottom backstop lips (flush with rear face for support-free printing;
+            // stops sleds at Y = 151.5 mm, 0.5 mm behind their locked 151.0 mm depth)
+            stop_d = cage_d - (hdd_l + 4.0) - 0.5;
+            stop_h = 10.0;
+            translate([0, cage_d - stop_d, 0])
+                cube([cage_w, stop_d, stop_h]);
+            translate([0, cage_d - stop_d, cage_h - cage_wall - stop_h])
+                cube([cage_w, stop_d, stop_h]);
         }
 
         // Top airflow vents
@@ -100,8 +109,8 @@ module hdd_bay() {
             translate([bx - 6.0, -4.5, cage_h - cage_wall - 1])
                 cube([12.0, 4.0, cage_wall + 2]);
             // Bottom notch
-            translate([bx - 6.0, -4.5, -1])
-                cube([12.0, 4.0, 4.5]);
+            translate([bx - 6.0, -4.5, -cage_wall - 1])
+                cube([12.0, 4.0, cage_wall + 2]);
         }
     }
 }
