@@ -128,7 +128,7 @@ module dovetail_run_y(xc, z0, y0, y1, neck = 8, tip = 14, depth = 8, expand = 0)
 // 3D Stopped Dovetail Split Mask for the LEFT half
 // Tenons only exist in [dt_z_min .. dt_z_max], leaving a positive Z-stop shelf on the right half!
 // expand = 0 for left half (male), expand = dt_tol for right half subtraction (female)
-module dovetail_left_mask(z_min = -5, z_max = case_h + 10, dt_z_min = dt_stop_h, dt_z_max = case_h + 10, expand = 0) {
+module dovetail_left_mask(z_min = -5, z_max = case_h + 10, dt_z_min = dt_stop_h, dt_z_max = case_h + 10, expand = 0, y_list = dt_y_pos) {
     h = z_max - z_min;
     dt_h = dt_z_max - dt_z_min;
     union() {
@@ -139,7 +139,7 @@ module dovetail_left_mask(z_min = -5, z_max = case_h + 10, dt_z_min = dt_stop_h,
         // Dovetail tenons protruding +X into the right half, stopped at dt_z_min / dt_z_max
         translate([0, 0, dt_z_min - (expand > 0 ? 0 : 0)])
         linear_extrude(height = dt_h) {
-            for (yp = dt_y_pos) {
+            for (yp = y_list) {
                 translate([split_x, yp])
                     dovetail_2d(expand = expand);
             }

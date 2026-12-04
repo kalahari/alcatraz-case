@@ -32,7 +32,13 @@ dt_depth   = 10.0;     // Protrusion depth (+X into right half)
 dt_tol     = 0.20;     // Sliding clearance (tune 0.15-0.25 for Bambu X2D)
 dt_stop_h  = 2.0;      // Positive Z-stop floor thickness on chassis right half
 lid_stop_h = 1.2;      // Positive Z-stop cap thickness on lid top surface
-dt_y_pos   = [88, 118, 148]; // Y positions along the floor & lid seam (kept clear of front/rear lock zones)
+dt_y_pos   = [88, 118, 148]; // Y positions of the chassis floor seam tenons
+
+// Lid seam tenons: evenly spaced along the FULL seam (front to back), symmetric about the seam centre.
+// They live inside the 3.2 mm lid plate, so they never interfere with the ledges or the drop-in.
+lid_dt_count = 7;
+lid_dt_pitch = 32.0;
+lid_dt_y_pos = [for (i = [0 : lid_dt_count - 1]) case_d / 2 + (i - (lid_dt_count - 1) / 2) * lid_dt_pitch];
 
 // --- Lid-to-Case Segmented Drop-In Sliding Dovetail (6 alternating sections) ---
 // Drop lid straight down offset +36mm toward rear, then slide forward 36mm to lock & stop!

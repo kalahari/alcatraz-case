@@ -59,12 +59,12 @@ module lid_half(side = "left") {
     if (side == "left") {
         intersection() {
             lid_solid();
-            dovetail_left_mask(z_min = -12, z_max = lid_t + 5, dt_z_min = -5, dt_z_max = lid_t - lid_stop_h - dt_tol, expand = 0);
+            dovetail_left_mask(z_min = -12, z_max = lid_t + 5, dt_z_min = -5, dt_z_max = lid_t - lid_stop_h - dt_tol, expand = 0, y_list = lid_dt_y_pos);
         }
     } else {
         difference() {
             lid_solid();
-            dovetail_left_mask(z_min = -12, z_max = lid_t + 5, dt_z_min = -5, dt_z_max = lid_t - lid_stop_h, expand = dt_tol);
+            dovetail_left_mask(z_min = -12, z_max = lid_t + 5, dt_z_min = -5, dt_z_max = lid_t - lid_stop_h, expand = dt_tol, y_list = lid_dt_y_pos);
         }
     }
 }
