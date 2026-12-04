@@ -35,16 +35,33 @@ module m3_standoff(h = 10, od = 8.0) {
 
 // Fan cutout (bore + 4x M4 mounting holes), oriented along Z axis (extrude through wall)
 module fan_cutout(size = fan_size, spacing = fan_hole_spacing, bore_d = fan_bore_d, depth = 10) {
-    // Center airflow bore with a cluster of vertical spars toward the centre (print-friendly, no overhangs)
+    // Center airflow bore with a cluster of vertical spars toward the centre.
+    // Openings between spars have semicircular rounded tops & bottoms so they print without supports.
     spar_w     = 2.2;   // Spar width
     spar_pitch = 8.0;   // Spar spacing
     spar_span  = bore_d * 0.30; // Spars fill +/- this distance from the bore centre
-    difference() {
-        cylinder(h = depth, d = bore_d, center = true);
-        // Spars run along local Y (vertical once the cutout is rotated into the wall)
-        for (k = [-floor(spar_span / spar_pitch) : floor(spar_span / spar_pitch)]) {
-            translate([k * spar_pitch - spar_w / 2, -(bore_d + 2) / 2, -(depth + 2) / 2])
-                cube([spar_w, bore_d + 2, depth + 2]);
+    n_half     = floor(spar_span / spar_pitch); // 4 -> 9 spars, 8 gaps
+    gap_w      = spar_pitch - spar_w;           // 5.8 mm opening width
+    band_w     = 2 * (n_half * spar_pitch + spar_w / 2); // Width of the sparred centre band
+    r          = bore_d / 2;
+
+    linear_extrude(height = depth, center = true) {
+        // Outer bore openings (left and right of the sparred centre band), corners rounded with the same radius
+        offset(r = gap_w / 2)
+            offset(r = -gap_w / 2)
+                difference() {
+                    circle(d = bore_d);
+                    square([band_w, bore_d + 2], center = true);
+                }
+        // Rounded-end vertical slots between each pair of adjacent spars
+        for (k = [-n_half : n_half - 1]) {
+            gx      = (k + 0.5) * spar_pitch;
+            x_outer = abs(gx) + gap_w / 2;
+            y_end   = sqrt(r * r - x_outer * x_outer) - gap_w / 2;
+            hull() {
+                translate([gx,  y_end]) circle(d = gap_w);
+                translate([gx, -y_end]) circle(d = gap_w);
+            }
         }
     }
     // 4 mounting holes
