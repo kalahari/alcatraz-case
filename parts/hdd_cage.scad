@@ -47,7 +47,6 @@ module hdd_cage() {
 // Drive bay body (sled slots, rails, catch notches, vents)
 module hdd_bay() {
     bay_w = sled_pitch;
-    rail_guide_w = 2.0;
     rail_guide_h = 3.0;
 
     difference() {
@@ -61,15 +60,15 @@ module hdd_bay() {
             translate([0, 0, cage_h - cage_wall])
                 cube([cage_w, cage_d, cage_wall]);
 
-            // Internal guide ribs on floor and ceiling between each bay
-            for (i = [1 : hdd_count - 1]) {
-                gx = cage_wall + i * bay_w - rail_guide_w / 2;
+            // Internal guide ribs on floor and ceiling between each bay + 4th set on inside of right wall
+            for (gx = [for (i = [1 : hdd_count - 1]) cage_wall + i * bay_w - cage_guide_w / 2,
+                       cage_w - cage_wall - cage_guide_w]) {
                 // Bottom guide rib
                 translate([gx, 0, 0])
-                    cube([rail_guide_w, cage_d, rail_guide_h]);
+                    cube([cage_guide_w, cage_d, rail_guide_h]);
                 // Top guide rib
                 translate([gx, 0, cage_h - cage_wall - rail_guide_h])
-                    cube([rail_guide_w, cage_d, rail_guide_h]);
+                    cube([cage_guide_w, cage_d, rail_guide_h]);
             }
 
             // Front top & bottom catch bars for pinch-latch teeth

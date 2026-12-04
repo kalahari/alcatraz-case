@@ -98,8 +98,9 @@ sled_rail_h = 3.0;     // Bottom/top rail thickness
 sled_pitch  = 33.5;    // Center-to-center bay spacing
 hdd_count   = 4;
 
-cage_wall   = 3.2;
-cage_w      = hdd_count * sled_pitch + 2 * cage_wall; // 140.4 mm
+cage_wall    = 3.2;
+cage_guide_w = 2.0;                                                   // Internal guide rib (spacer) width
+cage_w       = hdd_count * sled_pitch + 2 * cage_wall + cage_guide_w; // 142.4 mm (+1 spacer on right wall)
 cage_d      = 158.0;   // Depth of HDD cage
 cage_h      = hdd_h + 2 * sled_rail_h + 4.0;          // 111.6 mm
 cage_x      = wall_t + 6.5;                           // Clears the left-side stiffening ribs (x 3.2..9.2)
