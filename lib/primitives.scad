@@ -35,17 +35,16 @@ module m3_standoff(h = 10, od = 8.0) {
 
 // Fan cutout (bore + 4x M4 mounting holes), oriented along Z axis (extrude through wall)
 module fan_cutout(size = fan_size, spacing = fan_hole_spacing, bore_d = fan_bore_d, depth = 10) {
-    // Center airflow bore with protective grille bars
+    // Center airflow bore with a cluster of vertical spars toward the centre (print-friendly, no overhangs)
+    spar_w     = 2.2;   // Spar width
+    spar_pitch = 8.0;   // Spar spacing
+    spar_span  = bore_d * 0.30; // Spars fill +/- this distance from the bore centre
     difference() {
         cylinder(h = depth, d = bore_d, center = true);
-        // Simple cross + ring finger guard
-        for (a = [0, 60, 120]) {
-            rotate([0, 0, a])
-                cube([bore_d + 2, 2.2, depth + 2], center = true);
-        }
-        difference() {
-            cylinder(h = depth + 2, d = bore_d * 0.52, center = true);
-            cylinder(h = depth + 4, d = bore_d * 0.52 - 4.4, center = true);
+        // Spars run along local Y (vertical once the cutout is rotated into the wall)
+        for (k = [-floor(spar_span / spar_pitch) : floor(spar_span / spar_pitch)]) {
+            translate([k * spar_pitch - spar_w / 2, -(bore_d + 2) / 2, -(depth + 2) / 2])
+                cube([spar_w, bore_d + 2, depth + 2]);
         }
     }
     // 4 mounting holes

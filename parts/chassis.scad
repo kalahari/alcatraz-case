@@ -123,9 +123,9 @@ module chassis_solid() {
                 slot_vent(68, 110, slot_w = 5.0, pitch = 9.0, depth = wall_t + 4);
 
         // --- RIGHT SIDE WALL CUTOUT (X = case_w) ---
-        // PSU 120mm Side Intake Vent
+        // PSU 120mm Side Intake Vent (vertical slots, so they print without bridging)
         translate([case_w - wall_t / 2, psu_y + psu_d / 2, floor_t + psu_pad_h + psu_h / 2])
-            rotate([0, 90, 0])
+            rotate([90, 0, 90])
                 slot_vent(112, 112, slot_w = 5.0, pitch = 9.0, depth = wall_t + 4);
 
         // --- REAR PANEL CUTOUTS (Y = case_d) ---
