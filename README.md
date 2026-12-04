@@ -19,6 +19,45 @@ A 3D-printable, fully enclosed **4U compact-depth rack-server case** designed in
 
 ---
 
+## Bill of Materials
+
+The printed case, lid, cage, sleds, and door assemble **without fasteners**. The items below are everything else needed to complete the server.
+
+### Target electronics
+| Qty | Item | Notes |
+| ---: | :--- | :--- |
+| 1 | Radxa ROCK 5 ITX (Mini-ITX) | Mounts on 4× M3 standoffs; I/O faces front |
+| 1 | ASRock Challenger CL-550B ATX PSU (or equivalent 86 × 140 × 150 mm ATX) | Vertical, rear-facing AC inlet |
+| 4 | 3.5" SATA HDDs | Side-mount in the sleds |
+| 4 | SATA data cables | Board has 4× SATA |
+| — | SATA power from PSU | Typically via PSU SATA power leads / breakout |
+
+### Cooling & front panel
+| Qty | Item | Notes |
+| ---: | :--- | :--- |
+| 2 | 120 × 120 × 25 mm case fans | Rear exhaust; M4 holes + outer zip-tie holes |
+| 1 | 16 mm momentary metal panel-mount power button with LED ring | e.g. NOYITO 16 mm; LED rated 3–6 V / ≤20 mA. Wire `POWER SW` to `PWR_ON`/`PWR_GND` and `POWER LED±` to `PWR_LED±` on the ROCK 5 ITX `F_PANEL` header |
+| 1 *(optional)* | 3 mm status LED + resistor/leads | Front panel has a 3 mm hole; board also exposes `HDD_LED±` on `F_PANEL` if you want drive-activity indication |
+
+### Fasteners
+| Qty | Item | Notes |
+| ---: | :--- | :--- |
+| 4 | M3 heat-set inserts (`≈4.6 mm OD × 6 mm`) | Press into the Mini-ITX floor standoffs |
+| 4 | M3 × 6–8 mm screws | Motherboard to standoffs |
+| 16 | `#6-32 × 1/4" (≈6 mm)` low-profile HDD screws | 4 per drive through the `2.4 mm` sled side walls; keep heads low (only `2.6 mm` sled-to-sled clearance) |
+| 4 | `#6-32 × 1/4" (≈6 mm)` PSU screws | Through the `3.2 mm` rear wall into the ATX PSU; `#6-32 × 5/16" (≈8 mm)` also fine |
+| 8 | M4 fan screws *(or zip-ties)* | 4 per 120 mm fan; zip-tie holes are provided as an alternative |
+| up to 8 *(optional)* | M4 bolts + washers + nuts | Bolt the case to the VEVOR shelf through the bottom slots |
+
+### Cable management & rack
+| Qty | Item | Notes |
+| ---: | :--- | :--- |
+| 1 pack | Zip ties (`≈3.6–4.8 mm` wide) | 10 front-wall anchor loops + rear fan zip-tie holes |
+| 1 *(optional)* | Fan splitter / hub | If the board lacks enough fan headers |
+| 1 | VEVOR 2U 14" 19" rack shelf | Case sits on the shelf |
+
+---
+
 ## Renders
 
 ### Open-Lid Interior Layout
