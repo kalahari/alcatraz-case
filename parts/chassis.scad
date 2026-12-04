@@ -178,7 +178,7 @@ module chassis_solid() {
             translate([rx - drop_w / 2, lid_ctr_front_y + lid_seg_slide - 1.0, lid_seat_z - lid_rail_d - dt_tol])
                 cube([drop_w, lid_ctr_len + 2.0, drop_h]);
             // Back: dovetail channel open at the rear (rail enters from behind the case)
-            dovetail_run_y(rx, lid_seat_z, lid_ctr_back_ledge_start + 2.0, case_d + 1,
+            dovetail_run_y(rx, lid_seat_z, lid_ctr_back_y - 1.5, case_d + 1,
                            lid_rail_neck, lid_rail_tip, lid_rail_d, expand = dt_tol);
         }
     }
