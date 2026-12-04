@@ -23,6 +23,22 @@ module chassis_solid() {
                     rbox(inner_w, inner_d, case_h, r = max(1, corner_r - wall_t));
             }
 
+            // Top stays on the inside of the left wall: stop the HDD cage top from moving forward or back.
+            // 45-deg bottom bevel meets the wall at cage_stay_z0 (top of the drive bay shelf) for support-free printing.
+            stay_w = cage_stay_x1 - wall_t;
+            for (sy = [cage_y - cage_stay_gap - cage_stay_t, cage_y + cage_d + cage_stay_gap]) {
+                translate([wall_t, sy + cage_stay_t, 0])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = cage_stay_t)
+                            polygon([
+                                [-0.5,   cage_stay_z0],
+                                [0,      cage_stay_z0],
+                                [stay_w, cage_stay_z0 + stay_w],
+                                [stay_w, cage_stay_z1],
+                                [-0.5,   cage_stay_z1]
+                            ]);
+            }
+
             // Raised locating pockets on the floor for the 4 HDD cage feet (12x12 mm feet, 0.3 mm clearance)
             // Front pockets are open on the +Y side to clear the 45-deg rear bevel; rear pockets wrap all 4 sides.
             foot_s = 12.0;
