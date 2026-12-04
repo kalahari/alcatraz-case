@@ -32,7 +32,7 @@ dt_depth   = 10.0;     // Protrusion depth (+X into right half)
 dt_tol     = 0.20;     // Sliding clearance (tune 0.15-0.25 for Bambu X2D)
 dt_stop_h  = 2.0;      // Positive Z-stop floor thickness on chassis right half
 lid_stop_h = 1.2;      // Positive Z-stop cap thickness on lid top surface
-dt_y_pos   = [38, 118, 198]; // Y positions along the floor & lid seam
+dt_y_pos   = [88, 118, 148]; // Y positions along the floor & lid seam (kept clear of front/rear lock zones)
 
 // --- Lid-to-Case Segmented Drop-In Sliding Dovetail (6 alternating sections) ---
 // Drop lid straight down offset +36mm toward rear, then slide forward 36mm to lock & stop!
@@ -49,6 +49,15 @@ lid_seg_len     = 30.0;           // Length of each of the 3 interior locking ra
 lid_seg_slide   = 32.0;           // Slide distance (1 section)
 lid_seg_count   = 3;              // 3 interior locking sections + 3 drop-in pockets
 lid_rear_lock_y = 206.0;          // Rear-edge locking rail start Y (slides in from behind rear wall)
+
+// --- Short centre locking rails (front & back, either side of the lid seam) ---
+lid_ctr_xl      = split_x - 16.0; // Left-half centre rails X
+lid_ctr_xr      = split_x + 16.0; // Right-half centre rails X
+lid_ctr_len     = 22.0;           // Length of each short centre rail
+lid_ctr_front_y = 6.0;            // Front centre rails start Y (lid coords)
+lid_ctr_back_y  = case_d - wall_t - lid_ctr_len; // Back centre rails start Y (lid coords, 209.8)
+lid_ctr_front_ledge_end  = 62.0;  // Chassis front centre ledge Y end (covers drop-in at +32 offset)
+lid_ctr_back_ledge_start = 204.0; // Chassis back centre ledge Y start
 
 
 // --- Fasteners & Tolerances ---

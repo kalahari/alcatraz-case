@@ -51,6 +51,12 @@ module chassis_solid() {
             translate([case_w - lid_ledge_w, wall_t, lid_seat_z - lid_ledge_h])
                 cube([lid_ledge_w - 2.0, case_d - 2 * wall_t, lid_ledge_h]);
 
+            // Short centre ledges (front and back) straddling the chassis seam for the centre locking rails
+            translate([split_x - 28, wall_t, lid_seat_z - lid_ledge_h])
+                cube([56, lid_ctr_front_ledge_end - wall_t, lid_ledge_h]);
+            translate([split_x - 28, lid_ctr_back_ledge_start, lid_seat_z - lid_ledge_h])
+                cube([56, case_d - wall_t - lid_ctr_back_ledge_start, lid_ledge_h]);
+
             // Front-left hinge bosses for the HDD bay door (mate with hdd_door knuckles)
             for (hz = [floor_t + 2.0, floor_t + 34.0, floor_t + cage_h - 14.0]) {
                 translate([cage_x + cage_wall - 4.0, -1.6, hz])
@@ -156,6 +162,19 @@ module chassis_solid() {
                 translate([rx - drop_w / 2, py0, lid_seat_z - lid_rail_d - dt_tol])
                     cube([drop_w, py_len, drop_h]);
             }
+        }
+
+        // --- SHORT CENTRE LOCKING CHANNELS (front and back, either side of the seam) ---
+        for (rx = [lid_ctr_xl, lid_ctr_xr]) {
+            // Front: dovetail channel from the front wall to the end of the drop-in zone
+            dovetail_run_y(rx, lid_seat_z, wall_t, lid_ctr_front_ledge_end,
+                           lid_rail_neck, lid_rail_tip, lid_rail_d, expand = dt_tol);
+            // Front: straight drop-in pocket where the rail lands at the +32 mm offset
+            translate([rx - drop_w / 2, lid_ctr_front_y + lid_seg_slide - 1.0, lid_seat_z - lid_rail_d - dt_tol])
+                cube([drop_w, lid_ctr_len + 2.0, drop_h]);
+            // Back: dovetail channel open at the rear (rail enters from behind the case)
+            dovetail_run_y(rx, lid_seat_z, lid_ctr_back_ledge_start + 2.0, case_d + 1,
+                           lid_rail_neck, lid_rail_tip, lid_rail_d, expand = dt_tol);
         }
     }
 }

@@ -14,16 +14,17 @@ module lid_solid() {
         // Solid main lid plate (front-to-back rack airflow; another device may sit directly above)
         rbox(case_w, case_d, lid_t, r = corner_r);
 
-        // Underside structural waffle ribbing (stopping clear of the side ledges and the centre seam dovetails)
-        for (ry = [58, 118, 178]) {
+        // Underside structural waffle ribbing (stopping clear of the side ledges, centre rails, and rear wall at drop offset)
+        for (ry = [70, 118, 166]) {
             translate([lid_ledge_w + 2, ry - rib_w / 2, -rib_h])
                 cube([split_x - 14 - (lid_ledge_w + 2), rib_w, rib_h]);
             translate([split_x + dt_depth + 8, ry - rib_w / 2, -rib_h])
                 cube([case_w - lid_ledge_w - 2 - (split_x + dt_depth + 8), rib_w, rib_h]);
         }
+        // Transverse ribs end before the rear wall so the lid can be lowered at the +32 mm drop offset
         for (rx = [75, 155, 275, 355]) {
             translate([rx - rib_w / 2, 18, -rib_h])
-                cube([rib_w, case_d - 36, rib_h]);
+                cube([rib_w, (case_d - wall_t - lid_seg_slide - 1) - 18, rib_h]);
         }
 
         // Segmented drop-in sliding dovetail rails (3 interior segments + 1 rear-edge lock per side)
@@ -41,6 +42,14 @@ module lid_solid() {
                        lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
         dovetail_run_y(lid_rail_xr, 0, lid_rear_lock_y, case_d,
                        lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
+
+        // Short centre locking rails: one pair at the front, one pair at the back, straddling the lid seam
+        for (rx = [lid_ctr_xl, lid_ctr_xr]) {
+            dovetail_run_y(rx, 0, lid_ctr_front_y, lid_ctr_front_y + lid_ctr_len,
+                           lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
+            dovetail_run_y(rx, 0, lid_ctr_back_y, case_d - wall_t,
+                           lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
+        }
     }
 }
 
