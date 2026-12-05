@@ -145,6 +145,234 @@ module dovetail_run_y(xc, z0, y0, y1, neck = 8, tip = 14, depth = 8, expand = 0)
                 dovetail_profile_xz(neck, tip, depth, expand);
 }
 
+// --- Wall rails per sketch: inverted dovetail tenon + 45° brace filled to wall ----------------
+// Local XZ: x = 0 at the inner wall face (+X into the case), z = 0 at lid_seat.
+// Side wall top is at z = -lid_rail_d. Lid outer skirt covers the wall from the outside.
+
+module lid_rail_tenon_xz(expand = 0) {
+    // Trapezoid: wide tip at z=0, narrow neck at z=-d (flush to inner wall, no setback).
+    // When expand > 0 the cutter continues through the female lip so the mortise opens at the neck.
+    T  = lid_rail_tip;
+    N  = lid_rail_neck;
+    D  = lid_rail_d;
+    e  = expand;
+    z0 = (e > 0) ? 0.2 : 0;
+    z_neck = -(D + e);
+    n0 = (T - N) / 2;
+    n1 = (T + N) / 2;
+    if (e > 0) {
+        z_open = -(D + lid_rail_lip + e + 0.5);
+        polygon([
+            [-e,       z0],
+            [T + e,    z0],
+            [n1 + e,   z_neck],
+            [n1 + e,   z_open],
+            [n0 - e,   z_open],
+            [n0 - e,   z_neck]
+        ]);
+    } else {
+        polygon([
+            [0,  z0],
+            [T,  z0],
+            [n1, z_neck],
+            [n0, z_neck]
+        ]);
+    }
+}
+
+module lid_rail_brace_xz() {
+    // 45° support under the wall top, solid to the wall (runs full wall length; no dovetail)
+    T  = lid_rail_tip;
+    N  = lid_rail_neck;
+    D  = lid_rail_d;
+    n0 = (T - N) / 2;
+    n1 = (T + N) / 2;
+    polygon([
+        [n1,   -D],
+        [n0,   -D],
+        [0,    -D],              // along wall-top
+        [-0.5, -D],
+        [-0.5, -D - n1],
+        [0,    -D - n1]          // ~45° back to n1
+    ]);
+}
+
+module lid_rail_wall_male_xz(expand = 0) {
+    // Dovetail tenon only (brace is a separate full-length run)
+    if (expand > 0)
+        lid_rail_tenon_xz(expand);
+    else
+        lid_rail_tenon_xz(0);
+}
+
+module lid_rail_wall_shell_xz(expand = 0) {
+    // L-shaped female: outer skirt flush with lid edge + inner jaw with 45° gusset to the lid
+    T   = lid_rail_tip;
+    N   = lid_rail_neck;
+    D   = lid_rail_d;
+    hw  = lid_rail_house;
+    lip = lid_rail_lip;
+    e   = expand;
+    n1  = (T + N) / 2;
+    jaw_z = D + lip + e;                 // hanging depth of the inner jaw
+    jaw_x = T + hw + e;                  // jaw tip (case-side of mortise wall)
+    // Outer face at -wall_t → world x = 0 / case_w (flush with lid); do not expand past the lid
+    // Inner face: 45° from jaw tip up to the lid (run = rise) for strength
+    polygon([
+        [-wall_t,            0.2],
+        [ jaw_x + jaw_z,     0.2],                 // top of 45° gusset at lid underside
+        [ jaw_x,            -jaw_z],               // jaw tip
+        [ n1 + e,           -jaw_z],
+        [ n1 + e,           -D],
+        [-wall_t,           -D]
+    ]);
+}
+
+// Extrude a left/right profile along Y. z0 = lid_seat_z for chassis, 0 for lid.
+module lid_rail_wall_extrude_y(side = "left", y0, y1, z0 = lid_seat_z) {
+    xwall = (side == "left") ? wall_t : (case_w - wall_t);
+    translate([xwall, y1, z0])
+        rotate([90, 0, 0])
+            linear_extrude(height = y1 - y0)
+                mirror([(side == "right") ? 1 : 0, 0, 0])
+                    children();
+}
+
+module lid_rail_wall_male_y(side = "left", y0, y1, expand = 0) {
+    lid_rail_wall_extrude_y(side, y0, y1)
+        lid_rail_wall_male_xz(expand);
+}
+
+// Full-length 45° support under the side-wall top (with or without dovetail segments above)
+module lid_rail_wall_brace_y(side = "left", y0, y1) {
+    lid_rail_wall_extrude_y(side, y0, y1)
+        lid_rail_brace_xz();
+}
+
+// Lid female socket: L-skirt + dovetail mortise (tenon cutter only).
+module lid_rail_wall_socket_y(side = "left", y0, y1) {
+    lid_rail_wall_extrude_y(side, y0, y1, z0 = 0)
+        difference() {
+            lid_rail_wall_shell_xz(expand = lid_rail_tol);
+            lid_rail_tenon_xz(expand = lid_rail_tol);
+        }
+}
+
+// Continuous outer skirt along a side (covers the lowered wall between socket segments).
+module lid_rail_side_skirt_y(side = "left", y0, y1) {
+    x0 = (side == "left") ? 0 : (case_w - wall_t);
+    translate([x0, y0, -lid_rail_d])
+        cube([wall_t, y1 - y0, lid_rail_d]);
+}
+
+// Rear-wall entry cutter matching the side capture-block outer profile (skirt + jaw + 45° gusset).
+module lid_rail_wall_entry_notch_y(side = "left", y0, y1, expand = lid_rail_tol + 0.2) {
+    lid_rail_wall_extrude_y(side, y0, y1, z0 = lid_seat_z)
+        lid_rail_wall_shell_xz(expand = expand);
+}
+
+// Rear-wall entry cutter matching the centre capture-block outer profile (jaws + 45° gussets).
+module lid_rail_ctr_entry_notch_y(xc, y0, y1, expand = lid_rail_tol + 0.2) {
+    translate([xc, y1, lid_seat_z])
+        rotate([90, 0, 0])
+            linear_extrude(height = y1 - y0)
+                lid_rail_ctr_shell_xz(expand = expand);
+}
+
+// Subtract the square overhang outside the lid's rear corner fillets (matches corner_r).
+module lid_rear_corner_fillet_cut(z0 = -lid_rail_d - lid_rail_lip - 1, h = lid_rail_d + lid_rail_lip + lid_t + 2) {
+    for (side = ["left", "right"]) {
+        cx = (side == "left") ? corner_r : (case_w - corner_r);
+        x0 = (side == "left") ? -1 : (case_w - corner_r);
+        difference() {
+            translate([x0, case_d - corner_r, z0])
+                cube([corner_r + 1, corner_r + 1, h]);
+            translate([cx, case_d - corner_r, z0])
+                cylinder(h = h, r = corner_r);
+        }
+    }
+}
+
+// Freestanding centre rail: inverted dovetail + 45° flanks below the neck (no ledge).
+module lid_rail_ctr_tenon_xz(expand = 0) {
+    T = lid_ctr_tip;
+    N = lid_ctr_neck;
+    D = lid_rail_d;
+    e = expand;
+    z0 = (e > 0) ? 0.2 : 0;
+    z_neck = -(D + e);
+    if (e > 0) {
+        z_open = -(D + lid_rail_lip + e + 0.5);
+        polygon([
+            [-(T / 2 + e), z0],
+            [ (T / 2 + e), z0],
+            [ (N / 2 + e), z_neck],
+            [ (N / 2 + e), z_open],
+            [-(N / 2 + e), z_open],
+            [-(N / 2 + e), z_neck]
+        ]);
+    } else {
+        polygon([
+            [-T / 2, z0],
+            [ T / 2, z0],
+            [ N / 2, z_neck],
+            [-N / 2, z_neck]
+        ]);
+    }
+}
+
+module lid_rail_ctr_male_xz(expand = 0) {
+    N = lid_ctr_neck;
+    D = lid_rail_d;
+    if (expand > 0) {
+        lid_rail_ctr_tenon_xz(expand);
+    } else {
+        union() {
+            lid_rail_ctr_tenon_xz(0);
+            // 45° flanks below the neck to a point (no flat shelf)
+            polygon([
+                [ N / 2, -D + 0.05],
+                [-N / 2, -D + 0.05],
+                [ 0,     -D - N / 2]
+            ]);
+        }
+    }
+}
+
+module lid_rail_ctr_shell_xz(expand = 0) {
+    // Centre capture block with 45° gussets from each jaw tip up to the lid
+    T  = lid_ctr_tip;
+    D  = lid_rail_d;
+    hw = lid_rail_house;
+    lip = lid_rail_lip;
+    e  = expand;
+    jaw_z = D + lip + e;
+    jaw_x = T / 2 + hw + e;
+    polygon([
+        [-(jaw_x + jaw_z),  0.2],
+        [ (jaw_x + jaw_z),  0.2],
+        [ jaw_x,           -jaw_z],
+        [-jaw_x,           -jaw_z]
+    ]);
+}
+
+module lid_rail_ctr_male_y(xc, y0, y1, expand = 0) {
+    translate([xc, y1, lid_seat_z])
+        rotate([90, 0, 0])
+            linear_extrude(height = y1 - y0)
+                lid_rail_ctr_male_xz(expand);
+}
+
+module lid_rail_ctr_socket_y(xc, y0, y1) {
+    translate([xc, y1, 0])
+        rotate([90, 0, 0])
+            linear_extrude(height = y1 - y0)
+                difference() {
+                    lid_rail_ctr_shell_xz(expand = lid_rail_tol);
+                    lid_rail_ctr_tenon_xz(expand = lid_rail_tol);
+                }
+}
+
 
 // 3D Stopped Dovetail Split Mask for the LEFT half
 // Tenons only exist in [dt_z_min .. dt_z_max], leaving a positive Z-stop shelf on the right half!

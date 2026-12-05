@@ -11,7 +11,7 @@ A 3D-printable, fully enclosed **4U compact-depth rack-server case** designed in
 | Component | Model / Spec | Placement & Orientation |
 | :--- | :--- | :--- |
 | **Motherboard** | Radxa ROCK 5 ITX (Mini-ITX, 170 × 170 mm) | Front-center on 10 mm M3 standoffs; I/O shield flush with the front wall |
-| **Power Supply** | ASRock Challenger CL-550B (ATX, 86 × 140 × 150 mm) | Rear-right, standing vertically on 4 mm rails; AC inlet on the rear, cables exit forward, 120 mm intake faces the right-wall vent |
+| **Power Supply** | ASRock Challenger CL-550B (ATX, 86 × 140 × 150 mm) | Rear-right, standing vertically on a `1 mm` cradle; AC inlet on the rear, cables exit forward, 120 mm intake faces the right-wall vent |
 | **Storage** | 4 × 3.5" SATA HDDs | Front-left in a standalone elevated cage with tool-less front-removable pinch-latch sleds behind a sliding perforated door |
 | **Cooling** | 2 × 120 mm × 25 mm fans | Rear exhaust (M4 mounting holes + outer zip-tie holes) |
 | **Front Control** | 16 mm momentary power button | Front panel |
@@ -66,9 +66,16 @@ Shows the recessed 4-bay HDD cage on the left, front-facing Mini-ITX board in th
 ![Open-Lid Interior Layout](renders/preview_interior.png)
 
 ### Exploded Dovetail Joinery
-Shows the two-half split (`X = 216 mm`), floor and lid stopped Z-slide dovetails, full-height vertical seam tongue-and-groove, and the segmented drop-in lid rails.
+Shows the two-half split (`X = 216 mm`), floor and lid stopped Z-slide dovetails, full-height vertical seam tongue-and-groove, and the segmented wall-anchored lid rails (outer skirts continuous; mortises only at locking segments).
 
 ![Exploded Dovetail Seam View](renders/preview_dovetails.png)
+
+### Wall-Rail Cross-Section
+Support-free lid↔chassis lock: inverted dovetail tenon on the chassis with a 45° brace solid into the wall; lid female is an outer skirt + mortise with a 45° inner gusset (`tip = 10`, `neck = 6`, `depth = 5`).
+
+| Chassis Male | Lid Female | Mated |
+| :---: | :---: | :---: |
+| ![Rail Male](renders/preview_rail_male.png) | ![Rail Female](renders/preview_rail_female.png) | ![Rail Profile](renders/preview_rail_profile.png) |
 
 ### Front-Removable HDD Sled & Dovetail Tolerance Coupon
 
@@ -91,18 +98,19 @@ To fit the **Bambu Lab X2D** build volume without gluing or metal brackets along
 
 - **Chassis floor dovetails:** 9 stopped vertical Z-slide dovetails evenly spaced at a `24.0 mm` pitch along the floor seam (`dt_neck = 12 mm`, `dt_tip = 18 mm`, `dt_depth = 10 mm`, `dt_tol = 0.05 mm`). A `2.0 mm` positive Z-stop floor on the right half prevents over-insertion when sliding the left half straight down.
 - **Full-height vertical tongue-and-groove:** Both the front and rear walls carry a full-height tongue (`1.6 mm` wide × `3.0 mm` deep) on the left half mating into a groove on the right half. Running it full height keeps the two halves aligned vertically without interfering with the Z-slide assembly. The front upper vent is split into two banks, and the left bank is shifted `5 mm` to the left so no vent slot reaches the seam tongue/groove (`4.8 mm` clearance).
-- **Lid seam dovetails:** 7 stopped Z-slide dovetails at a `32.0 mm` pitch with a `1.2 mm` top Z-stop cap, contained entirely within the `3.2 mm` lid plate so they never interfere with the chassis ledges or drop-in motion.
+- **Lid seam dovetails:** 7 stopped Z-slide dovetails at a `32.0 mm` pitch with a `1.2 mm` top Z-stop cap, contained entirely within the `3.2 mm` lid plate so they never interfere with the wall rails or drop-in motion.
 - **Tolerance test coupon:** `parts/dovetail_test.scad` generates a small calibration print to dial in `dt_tol` for your filament and printer before committing to the full chassis halves.
 
 ### 3. Drop-In Sliding Lid Lock
-The lid locks onto the chassis without screws using **segmented sliding dovetail rails** (`lid_rail_tol = 0.10 mm`):
-- **Side rails:** Each side wall has an inner ledge (`24.0 mm` wide, `8.8 mm` tall, underside at `Z = 158.0 mm`) with 3 alternating locking sections and 3 drop-in pockets (`30 mm` segments, `32 mm` slide distance), plus a rear-edge locking rail (`Y = 206 mm`).
-- **Assembly motion:** Hold the lid offset `+32 mm` toward the rear, drop it straight down onto the chassis rim, then slide it `32 mm` forward until it locks and hits the front stop.
-- **Center locking rails:** Short front and rear dovetail rails sit `±20 mm` from the `X = 216 mm` seam (wide enough to clear the lid's seam tenon pockets).
-  - The **front center ledge** ends cleanly at `Y = 36 mm` so the front center rails drop over open air with no drop-in pocket required.
-  - The **rear center rails** are extended by `4 mm` (`26 mm` total) and the chassis rear center ledge starts at `Y = 201.5 mm` to give the rear seam extra strength while staying clear of the lid's underside ribs during the `+32 mm` drop.
-  - Four `12 × 12 × 4 mm` 45° triangular gussets reinforce the underside of the front and rear center ledges directly beneath the center rails (`X = 196 mm` and `X = 236 mm`), printing support-free floor-down while clearing the rear exhaust fan.
-- **Front & rear wall top stiffening lips:** A `6 × 6 mm` triangular lip (`wall_top_lip`) runs along the inside top edge of both the front and back walls (flat top flush with `lid_seat_z`, 45° bottom slope for support-free printing) to stiffen the upper walls against inward pressure. The right lid's transverse underside ribs are shortened by `wall_top_lip` so they clear the rear lip at the `+32 mm` drop-in offset.
+The lid locks onto the chassis without screws using **wall-anchored inverted dovetail rails** (`lid_rail_tol = 0.10 mm`) — no inner ledges, and printable without tree supports:
+- **Chassis male:** Side walls are lowered by the dovetail depth (`lid_rail_d = 5 mm`) so the wall top sits at the tenon neck (`wall_top_z`). An inverted dovetail tenon (`tip = 10 mm` at the top, `neck = 6 mm` at the wall top) sits on a full-length 45° brace that is solid-filled into the wall. Tenons are **segmented** (3 interior locks of `30 mm` with `32 mm` gaps for drop-in, plus a rear-edge lock from `Y = 206 mm`) so the lid can drop between them.
+- **Lid female:** Continuous outer skirts hang down outside the lowered side walls (rear corners filleted to match the lid plate). Segmented mortise sockets with a 45° inner gusset catch the tenons at the locking segments; gaps between sockets are the drop-in slots.
+- **Assembly motion:** Hold the lid offset `+32 mm` toward the rear, drop it straight down onto the chassis rim, then slide it `32 mm` forward until it locks and hits the front stop. Profile-matched notches in the rear wall clear the capture blocks during the slide-on.
+- **Center locking rails:** Short freestanding front and rear inverted-dovetail males (same tip/neck, 45° flanks, no ledge) sit `±20 mm` from the `X = 216 mm` seam.
+  - The **front center males** end at `Y = 36 mm` so the front center sockets drop over open air.
+  - The **rear center males** are extended by `4 mm` (`26 mm` total) and start at `Y = 201.5 mm` for extra rear-seam strength while clearing the lid's underside ribs at the `+32 mm` drop.
+- **Front & rear wall top stiffening lips:** A `6 × 6 mm` triangular lip (`wall_top_lip`) runs along the inside top edge of both the front and back walls (flat top flush with `lid_seat_z`, 45° bottom slope for support-free printing). The right lid's transverse underside ribs are shortened by `wall_top_lip` so they clear the rear lip at the `+32 mm` drop-in offset.
+- **Clearance retunes for the rail envelope:** PSU cradle lowered to `1 mm`, HDD cage stack shortened (`cage_h` / `cage_pad_h`), and `cage_x` inset past the lid capture gussets.
 
 ### 4. Standalone Elevated HDD Cage, Sleds & Door
 Printing the 4-bay HDD cage integrated into the left chassis half would have required heavy internal supports and risked a failed full-half print. Instead, the cage is a **separate printable part** (`parts/hdd_cage.scad`):
@@ -112,24 +120,24 @@ Printing the 4-bay HDD cage integrated into the left chassis half would have req
 - **Center riser reinforcement, rear backstop lips & right-wall spacer:** A full-depth `3.2 mm` vertical wall at the cage center (`X = cage_w / 2`) ties the drive-bay shelf to the top capture plate directly under the center lid capture rib. Top and bottom `10 mm` tall × `6.5 mm` deep backstop lips flush with the rear face stop the sleds `0.5 mm` behind their locked depth (`151.0 mm`) while leaving the middle open for airflow and printing support-free on the build plate. Bays are pitched at `sled_pitch = 34.5 mm` (`+0.6 mm` clearance between `2.0 mm` guide ribs, `2.6 mm` sled-to-sled in the screw-head zone), and the cage is widened by one spacer (`cage_guide_w = 2.0 mm`, `cage_w = 146.4 mm`) with a 4th set of top/bottom guide ribs along the inside of the right wall.
 - **Tool-less retention inside the case:**
   - **Bottom:** Four raised pockets on the left chassis floor (`10.7 mm` deep, `0.3 mm` clear of the `11 mm` base) locate the cage in X and Y. Each pocket is open on its right (`+X`) side so the cage can slide in from the right, and its left (`-X`) wall stops the cage. The front pockets are also open toward the rear (`+Y`) to clear the bevel.
-  - **Insertion:** The lid ledge overhangs the cage top (cage top `Z = 157.5 mm`, ledge underside `Z = 158.0 mm`), so the cage cannot be lowered straight into place. Drop it in just past the ledge edge (about `X = 26 mm`), then slide it left under the ledge onto the feet. The Mini-ITX board and PSU must be installed after the cage.
-  - **Sides / Fore-Aft:** Stays on the inside of the left wall (`0.2 mm` gap) keep the top of the cage from shifting forward or back, extending all the way up to the underside of the left lid ledge (`Z = 158.0 mm`). The stays extend down with a **45° bottom bevel** that meets the wall at the drive-bay shelf height (`Z = 129.4 mm`) so they print without supports. The cage itself sits at `X = 9.7 mm` to clear the left-wall stiffening ribs (`X = 3.2–9.2 mm`).
-  - **Top / Right:** Three full-depth `4.0 mm` capture ribs on the underside of the left lid (`Y = 33.2–191.2 mm`, replacing the left lid's original front-to-back stiffening ribs) lock the cage in place once the lid slides forward: two `9 mm` tall ribs (at the cage center `X = 82.9 mm` and near the right edge `X = 150.1 mm`) hold the top capture plate down (`0.3 mm` clearance; the left edge is already captured by the lid ledge), and a third `19 mm` tall rib drops down along the right side of the cage (`X = 156.4–160.4 mm`, `0.3 mm` gap) to prevent rightward movement. All three ribs have `4.0 mm` filleted ends so they glide over the cage without catching during the `+32 mm` lid slide.
+  - **Insertion:** Drop the cage onto the floor pockets from the right, then slide it left against the left-wall stays. The Mini-ITX board and PSU must be installed after the cage.
+  - **Sides / Fore-Aft:** Stays on the inside of the left wall (`0.2 mm` gap) keep the top of the cage from shifting forward or back, extending up to just below the wall-rail 45° brace (`cage_stay_z1`). The stays extend down with a **45° bottom bevel** that meets the wall at the drive-bay shelf height so they print without supports. The cage itself sits at `cage_x = wall_t + lid_rail_clear_x + 1.5` to clear the left-wall rail sockets.
+  - **Top / Right:** Three full-depth `4.0 mm` capture ribs on the underside of the left lid (`Y = 33.2–191.2 mm`) lock the cage in place once the lid slides forward: two shorter ribs hold the top capture plate down (`0.3 mm` clearance), and a taller rib drops down along the right side of the cage (`0.3 mm` gap) to prevent rightward movement. All three ribs have `4.0 mm` filleted ends so they glide over the cage without catching during the `+32 mm` lid slide.
 - **Recessed front bays, open-front sleds & sliding door:** The cage is recessed `30 mm` behind the front wall to leave room for SATA data and power plugs. Each drive mounts in a tool-less **pinch-latch sled** (`parts/hdd_sled.scad`) with an open front for unobstructed SATA connector access and a vented `3.2 mm` rear C-channel backing (matching the `16 mm` top/bottom/rear side flanges, printing support-free rear-face down). Top and bottom `3.0 mm` uniform-thickness pinch latch tabs extend `20 mm` past the cage catch bars (`Y = -25 mm`, `5 mm` clear of the front wall) with `20 mm` relief slots cut back into the rails for easy flex, two 45° triangular grip teeth at the tip, and a 45° triangular catch tooth (`1.5 mm` tall) that snaps into matching `1.7 mm` deep 45° V-groove indents on the cage's front catch bars. The bays are concealed behind a **perforated front door** (`parts/hdd_door.scad`) with a full-height center dovetail handle matching the case/lid joint profile.
   - **Attachment:** The door's side edges carry three `25 mm` hook segments each (`3` sets per edge). Each hook has a stem through the sled opening and a head that reaches inside the case, behind a matching lug on the front wall's inside face (`3 mm` wide, `Y = 3.2–4.7 mm`).
   - **Locking:** Raise the door `25 mm` to the entry position, push it in through the `3 mm` notches in the wall beside the opening, then lower it. The hook heads sit behind the lugs, so the door can't pull outward. A foot on the bottom edge rests on the sill (`Z = 4.1 mm`) and sets the locked height. To remove it, raise the door and pull it off.
-  - **Handle:** A single full-height center dovetail on the outer face, using the same profile as the lid rails (`8 mm` neck, `14 mm` tip, `8 mm` proud of the panel, running `Z = 4.1–158.0 mm`). The vents are split into two banks either side of a `17 mm` solid spine that backs the handle.
-  - **Clearance:** `lid_rail_tol = 0.10 mm` between the hook heads and the lugs. The sled opening and door span `Z = 4.1–158.0 mm` (`153.9 mm` tall), which leaves about `29 mm` of clear space above the drive sleds (`Z ≈ 129.4 mm`) for finger access when adding or removing drives. The top of the opening matches the lid ledge underside (`Z = 158.0 mm`), which the top hook stems need to clear. The lugs sit at `Z ≈ 7–32 mm`, `57–82 mm` and `107–132 mm`, and the entry notches at `Z ≈ 32–57 mm`, `82–107 mm` and `132–157 mm`.
+  - **Handle:** A single full-height center dovetail on the outer face (`8 mm` neck, `14 mm` tip, `8 mm` proud of the panel). The vents are split into two banks either side of a `17 mm` solid spine that backs the handle.
+  - **Clearance:** `lid_rail_tol = 0.10 mm` between the hook heads and the lugs. The sled opening and door top out just below the wall-rail brace (`sled_open_z1`). The lugs sit at `Z ≈ 7–32 mm`, `57–82 mm` and `107–132 mm`, and the entry notches at `Z ≈ 32–57 mm`, `82–107 mm` and `132–157 mm`.
 
 ### 5. Airflow, Fans & Printability Trade-offs
 - **Front-to-back cooling:** Intake enters through the perforated HDD door and front upper vents, flows across the drives and Mini-ITX board, and exhausts through two 120 mm rear fans. The PSU has its own dedicated vertical-slotted intake vent on the right wall.
 - **Rear fan placement:** The right-side 120 mm fan is positioned at `X = 280.0 mm` so its bore clears both the `X = 216 mm` chassis seam and the PSU cutout on the right.
 - **Zip-tie fan mounting:** In addition to standard `105 mm`-spaced M4 holes, extra zip-tie holes sit `14 mm` above the top row and `14 mm` below the bottom row (outside the 120 mm fan frame).
 - **Front-wall cable zip-tie anchors:** Ten support-free zip-tie loops (`7.5 × 3.2 mm` horizontal pass-through tunnel, 45° bottom bevel and peaked roof) line the inside of the front wall above and below the front-center upper vent banks (`X = 180, 252 mm`), power button/LED (`X = 307.6 mm`), and front-right intake vent (`X = 366, 398 mm`).
-- **Support-friendly vents & grilles:**
+- **Support-friendly vents, grilles & lid rails:**
   - Side PSU vent slots are oriented **vertically** to print cleanly without bridges.
   - Rear fan grilles use **9 vertical spars** (`2.2 mm` wide, `8 mm` pitch) with **rounded top and bottom openings** (`2.9 mm` radius, including the outer D-shaped bore openings) so they print without supports.
-- **Tree supports on the side lid ledges:** The inner side ledges sit at `Z = 158.0 mm`. Within the 4U height envelope, a 45° underside bevel on the right ledge would collide with the PSU (top at `Z = 157.6 mm`), and a 45° underside bevel on the left ledge would collide with the HDD cage top (`Z = 157.5 mm`). Rather than exceeding 4U or shrinking the internal layout, the side ledges are left flat and printed using **tree supports** in the slicer.
+  - The wall-anchored lid rails replace the old flat inner ledges: every overhang on the male brace and female gusset is ≤45°, so the chassis and lid halves print **without tree supports** for the lid lock.
 
 ---
 
@@ -151,6 +159,7 @@ alcatraz-case/
 │   └── dovetail_test.scad   # Tolerance calibration coupon
 ├── renders/                 # Generated preview PNGs
 ├── stl/                     # Exported STL files ready for slicing
+├── rail_xsection.scad       # Wall-rail XZ cross-section helper (used by render.sh)
 ├── render.sh                # Regenerate preview PNGs via OpenSCAD (Manifold)
 └── export_stls.sh           # Export all printable STLs via OpenSCAD (Manifold)
 ```
@@ -177,4 +186,4 @@ Outputs to `stl/`:
 ```bash
 ./render.sh
 ```
-Outputs `preview_front_iso.png`, `preview_interior.png`, and `preview_dovetails.png` to `renders/`.
+Outputs `preview_front_iso.png`, `preview_interior.png`, `preview_dovetails.png`, and the wall-rail cross-sections (`preview_rail_male.png`, `preview_rail_female.png`, `preview_rail_profile.png`) to `renders/`.

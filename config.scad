@@ -45,39 +45,47 @@ dt_pitch = 24.0;
 dt_y_pos = [for (i = [0 : dt_count - 1]) case_d / 2 + (i - (dt_count - 1) / 2) * dt_pitch];
 
 // Lid seam tenons: evenly spaced along the FULL seam (front to back), symmetric about the seam centre.
-// They live inside the 3.2 mm lid plate, so they never interfere with the ledges or the drop-in.
+// They live inside the 3.2 mm lid plate, so they never interfere with the wall rails or the drop-in.
 lid_dt_count = 7;
 lid_dt_pitch = 32.0;
 lid_dt_y_pos = [for (i = [0 : lid_dt_count - 1]) case_d / 2 + (i - (lid_dt_count - 1) / 2) * lid_dt_pitch];
 
-// --- Lid-to-Case Segmented Drop-In Sliding Dovetail (6 alternating sections) ---
-// Drop lid straight down offset +36mm toward rear, then slide forward 36mm to lock & stop!
-lid_seat_z      = case_h - lid_t; // Top of side walls / underside of lid when seated (166.8)
-lid_rail_d      = 8.0;            // Rail depth hanging below lid underside
-lid_rail_neck   = 8.0;            // Rail neck width at lid underside
-lid_rail_tip    = 14.0;           // Rail tip width (wider at bottom = locks upward)
-lid_rail_tol    = 0.10;           // Sliding clearance between lid rails and chassis channels
-lid_rail_xl     = 13.0;           // Left rail centre X
-lid_rail_xr     = case_w - 13.0;  // Right rail centre X
-lid_ledge_w     = 24.0;           // Ledge width inside each side wall
-lid_ledge_h     = 8.8;            // Ledge height below wall top (0.4mm clearance over PSU top at 157.6)
-wall_top_lip    = 6.0;            // Triangular stiffening lip (width & 45-deg drop) along top inside of front/back walls
-lid_seg_start   = 8.0;            // Front stop Y coordinate
-lid_seg_len     = 30.0;           // Length of each of the 3 interior locking rail segments
-lid_seg_slide   = 32.0;           // Slide distance (1 section)
-lid_seg_count   = 3;              // 3 interior locking sections + 3 drop-in pockets
-lid_rear_lock_y = 206.0;          // Rear-edge locking rail start Y (slides in from behind rear wall)
+// --- Lid-to-Case Wall Rails: dovetail tenon + 45° brace to wall (no ledge) ---
+// Side walls stop at the dovetail neck; the lid skirt extends down over them on the outside.
+// Inverted dovetail (wide tip at top) sits in a lid mortise; below the neck a 45° brace is
+// solid-filled into the wall. Drop lid offset +32 mm rear, slide forward 32 mm to lock.
+lid_seat_z       = case_h - lid_t; // Underside of lid plate when seated (166.8)
+lid_rail_tip     = 10.0;           // Dovetail tip width at top (wide)
+lid_rail_neck    = 6.0;            // Dovetail neck width at bottom of tenon (narrow)
+lid_rail_d       = 5.0;            // Dovetail tenon vertical depth (= how far side walls are lowered)
+lid_rail_tol     = 0.10;           // Sliding clearance between tenon and mortise
+lid_rail_house   = 1.6;            // Lid female inner-jaw thickness (case side of mortise)
+lid_rail_lip     = 1.2;            // Extra female depth below the neck for the catch jaws
+wall_top_z       = lid_seat_z - lid_rail_d; // Side-wall top (= dovetail neck height)
+// 45° brace from the case-side neck corner down to the wall (setback 0 — solid to the wall)
+lid_rail_brace_x = (lid_rail_tip + lid_rail_neck) / 2; // neck inner X from inner wall face
+lid_rail_hang    = lid_rail_d + lid_rail_brace_x;      // total depth to where brace meets the wall
+// Clearance to the 45° gusset on the lid capture blocks (gusset run = jaw depth)
+lid_rail_clear_x = lid_rail_tip + lid_rail_house + (lid_rail_d + lid_rail_lip) + lid_rail_tol;
+wall_top_lip     = 6.0;            // Triangular stiffening lip along top inside of front/back walls
+lid_seg_start    = 8.0;            // Front stop Y coordinate
+lid_seg_len      = 30.0;           // Length of each of the 3 interior locking rail segments
+lid_seg_slide    = 32.0;           // Slide distance (1 section)
+lid_seg_count    = 3;              // 3 interior locking sections + 3 drop-in gaps
+lid_rear_lock_y  = 206.0;          // Rear-edge locking rail start Y (slides in from behind rear wall)
 
-// --- Short centre locking rails (front & back, either side of the lid seam) ---
-lid_ctr_off     = 20.0;           // Centre rail offset from the seam (clears the seam tenon pocket)
-lid_ctr_xl      = split_x - lid_ctr_off; // Left-half centre rails X
-lid_ctr_xr      = split_x + lid_ctr_off; // Right-half centre rails X
-lid_ctr_len     = 22.0;           // Length of each short centre rail
-lid_ctr_front_y = 6.0;            // Front centre rails start Y (lid coords)
-lid_ctr_back_len = lid_ctr_len + 4.0; // Rear centre rails are 4 mm longer (more strength at the rear joint ends)
-lid_ctr_back_y  = case_d - wall_t - lid_ctr_back_len; // Back centre rails start Y (lid coords, 205.8)
-lid_ctr_front_ledge_end  = 36.0;  // Chassis front centre ledge & channel end (just ahead of the drop-in area; rails drop over open air)
-lid_ctr_back_ledge_start = 201.5; // Chassis back centre ledge (tab joining the rear channels) forward edge; ~4 mm ahead of rail end, clears the lid rib at +32 mm offset
+// --- Short centre locking rails (front & back; dovetail + 45° flanks, no ledge) ---
+lid_ctr_off      = 20.0;           // Centre rail offset from the seam (clears the seam tenon pocket)
+lid_ctr_xl       = split_x - lid_ctr_off;
+lid_ctr_xr       = split_x + lid_ctr_off;
+lid_ctr_tip      = lid_rail_tip;   // Same dovetail tip as the wall rails
+lid_ctr_neck     = lid_rail_neck;
+lid_ctr_len      = 22.0;
+lid_ctr_front_y  = 6.0;
+lid_ctr_back_len = lid_ctr_len + 4.0;
+lid_ctr_back_y   = case_d - wall_t - lid_ctr_back_len; // 205.8
+lid_ctr_front_end = 36.0;          // Chassis front centre male end (sockets drop over open air behind it)
+lid_ctr_back_start = 201.5;        // Chassis rear centre male forward edge
 
 
 // --- Fasteners & Tolerances ---
@@ -102,18 +110,18 @@ cage_wall    = 3.2;
 cage_guide_w = 2.0;                                                   // Internal guide rib (spacer) width
 cage_w       = hdd_count * sled_pitch + 2 * cage_wall + cage_guide_w; // 146.4 mm (+1 spacer on right wall)
 cage_d      = 158.0;   // Depth of HDD cage
-cage_h      = hdd_h + 2 * sled_rail_h + 4.0;          // 111.6 mm
-cage_x      = wall_t + 6.5;                           // Clears the left-side stiffening ribs (x 3.2..9.2)
+cage_h      = hdd_h + 2 * sled_rail_h + 2.0;          // 109.6 mm (shortened 2 mm for rail/socket clearance)
+cage_x      = wall_t + lid_rail_clear_x + 1.5;        // Clears wall-rail sockets (~11.3)
 cage_lift   = 11.0;                                   // Cage base height above the chassis floor (clears the 10 mm ITX standoffs)
 cage_base_z = cage_lift + cage_wall;                  // Z of the drive-bay floor inside the cage
-cage_pad_h  = 9.0;                                    // Lid capture pads hanging below the lid underside
+cage_pad_h  = 7.0;                                    // Lid capture pads (shortened; raises capture plate / shortens cage stack)
 cage_pad_gap = 0.3;                                   // Clearance between pad bottoms and the cage capture plate
-cage_cap_top = lid_seat_z - cage_pad_h - cage_pad_gap - floor_t; // Cage capture plate top (local; 153.9)
+cage_cap_top = lid_seat_z - cage_pad_h - cage_pad_gap - floor_t; // Cage capture plate top (local)
 cage_stay_gap = 0.2;                                  // Clearance between the wall stays and the cage ends
 cage_stay_t   = 2.2;                                  // Stay thickness (Y)
 cage_stay_x1  = cage_x + 4.5;                         // Stays run from the left wall to this X (overlap cage top)
-cage_stay_z0  = floor_t + cage_base_z + cage_h;       // Stay bottom bevel meets wall at top of drive bay shelf (126.4)
-cage_stay_z1  = lid_seat_z - lid_ledge_h;             // Stay top Z (abs; meets the 158 ledge bottom)
+cage_stay_z0  = floor_t + cage_base_z + cage_h;       // Stay bottom bevel meets wall at top of drive bay shelf
+cage_stay_z1  = lid_seat_z - lid_rail_hang;           // Stay top Z (abs; meets below the wall-rail 45° brace)
 cage_recess = 30.0;    // Recessed behind front door for SATA data + power plugs
 cage_y      = wall_t + cage_recess;                   // 33.2 mm from front wall
 
@@ -124,7 +132,7 @@ cage_y      = wall_t + cage_recess;                   // 33.2 mm from front wall
 sled_open_x0   = cage_x + cage_wall - 0.5;                    // Sled opening left edge (world X, 12.4)
 sled_open_x1   = sled_open_x0 + (cage_w - 2 * cage_wall + 1.0); // Sled opening right edge (world X, 147.4)
 sled_open_z0   = floor_t + 0.5;                               // Sled opening bottom (world Z, 4.1)
-sled_open_z1   = 158.0;                                       // Sled opening top (world Z); clears the top hook stems and sits at the lid ledge underside
+sled_open_z1   = lid_seat_z - lid_rail_hang;                  // Sled opening top (world Z); clears wall-rail brace (~160.3)
 
 door_x0        = cage_x + cage_wall - 4.0;                    // Door left edge (world X, 8.9)
 door_w         = cage_w - 2 * cage_wall + 8.0;                // 142.0 mm
@@ -140,9 +148,9 @@ door_head_y0   = door_lug_y1 + lid_rail_tol;                  // Hook head inner
 door_head_y1   = door_head_y0 + 1.7;                          // Hook head outer face (Y)
 door_foot_h    = 2.0;                                         // Door foot height; rests on the sill (Z 4.1)
 door_tol       = lid_rail_tol;                                // Same sliding clearance as the lid rails
-door_handle_neck = lid_rail_neck;                             // Full-height center dovetail handle neck width (8.0)
-door_handle_tip  = lid_rail_tip;                              // Full-height center dovetail handle tip width (14.0)
-door_handle_d    = lid_rail_d;                                // Full-height center dovetail handle protrusion (8.0)
+door_handle_neck = 8.0;                                       // Full-height center dovetail handle neck width
+door_handle_tip  = 14.0;                                      // Full-height center dovetail handle tip width
+door_handle_d    = 8.0;                                       // Full-height center dovetail handle protrusion
 
 // --- Radxa ROCK 5 ITX (Standard Mini-ITX, I/O facing FRONT) ---
 itx_w = 170.0;
@@ -178,7 +186,7 @@ io_cutout_x_offset = 5.6;
 psu_w = 86.0;          // Along X (vertical orientation)
 psu_d = 140.0;         // Along Y
 psu_h = 150.0;         // Along Z
-psu_pad_h = 4.0;       // Anti-vibration cradle height
+psu_pad_h = 1.0;       // Cradle height (lowered 3 mm so PSU clears wall-rail sockets near the right wall)
 
 psu_x = case_w - wall_t - psu_w - 2.0; // Right-aligned (340.8 mm, leaves ~15mm gap to ITX)
 psu_y = case_d - wall_t - psu_d;       // Flush with REAR wall!

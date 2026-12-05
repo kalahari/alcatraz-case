@@ -14,13 +14,21 @@ rear_fan2_cx = 280.0;
 rear_fan_cz  = floor_t + inner_h / 2;   // Centered vertically
 
 module chassis_solid() {
+    // Wall-anchored angled lid-rail males are unioned after the shell cutouts.
+    union() {
     difference() {
         union() {
-            // Outer shell (open top)
+            // Outer shell (open top). Side walls are lowered by lid_rail_d so the dovetail
+            // neck sits on the wall top; front/back walls stay at lid_seat_z.
             difference() {
                 rbox(case_w, case_d, case_h - lid_t, r = corner_r);
                 translate([wall_t, wall_t, floor_t])
                     rbox(inner_w, inner_d, case_h, r = max(1, corner_r - wall_t));
+                // Lower left & right side walls to wall_top_z (between front/back walls)
+                translate([-1, wall_t, wall_top_z])
+                    cube([wall_t + 2, case_d - 2 * wall_t, lid_rail_d + 1]);
+                translate([case_w - wall_t - 1, wall_t, wall_top_z])
+                    cube([wall_t + 2, case_d - 2 * wall_t, lid_rail_d + 1]);
             }
 
             // Top stays on the inside of the left wall: stop the HDD cage top from moving forward or back.
@@ -89,18 +97,6 @@ module chassis_solid() {
                 }
             }
 
-            // Top rim lid ledges: solid strips along the inside top of both side walls for the sliding dovetails
-            translate([2.0, wall_t, lid_seat_z - lid_ledge_h])
-                cube([lid_ledge_w - 2.0, case_d - 2 * wall_t, lid_ledge_h]);
-            translate([case_w - lid_ledge_w, wall_t, lid_seat_z - lid_ledge_h])
-                cube([lid_ledge_w - 2.0, case_d - 2 * wall_t, lid_ledge_h]);
-
-            // Short centre ledges (front and back) straddling the chassis seam for the centre locking rails
-            translate([split_x - 32, wall_t, lid_seat_z - lid_ledge_h])
-                cube([64, lid_ctr_front_ledge_end - wall_t, lid_ledge_h]);
-            translate([split_x - 32, lid_ctr_back_ledge_start, lid_seat_z - lid_ledge_h])
-                cube([64, case_d - wall_t - lid_ctr_back_ledge_start, lid_ledge_h]);
-
             // Triangular stiffening lips along the inside top of the front and back walls
             // (flat top flush with lid_seat_z, 45-deg bottom slope prints support-free)
             translate([wall_t, 0, 0])
@@ -121,36 +117,6 @@ module chassis_solid() {
                             [case_d - wall_t,                lid_seat_z - wall_top_lip],
                             [case_d - wall_t + 0.5,          lid_seat_z - wall_top_lip]
                         ]);
-
-            // Triangular gussets under the front & rear centre ledges, aligned with the centre rails
-            // (12 mm legs, 4 mm thick; 45-deg hypotenuse prints support-free floor-down and clears the rear fan)
-            ctr_gusset_g = 12.0;
-            ctr_gusset_t = 4.0;
-            ctr_ledge_z  = lid_seat_z - lid_ledge_h;
-            for (gx = [lid_ctr_xl, lid_ctr_xr]) {
-                // Front centre ledge gusset
-                translate([gx - ctr_gusset_t / 2, 0, 0])
-                    rotate([90, 0, 90])
-                        linear_extrude(height = ctr_gusset_t)
-                            polygon([
-                                [wall_t - 0.5,          ctr_ledge_z + 0.5],
-                                [wall_t - 0.5,          ctr_ledge_z - ctr_gusset_g],
-                                [wall_t,                ctr_ledge_z - ctr_gusset_g],
-                                [wall_t + ctr_gusset_g, ctr_ledge_z],
-                                [wall_t + ctr_gusset_g, ctr_ledge_z + 0.5]
-                            ]);
-                // Rear centre ledge gusset
-                translate([gx - ctr_gusset_t / 2, 0, 0])
-                    rotate([90, 0, 90])
-                        linear_extrude(height = ctr_gusset_t)
-                            polygon([
-                                [case_d - wall_t + 0.5,          ctr_ledge_z + 0.5],
-                                [case_d - wall_t + 0.5,          ctr_ledge_z - ctr_gusset_g],
-                                [case_d - wall_t,                ctr_ledge_z - ctr_gusset_g],
-                                [case_d - wall_t - ctr_gusset_g, ctr_ledge_z],
-                                [case_d - wall_t - ctr_gusset_g, ctr_ledge_z + 0.5]
-                            ]);
-            }
 
             // Internal reinforced dovetail seam rib along split_x (floor)
             translate([split_x - 8, wall_t + 6, floor_t])
@@ -253,35 +219,36 @@ module chassis_solid() {
                 rbox(16, m4_hole_d, floor_t + 4, r = m4_hole_d / 2 - 0.1, center = true);
         }
 
-        // --- LID SEGMENTED DROP-IN DOVETAIL CHANNELS + REAR-EDGE LOCK ---
-        // Full dovetail channel from front stop (lid_seg_start) through the rear wall entry
-        dovetail_run_y(lid_rail_xl, lid_seat_z, lid_seg_start, case_d + 1,
-                       lid_rail_neck, lid_rail_tip, lid_rail_d, expand = lid_rail_tol);
-        dovetail_run_y(lid_rail_xr, lid_seat_z, lid_seg_start, case_d + 1,
-                       lid_rail_neck, lid_rail_tip, lid_rail_d, expand = lid_rail_tol);
-
-        // Straight-sided drop-in pockets (wide enough for lid_rail_tip) at the 3 offset sections
-        drop_w = lid_rail_tip + 2 * lid_rail_tol + 0.4;
-        drop_h = lid_rail_d + lid_rail_tol + 1.0;
-        for (i = [0 : lid_seg_count - 1]) {
-            py0 = lid_seg_start + i * (2 * lid_seg_slide) + lid_seg_slide - 1.0;
-            py_len = lid_seg_len + 2.0;
-            for (rx = [lid_rail_xl, lid_rail_xr]) {
-                translate([rx - drop_w / 2, py0, lid_seat_z - lid_rail_d - lid_rail_tol])
-                    cube([drop_w, py_len, drop_h]);
-            }
-        }
-
-        // --- SHORT CENTRE LOCKING CHANNELS (front and back, either side of the seam) ---
-        for (rx = [lid_ctr_xl, lid_ctr_xr]) {
-            // Front: dovetail channel from the front wall to the front ledge end
-            dovetail_run_y(rx, lid_seat_z, wall_t, lid_ctr_front_ledge_end,
-                           lid_rail_neck, lid_rail_tip, lid_rail_d, expand = lid_rail_tol);
-            // Back: dovetail channel open at the rear (rail enters from behind the case)
-            dovetail_run_y(rx, lid_seat_z, lid_ctr_back_y - 1.5, case_d + 1,
-                           lid_rail_neck, lid_rail_tip, lid_rail_d, expand = lid_rail_tol);
-        }
+        // --- REAR WALL LID-RAIL ENTRY NOTCHES ---
+        // Cutouts match the lid capture-block profiles (incl. 45° inner gussets) so the lid
+        // can slide on from behind. Tenons are unioned back afterward.
+        rear_notch_y0 = case_d - wall_t - wall_top_lip - 1;
+        lid_rail_wall_entry_notch_y("left",  rear_notch_y0, case_d + 1);
+        lid_rail_wall_entry_notch_y("right", rear_notch_y0, case_d + 1);
+        for (rx = [lid_ctr_xl, lid_ctr_xr])
+            lid_rail_ctr_entry_notch_y(rx, rear_notch_y0, case_d + 1);
     }
+
+    // --- WALL-ANCHORED LID RAILS: full-length 45° support + segmented dovetail tenons ---
+    // Support runs the whole side wall; dovetails only at locking segments (gaps = drop-in).
+    lid_rail_wall_brace_y("left",  wall_t, case_d - wall_t);
+    lid_rail_wall_brace_y("right", wall_t, case_d - wall_t);
+    for (i = [0 : lid_seg_count - 1]) {
+        y0 = lid_seg_start + i * (2 * lid_seg_slide);
+        y1 = y0 + lid_seg_len;
+        lid_rail_wall_male_y("left",  y0, y1);
+        lid_rail_wall_male_y("right", y0, y1);
+    }
+    // Rear-edge locking tenons (lid sockets slide on from behind the rear wall)
+    lid_rail_wall_male_y("left",  lid_rear_lock_y, case_d);
+    lid_rail_wall_male_y("right", lid_rear_lock_y, case_d);
+
+    // Short freestanding centre males (45° flanks, no ledge under them)
+    for (rx = [lid_ctr_xl, lid_ctr_xr]) {
+        lid_rail_ctr_male_y(rx, wall_t, lid_ctr_front_end);
+        lid_rail_ctr_male_y(rx, lid_ctr_back_y - 1.5, case_d);
+    }
+    } // union (shell + males)
 }
 
 // Support-free zip-tie anchor loop on the inside of the front wall (Y = wall_t).

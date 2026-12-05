@@ -1,6 +1,7 @@
 // =============================================================================
 // Removable Top Lid (Split into Left & Right printable halves)
-// Attaches to the case by sliding dovetail rails (no hardware).
+// Attaches via female dovetail mortises that slide onto chassis tenons
+// (inverted dovetail + 45° brace to the wall — no ledge, per design sketch).
 // =============================================================================
 
 include <../config.scad>
@@ -9,43 +10,49 @@ use <../lib/primitives.scad>
 module lid_solid() {
     rib_h = 4.0;
     rib_w = 3.2;
+    // Keep underside ribs clear of wall-rail sockets and centre sockets
+    rail_clear = lid_rail_clear_x + 2.0;
 
     union() {
         // Solid main lid plate (front-to-back rack airflow; another device may sit directly above)
         rbox(case_w, case_d, lid_t, r = corner_r);
 
-        // Underside structural waffle ribbing (stopping clear of the side ledges, centre rails, and rear wall at drop offset)
+        // Underside structural waffle ribbing
         for (ry = [70, 118, 166]) {
-            translate([lid_ledge_w + 2, ry - rib_w / 2, -rib_h])
-                cube([split_x - 14 - (lid_ledge_w + 2), rib_w, rib_h]);
+            translate([rail_clear, ry - rib_w / 2, -rib_h])
+                cube([split_x - 14 - rail_clear, rib_w, rib_h]);
             translate([split_x + dt_depth + 8, ry - rib_w / 2, -rib_h])
-                cube([case_w - lid_ledge_w - 2 - (split_x + dt_depth + 8), rib_w, rib_h]);
+                cube([case_w - rail_clear - (split_x + dt_depth + 8), rib_w, rib_h]);
         }
-        // Transverse ribs on the right lid half (left half is stiffened by the full-depth HDD cage capture ribs);
+        // Transverse ribs on the right lid half (left half is stiffened by the HDD cage capture ribs);
         // end before the rear wall lip so the lid can be lowered at the +32 mm drop offset
         for (rx = [275, 355]) {
             translate([rx - rib_w / 2, 18, -rib_h])
                 cube([rib_w, (case_d - wall_t - wall_top_lip - lid_seg_slide - 1) - 18, rib_h]);
         }
 
-        // Segmented drop-in sliding dovetail rails (3 interior segments + 1 rear-edge lock per side)
-        // Drop lid in offset +32mm to the rear, then slide forward 32mm to lock against front stop.
+        // Continuous outer skirts covering the lowered side walls between socket segments.
+        // Rear corners filleted to match the lid plate.
+        difference() {
+            union() {
+                lid_rail_side_skirt_y("left",  0, case_d);
+                lid_rail_side_skirt_y("right", 0, case_d);
+                lid_rail_wall_socket_y("left",  lid_rear_lock_y, case_d);
+                lid_rail_wall_socket_y("right", lid_rear_lock_y, case_d);
+            }
+            lid_rear_corner_fillet_cut();
+        }
+
+        // Segmented drop-in female wall sockets
+        // Drop lid in offset +32mm to the rear, then slide forward 32mm onto chassis males.
         for (i = [0 : lid_seg_count - 1]) {
             y0 = lid_seg_start + i * (2 * lid_seg_slide);
             y1 = y0 + lid_seg_len;
-            dovetail_run_y(lid_rail_xl, 0, y0, y1,
-                           lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
-            dovetail_run_y(lid_rail_xr, 0, y0, y1,
-                           lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
+            lid_rail_wall_socket_y("left",  y0, y1);
+            lid_rail_wall_socket_y("right", y0, y1);
         }
-        // Rear-edge locking rail segment (extends flush to case_d so rear wall notch is completely filled)
-        dovetail_run_y(lid_rail_xl, 0, lid_rear_lock_y, case_d,
-                       lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
-        dovetail_run_y(lid_rail_xr, 0, lid_rear_lock_y, case_d,
-                       lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
 
-        // Capture ribs: run the full depth of the HDD cage to hold it down when the lid is seated
-        // (left edge of the cage is already captured by the left lid ledge).
+        // Capture ribs: run the full depth of the HDD cage to hold it down when the lid is seated.
         // Both ends are filleted in the YZ plane so they don't catch on the cage when sliding the lid.
         cap_rib_w = 4.0;
         cap_rib_r = 4.0;
@@ -54,9 +61,7 @@ module lid_solid() {
                 rotate([90, 0, 90])
                     linear_extrude(height = cap_rib_w)
                         hull() {
-                            // Top edge flush with lid underside
                             translate([0, -0.5]) square([cage_d, 0.5]);
-                            // Filleted bottom-front and bottom-rear corners
                             translate([cap_rib_r, -cage_pad_h + cap_rib_r]) circle(r = cap_rib_r);
                             translate([cage_d - cap_rib_r, -cage_pad_h + cap_rib_r]) circle(r = cap_rib_r);
                         }
@@ -87,12 +92,10 @@ module lid_solid() {
                         ]);
         }
 
-        // Short centre locking rails: one pair at the front, one pair at the back, straddling the lid seam
+        // Short centre locking sockets (45° shell, no flat underside ledge)
         for (rx = [lid_ctr_xl, lid_ctr_xr]) {
-            dovetail_run_y(rx, 0, lid_ctr_front_y, lid_ctr_front_y + lid_ctr_len,
-                           lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
-            dovetail_run_y(rx, 0, lid_ctr_back_y, case_d,
-                           lid_rail_neck, lid_rail_tip, lid_rail_d, expand = 0);
+            lid_rail_ctr_socket_y(rx, lid_ctr_front_y, lid_ctr_front_y + lid_ctr_len);
+            lid_rail_ctr_socket_y(rx, lid_ctr_back_y, case_d);
         }
     }
 }

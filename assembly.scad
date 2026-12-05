@@ -39,12 +39,12 @@ module full_assembly() {
     translate([explode, 0, 0])
         chassis_half("right");
 
-    // 4 Front-Removable 3.5" HDD Sleds + Mock Drives
+    // 4 Front-Removable 3.5" HDD Sleds + Mock Drives (live in the left half → follow left explode)
     if (show_sleds) {
         for (i = [0 : hdd_count - 1]) {
             pull = (i == 0) ? pull_sled_0 : 0;
             bx = cage_x + cage_wall + i * sled_pitch + (sled_pitch - (hdd_w + 2*sled_gap + 2*sled_wall)) / 2;
-            translate([bx, cage_y - pull, floor_t + cage_base_z]) {
+            translate([-explode + bx, cage_y - pull, floor_t + cage_base_z]) {
                 color("#1976d2")
                     hdd_sled();
                 if (show_components) {
@@ -57,25 +57,25 @@ module full_assembly() {
 
     // Mock Internal Components
     if (show_components) {
-        // Radxa ROCK 5 ITX
+        // Radxa ROCK 5 ITX (straddles the seam; keep world-fixed during explode)
         translate([itx_x, itx_y, floor_t + itx_standoff_h])
             mock_rock5_itx();
 
-        // ASRock CL-550B ATX PSU (Vertical, Front-Right)
-        translate([psu_x, psu_y, floor_t + psu_pad_h])
+        // ASRock CL-550B ATX PSU (Vertical, Front-Right → follow right explode)
+        translate([explode + psu_x, psu_y, floor_t + psu_pad_h])
             mock_asrock_cl550b();
 
-        // 2x Rear 120mm Exhaust Fans
-        translate([cage_x + cage_w / 2, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])
+        // 2x Rear 120mm Exhaust Fans (left fan with left half, right fan with right half)
+        translate([-explode + cage_x + cage_w / 2, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])
             mock_fan_120();
-        translate([280.0, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])
+        translate([explode + 280.0, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])
             mock_fan_120();
     }
 
-    // Separate 4-Bay HDD cage (feet on the floor, captured by the lid)
+    // Separate 4-Bay HDD cage (lives in the left half → follow left explode)
     if (show_cage) {
         color("#5d4037")
-        translate([cage_x, cage_y, floor_t])
+        translate([-explode + cage_x, cage_y, floor_t])
             hdd_cage();
     }
 
@@ -86,13 +86,13 @@ module full_assembly() {
             hdd_door();
     }
 
-    // Removable Vented Top Lid
+    // Removable Top Lid (small Z lift when exploded so inverted lid rails stay readable)
     if (show_lid) {
-        translate([0, 0, case_h - lid_t + explode * 1.5]) {
-            color("#616161", 0.92)
+        translate([0, 0, case_h - lid_t + (explode > 0 ? 12 : 0)]) {
+            color("#616161")
             translate([-explode, 0, 0])
                 lid_half("left");
-            color("#686868", 0.92)
+            color("#686868")
             translate([explode, 0, 0])
                 lid_half("right");
         }
