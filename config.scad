@@ -205,3 +205,6 @@ fan_zip_off      = 14.0;   // Extra zip-tie holes: 14 mm beyond the top/bottom M
 
 // --- Front Panel Controls ---
 pwr_btn_d = 16.2;      // 16mm momentary power button
+pwr_btn_nut_d = 24.0;  // Clearance circle for the M16 retention nut behind the wall (~20-22 mm A/F hex)
+pwr_btn_nut_clear = 2.0; // Gap between the nut circle and the zip-tie anchor above it
+pwr_led_dz = 23.0;     // 3 mm status LED sits this far below the power button centre

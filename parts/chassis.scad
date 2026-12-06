@@ -196,11 +196,13 @@ module chassis_solid() {
                           skip_x = [[split_x - split_clearance / 2 - 2 - front_vent_xc,
                                      split_x + seam_tongue_d + dt_tol + 2 - front_vent_xc]]);
 
-        translate([itx_x + itx_w - 18, wall_t / 2, floor_t + 115])
+        // Power button: as high as possible while its retention nut clears the zip-tie anchor above it
+        pwr_btn_z = zip_ctr_z[1] - zip_z_lo - pwr_btn_nut_clear - pwr_btn_nut_d / 2;   // 113.95
+        translate([itx_x + itx_w - 18, wall_t / 2, pwr_btn_z])
             rotate([90, 0, 0])
                 cylinder(h = wall_t + 4, d = pwr_btn_d, center = true);
 
-        translate([itx_x + itx_w - 18, wall_t / 2, floor_t + 92])
+        translate([itx_x + itx_w - 18, wall_t / 2, pwr_btn_z - pwr_led_dz])
             rotate([90, 0, 0])
                 cylinder(h = wall_t + 4, d = 3.2, center = true);
 
