@@ -35,4 +35,16 @@ echo "Rendering 4U compact assembly previews..."
   --camera=4,22,164,90,0,0,20 --projection=ortho \
   -D 'which="both"' -o renders/preview_rail_profile.png rail_xsection.scad
 
+# 5. Full-assembly XZ section through the HDD cage front-right foot
+#    (full-width profile, foot close-up profile, 3D cutaway)
+"$OPENSCAD" --backend=Manifold --render --imgsize=1600,800 \
+  --camera=216,48,85,90,0,0,560 --projection=ortho \
+  -D 'mode="slab"' -o renders/section_xz_full.png section_xz.scad
+"$OPENSCAD" --backend=Manifold --render --imgsize=1200,900 \
+  --camera=163,48,14,90,0,0,60 --projection=ortho \
+  -D 'mode="slab"' -o renders/section_xz_fr_foot.png section_xz.scad
+"$OPENSCAD" --backend=Manifold --render --imgsize=1600,1000 \
+  --camera=216,48,85,70,0,15,760 \
+  -D 'mode="cutaway"' -o renders/section_xz_fr_foot_cutaway.png section_xz.scad
+
 echo "Done! Previews saved in renders/"

@@ -29,12 +29,17 @@ door_lift       = 0;    // Raise front door N mm (0 = locked, door_entry_lift = 
 pull_sled_0     = 0;    // Pull out drive bay 0 by N mm to show removability
 explode         = 0;    // Explode distance (mm)
 
-module full_assembly() {
+// only = "all" or one group: "chassis_l", "chassis_r", "sleds", "hdds", "itx", "psu", "fans",
+//        "cage", "door", "lid_l", "lid_r" (used by section_xz.scad to color each part's cut profile)
+module full_assembly(only = "all") {
+    function want(g) = only == "all" || only == g;
     // 2 Chassis Halves (Left + Right)
+    if (want("chassis_l"))
     color("#424242")
     translate([-explode, 0, 0])
         chassis_half("left");
 
+    if (want("chassis_r"))
     color("#4a4a4a")
     translate([explode, 0, 0])
         chassis_half("right");
@@ -45,9 +50,10 @@ module full_assembly() {
             pull = (i == 0) ? pull_sled_0 : 0;
             bx = cage_x + cage_wall + i * sled_pitch + (sled_pitch - (hdd_w + 2*sled_gap + 2*sled_wall)) / 2;
             translate([-explode + bx, cage_y - pull, floor_t + cage_base_z]) {
+                if (want("sleds"))
                 color("#1976d2")
                     hdd_sled();
-                if (show_components) {
+                if (show_components && want("hdds")) {
                     translate([sled_wall + sled_gap, 0, sled_rail_h])
                         mock_hdd_35();
                 }
@@ -58,29 +64,33 @@ module full_assembly() {
     // Mock Internal Components
     if (show_components) {
         // Radxa ROCK 5 ITX (straddles the seam; keep world-fixed during explode)
+        if (want("itx"))
         translate([itx_x, itx_y, floor_t + itx_standoff_h])
             mock_rock5_itx();
 
         // ASRock CL-550B ATX PSU (Vertical, Front-Right → follow right explode)
+        if (want("psu"))
         translate([explode + psu_x, psu_y, floor_t + psu_pad_h])
             mock_asrock_cl550b();
 
         // 2x Rear 120mm Exhaust Fans (left fan with left half, right fan with right half)
+        if (want("fans")) {
         translate([-explode + cage_x + cage_w / 2, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])
             mock_fan_120();
         translate([explode + 280.0, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])
             mock_fan_120();
+        }
     }
 
     // Separate 4-Bay HDD cage (lives in the left half → follow left explode)
-    if (show_cage) {
+    if (show_cage && want("cage")) {
         color("#5d4037")
         translate([-explode + cage_x, cage_y, floor_t])
             hdd_cage();
     }
 
     // Front Drive Bay Door (stepped hooks behind the front wall lugs)
-    if (show_door) {
+    if (show_door && want("door")) {
         color("#37474f")
         translate([door_x0 - explode, 0, door_z0 + door_lift])
             hdd_door();
@@ -89,9 +99,11 @@ module full_assembly() {
     // Removable Top Lid (small Z lift when exploded so inverted lid rails stay readable)
     if (show_lid) {
         translate([0, 0, case_h - lid_t + (explode > 0 ? 12 : 0)]) {
+            if (want("lid_l"))
             color("#616161")
             translate([-explode, 0, 0])
                 lid_half("left");
+            if (want("lid_r"))
             color("#686868")
             translate([explode, 0, 0])
                 lid_half("right");
