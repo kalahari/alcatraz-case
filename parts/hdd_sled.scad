@@ -8,7 +8,6 @@ use <../lib/primitives.scad>
 
 sled_inner_w = hdd_w + 2 * sled_gap;         // 27.1 mm
 sled_outer_w = sled_inner_w + 2 * sled_wall; // 31.9 mm (fits in 33.5mm pitch)
-sled_outer_h = hdd_h + 2 * sled_rail_h;      // 108.0 mm
 sled_depth   = hdd_l + 4.0;                  // 151.0 mm
 rear_t       = 3.2;                          // Rear connecting plate thickness
 flange_h     = 16.0;                         // C-channel flange height/depth (~2/3 of prior 24 mm)

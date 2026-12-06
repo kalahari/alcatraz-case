@@ -7,7 +7,7 @@ include <../config.scad>
 use <../lib/primitives.scad>
 
 // Rear exhaust fans (2x 120mm)
-rear_fan1_cx = cage_x + cage_w / 2;     // Behind 4-bay HDD cage (~75.4 mm)
+rear_fan1_cx = cage_x + cage_w / 2;     // Behind 4-bay HDD cage (83.4 mm)
 // Right rear fan: moved toward the PSU so its bore (x 222..338) sits fully right of the chassis seam (x 216)
 // and clear of the PSU rear exhaust (x ~345+).
 rear_fan2_cx = 280.0;
@@ -122,22 +122,27 @@ module chassis_solid() {
             translate([split_x - 8, wall_t + 6, floor_t])
                 cube([24, inner_d - 12, 4.0]);
 
-            // Structural floor stiffening ribs (between ITX/HDD/PSU zones, 3.0mm tall)
+            // Structural floor stiffening ribs (between ITX/HDD/PSU zones, 3.0mm tall).
+            // Ribs that pass under the PSU stop 1 mm short of it (the PSU cradle is only psu_pad_h tall).
             for (ry = [65, 130, 195]) {
+                under_psu = ry + 1.6 > psu_y && ry - 1.6 < psu_y + psu_d;
+                rx1 = under_psu ? psu_x - 1.0 : wall_t + inner_w - 6;
                 translate([wall_t + 6, ry - 1.6, floor_t])
-                    cube([inner_w - 12, 3.2, 3.0]);
+                    cube([rx1 - (wall_t + 6), 3.2, 3.0]);
             }
 
             // Left side wall vertical stiffening ribs (3.2mm wide x 6mm deep)
             for (ry = [55, 118, 180]) {
                 translate([wall_t, ry - 1.6, floor_t])
-                    cube([6.0, 3.2, inner_h - 14]);
+                    cube([side_rib_d, 3.2, inner_h - 14]);
             }
 
-            // Vertical corner reinforcement gussets (all 4 inner corners)
+            // Vertical corner reinforcement gussets (inner corners; the rear-right one is omitted because
+            // the PSU sits 2 mm from the right wall, flush with the rear wall, and backs that corner itself)
             for (cx = [wall_t, case_w - wall_t - 6.0], cy = [wall_t, case_d - wall_t - 6.0]) {
-                translate([cx, cy, floor_t])
-                    cube([6.0, 6.0, inner_h - 12]);
+                if (!(cx > case_w / 2 && cy > case_d / 2))
+                    translate([cx, cy, floor_t])
+                        cube([6.0, 6.0, inner_h - 12]);
             }
 
             // Inside front-wall cable zip-tie anchors (above & below front vents and power button/LED)

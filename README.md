@@ -100,6 +100,7 @@ X/Z section of the full assembly through the middle of the set-back front-right 
 - **Outer dimensions:** `432.0 mm (W) × 235.0 mm (D) × 170.0 mm (H)` — fits inside the ~435–440 mm inner width of a 19" rack shelf and stays under the **4U limit (177.8 mm)**.
 - **Solid lid:** Another rack device sits directly on top of the case, so the lid (`3.2 mm` thick with underside stiffening ribs) is completely solid with no top vents or protruding fasteners.
 - **Wall & floor thickness:** `3.2 mm` walls (8 × 0.4 mm perimeters) and `3.6 mm` floor for rigidity under drive and PSU weight.
+- **Floor ribs & corner gussets:** `3 mm` floor stiffening ribs stop `1 mm` short of the PSU (which sits on a `1 mm` cradle), and the rear-right inner corner gusset is omitted because the PSU fills that corner.
 - **Front-first access:** Motherboard I/O, power button, and all four 3.5" drive bays face the front. Only the PSU AC inlet/switch and the two 120 mm exhaust fans are on the rear.
 
 ### 2. Two-Half Split & Hardwareless Joinery
@@ -119,10 +120,11 @@ The lid locks onto the chassis without screws using **wall-anchored inverted dov
   - The **front center males** end at `Y = 36 mm` so the front center sockets drop over open air.
   - The **rear center males** are extended by `4 mm` (`26 mm` total) and start at `Y = 201.5 mm` for extra rear-seam strength while clearing the lid's underside ribs at the `+32 mm` drop.
 - **Front & rear wall top stiffening lips:** A `6 × 6 mm` triangular lip (`wall_top_lip`) runs along the inside top edge of both the front and back walls (flat top flush with `lid_seat_z`, 45° bottom slope for support-free printing). The right lid's transverse underside ribs are shortened by `wall_top_lip` so they clear the rear lip at the `+32 mm` drop-in offset.
-- **Clearance retunes for the rail envelope:** PSU cradle lowered to `1 mm`, HDD cage stack shortened (`cage_h` / `cage_pad_h`), and `cage_x` inset past the lid capture gussets.
+- **Clearance retunes for the rail envelope:** PSU cradle lowered to `1 mm` and lid capture pads shortened (`cage_pad_h`). The lid's rail jaws and gussets only reach down to `Z ≈ 160.6 mm`, above the cage capture plate (`Z 159.5 mm`), so the cage does not need to be inset past them.
 
 ### 4. Standalone Elevated HDD Cage, Sleds & Door
 Printing the 4-bay HDD cage integrated into the left chassis half would have required heavy internal supports and risked a failed full-half print. Instead, the cage is a **separate printable part** (`parts/hdd_cage.scad`):
+- **Bay height follows the sled:** `cage_h = sled_outer_h + sled_clear_z + cage_wall`, so each bay clears the `108 mm` sled body by `0.4 mm`.
 - **Elevated `11 mm` on four corner feet:** Lifting the drive bays off the floor makes gripping and removing the lower sled latches much easier. The base plate sits above the `10 mm` Mini-ITX standoffs so the cage can slide past them.
 - **Front-right foot set back `9.5 mm`:** The front-right foot, its rear bevel, and its chassis pocket are offset toward the rear (`cage_fr_dy` in `config.scad`) so the foot clears ITX standoff C.
 - **Support-free cage orientation:** Designed to print with the **rear face on the build plate**; the front legs have 45° bevels on their rear faces so they print cleanly without supports.
@@ -131,7 +133,7 @@ Printing the 4-bay HDD cage integrated into the left chassis half would have req
 - **Tool-less retention inside the case:**
   - **Bottom:** Four raised pockets on the left chassis floor (`10.7 mm` deep, `0.3 mm` clear of the `11 mm` base) locate the cage in X and Y. Each pocket is open on its right (`+X`) side so the cage can slide in from the right, and its left (`-X`) wall stops the cage. The front pockets are also open toward the rear (`+Y`) to clear the bevel.
   - **Insertion:** Drop the cage onto the floor pockets from the right, then slide it left against the left-wall stays. The Mini-ITX board and PSU must be installed after the cage.
-  - **Sides / Fore-Aft:** Stays on the inside of the left wall (`0.2 mm` gap) keep the top of the cage from shifting forward or back, extending up to just below the wall-rail 45° brace (`cage_stay_z1`). The stays extend down with a **45° bottom bevel** that meets the wall at the drive-bay shelf height so they print without supports. The cage itself sits at `cage_x = wall_t + lid_rail_clear_x + 1.5` to clear the left-wall rail sockets.
+  - **Sides / Fore-Aft:** Stays on the inside of the left wall (`0.2 mm` gap) keep the top of the cage from shifting forward or back, extending up to just below the wall-rail 45° brace (`cage_stay_z1`). The stays extend down with a **45° bottom bevel** that meets the wall at the drive-bay shelf height so they print without supports. The cage itself sits at `cage_x = wall_t + side_rib_d + 1.0` (`10.2 mm`), `1 mm` clear of the left-wall stiffening ribs; this leaves a `6 mm` gap to the Mini-ITX board and about `8 mm` between the board and the PSU.
   - **Top / Right:** Three full-depth `4.0 mm` capture ribs on the underside of the left lid (`Y = 33.2–191.2 mm`) lock the cage in place once the lid slides forward: two shorter ribs hold the top capture plate down (`0.3 mm` clearance), and a taller rib drops down along the right side of the cage (`0.3 mm` gap) to prevent rightward movement. All three ribs have `4.0 mm` filleted ends so they glide over the cage without catching during the `+32 mm` lid slide.
 - **Recessed front bays, open-front sleds & sliding door:** The cage is recessed `30 mm` behind the front wall to leave room for SATA data and power plugs. Each drive mounts in a tool-less **pinch-latch sled** (`parts/hdd_sled.scad`) designed to print lying on its **right face** (`0.4 mm` nozzle / `0.2 mm` layer):
   - **Open left / right C-channel:** Left side is fully open; the right side keeps `16 mm` top, bottom, and rear flanges (`sled_wall = 2.4 mm`) for drive screw mounts.
@@ -174,6 +176,8 @@ alcatraz-case/
 ├── stl/                     # Exported STL files ready for slicing
 ├── rail_xsection.scad       # Wall-rail XZ cross-section helper (used by render.sh)
 ├── section_xz.scad          # Full-assembly XZ section through the cage front-right foot (used by render.sh)
+├── interference.scad        # Intersection of two assembly part groups (used by check_interference.sh)
+├── check_interference.sh    # Report overlapping parts in the assembled case
 ├── render.sh                # Regenerate preview PNGs via OpenSCAD (Manifold)
 └── export_stls.sh           # Export all printable STLs via OpenSCAD (Manifold)
 ```
@@ -201,6 +205,14 @@ Outputs to `stl/`:
 ./render.sh
 ```
 Outputs `preview_front_iso.png`, `preview_interior.png`, `preview_dovetails.png`, the wall-rail cross-sections (`preview_rail_male.png`, `preview_rail_female.png`, `preview_rail_profile.png`), and the cage-foot assembly sections (`section_xz_full.png`, `section_xz_fr_foot.png`, `section_xz_fr_foot_cutaway.png`) to `renders/`.
+
+### Check for part interference
+```bash
+./check_interference.sh
+```
+Intersects every relevant pair of assembled part groups (chassis, lid, cage, sleds, drives, door, ITX board, PSU, fans) and reports any overlap over `TOL` (default `0.5 mm³`) with its bounding box. Lid pairs are checked both seated and at the `+32 mm` drop-in offset. Exits non-zero if anything overlaps.
+
+Known issue: the seated lid's front center sockets and front rail ends overlap the front wall's top stiffening lip (`Y ≈ 6–9.2 mm`, `~160 mm³` total).
 
 ### Custom section views
 `section_xz.scad` cuts the full assembly on an X/Z plane. `mode="slab"` draws a flat, per-part-colored profile; `mode="cutaway"` removes everything in front of the plane. Override the cut with `-D 'cut_y=<mm>'` and aim the camera at the same Y:

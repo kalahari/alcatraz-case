@@ -104,14 +104,18 @@ sled_wall   = 2.4;
 sled_gap    = 0.5;     // Clearance around drive in sled
 sled_rail_h = 3.2;     // Bottom/top rail + latch thickness (8 × 0.4 mm nozzle)
 sled_pitch  = 34.5;    // Center-to-center bay spacing (+0.6 mm clearance between 2 mm guide ribs)
+sled_outer_h = hdd_h + 2 * sled_rail_h; // 108.0 mm sled body height (top/bottom rails, excluding latch teeth)
+sled_clear_z = 0.4;    // Vertical clearance between the sled body and the cage bay ceiling
 hdd_count   = 4;
 
 cage_wall    = 3.2;
 cage_guide_w = 2.0;                                                   // Internal guide rib (spacer) width
 cage_w       = hdd_count * sled_pitch + 2 * cage_wall + cage_guide_w; // 146.4 mm (+1 spacer on right wall)
 cage_d      = 158.0;   // Depth of HDD cage
-cage_h      = hdd_h + 2 * sled_rail_h + 2.0;          // 110.0 mm (shortened 2 mm for rail/socket clearance)
-cage_x      = wall_t + lid_rail_clear_x + 1.5;        // Clears wall-rail sockets (~11.3)
+cage_h      = sled_outer_h + sled_clear_z + cage_wall; // 111.6 mm (bay clear height = sled + 0.4 mm, plus top plate)
+side_rib_d  = 6.0;                                    // Left-wall vertical stiffening rib depth (X)
+cage_x      = wall_t + side_rib_d + 1.0;              // 10.2 mm: 1 mm clear of the left-wall ribs. The lid rail jaws only
+                                                      // reach down to Z ~160.6, above the cage capture plate (Z 159.5).
 cage_lift   = 11.0;                                   // Cage base height above the chassis floor (clears the 10 mm ITX standoffs)
 cage_base_z = cage_lift + cage_wall;                  // Z of the drive-bay floor inside the cage
 cage_pad_h  = 7.0;                                    // Lid capture pads (shortened; raises capture plate / shortens cage stack)
@@ -129,12 +133,12 @@ cage_y      = wall_t + cage_recess;                   // 33.2 mm from front wall
 // The door's side edges carry three 25 mm hook segments each. A hook head sits inside the case behind a
 // matching lug on the front wall's inside face. To engage, the door is raised to the entry position, pushed
 // in through a notch in the wall, then lowered so each head sits behind its lug. The door foot rests on the sill.
-sled_open_x0   = cage_x + cage_wall - 0.5;                    // Sled opening left edge (world X, 12.4)
-sled_open_x1   = sled_open_x0 + (cage_w - 2 * cage_wall + 1.0); // Sled opening right edge (world X, 147.4)
+sled_open_x0   = cage_x + cage_wall - 0.5;                    // Sled opening left edge (world X, 12.9)
+sled_open_x1   = sled_open_x0 + (cage_w - 2 * cage_wall + 1.0); // Sled opening right edge (world X, 153.9)
 sled_open_z0   = floor_t + 0.5;                               // Sled opening bottom (world Z, 4.1)
-sled_open_z1   = lid_seat_z - lid_rail_hang;                  // Sled opening top (world Z); clears wall-rail brace (~160.3)
+sled_open_z1   = lid_seat_z - lid_rail_hang;                  // Sled opening top (world Z); clears wall-rail brace (153.8)
 
-door_x0        = cage_x + cage_wall - 4.0;                    // Door left edge (world X, 8.9)
+door_x0        = cage_x + cage_wall - 4.0;                    // Door left edge (world X, 9.4)
 door_w         = cage_w - 2 * cage_wall + 8.0;                // 142.0 mm
 door_t         = 3.2;                                         // Door panel thickness (outside the front wall)
 door_z0        = sled_open_z0;                                // Door bottom (world Z, 4.1)
@@ -159,7 +163,7 @@ itx_pcb_t = 1.6;
 itx_standoff_h = 10.0;
 
 // Position ITX board in Front-Center, I/O flush with front wall
-itx_x = cage_x + cage_w + 6.0;  // 162.1 mm (leaves 6mm gap to HDD cage, clears PSU & seam vent)
+itx_x = cage_x + cage_w + 6.0;  // 162.6 mm (6 mm gap to HDD cage; board edge 332.6 clears the PSU stops at 337.6)
 itx_y = wall_t + 1.5;           // Slight clearance behind front I/O shield
 
 // Standard Mini-ITX 4 mounting holes relative to board corner (0,0) = Front-Left
@@ -188,7 +192,7 @@ psu_d = 140.0;         // Along Y
 psu_h = 150.0;         // Along Z
 psu_pad_h = 1.0;       // Cradle height (lowered 3 mm so PSU clears wall-rail sockets near the right wall)
 
-psu_x = case_w - wall_t - psu_w - 2.0; // Right-aligned (340.8 mm, leaves ~15mm gap to ITX)
+psu_x = case_w - wall_t - psu_w - 2.0; // Right-aligned (340.8 mm; ~8 mm gap to the ITX board edge)
 psu_y = case_d - wall_t - psu_d;       // Flush with REAR wall!
 
 // --- Cooling Fans (2x 120mm Rear Exhaust) ---
