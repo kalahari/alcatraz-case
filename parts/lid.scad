@@ -32,11 +32,11 @@ module lid_solid() {
         }
 
         // Continuous outer skirts covering the lowered side walls between socket segments.
-        // Rear corners filleted to match the lid plate.
+        // Stop at the front wall (full-height); rear corners filleted to match the lid plate.
         difference() {
             union() {
-                lid_rail_side_skirt_y("left",  0, case_d);
-                lid_rail_side_skirt_y("right", 0, case_d);
+                lid_rail_side_skirt_y("left",  wall_t, case_d);
+                lid_rail_side_skirt_y("right", wall_t, case_d);
                 lid_rail_wall_socket_y("left",  lid_rear_lock_y, case_d);
                 lid_rail_wall_socket_y("right", lid_rear_lock_y, case_d);
             }
