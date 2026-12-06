@@ -11,6 +11,7 @@ use <../lib/primitives.scad>
 // The capture plate is pressed on by pads hanging from the lid, so the cage is held in place by the top.
 module hdd_cage() {
     riser_h = cage_cap_top - (cage_base_z + cage_h);
+    difference() {
     union() {
         // Feet (elevate the cage so drives can be pulled out easily)
         // Front-right foot is set back by cage_fr_dy to clear ITX standoff C
@@ -41,6 +42,47 @@ module hdd_cage() {
         }
         // Capture plate (lid pads press on its top surface)
         translate([0, 0, cage_cap_top - cage_wall]) cube([cage_w, cage_d, cage_wall]);
+    }
+    hdd_cage_vents();
+    }
+}
+
+// Hex-lattice vents through the base plate, riser walls and capture plate (same 6 mm / 7.5 mm
+// lattice as the sleds and the drive-bay walls/shelf).
+module hdd_cage_vents() {
+    bay_w   = sled_pitch;
+    riser_z0 = cage_base_z + cage_h;            // Top of the drive-bay shelf
+    riser_z1 = cage_cap_top - cage_wall;        // Underside of the capture plate
+    mid_x0   = (cage_w - cage_wall) / 2;        // Center riser left face
+    rib_x0   = cage_w - 6.0 - 4.0 / 2 - 2.5;    // Keep clear of the right lid capture rib (4 mm wide at cage_w - 6)
+
+    // Base plate: one panel per bay between the bottom guide ribs, kept clear of the feet & front bevels
+    difference() {
+        for (i = [0 : hdd_count - 1]) {
+            bx = cage_wall + i * bay_w + bay_w / 2;
+            translate([bx, cage_d / 2, cage_lift - 2])
+                hex_vents(bay_w - 8, cage_d - 28, cage_wall + 4);
+        }
+        for (fx = [0, cage_w - 12.0], fy = [0, cage_d - 12.0]) {
+            front   = fy == 0;
+            fy_eff  = (fx == cage_w - 12.0 && front) ? cage_fr_dy : fy;
+            len     = 12.0 + (front ? cage_lift : 0);   // Front feet: include the 45-deg rear bevel
+            translate([fx - 2, fy_eff - 2, cage_lift - 3])
+                cube([12.0 + 4, len + 4, cage_wall + 6]);
+        }
+    }
+
+    // Capture plate: left and right panels between the riser walls (right panel stops short of the lid rib)
+    for (span = [[cage_wall + 3, mid_x0 - 3], [mid_x0 + cage_wall + 3, rib_x0]]) {
+        translate([(span[0] + span[1]) / 2, cage_d / 2, riser_z1 - 2])
+            hex_vents(span[1] - span[0], cage_d - 28, cage_wall + 4);
+    }
+
+    // Riser walls (left, center, right) between the shelf and the capture plate
+    for (sx = [0, mid_x0, cage_w - cage_wall]) {
+        translate([sx - 2, cage_d / 2, (riser_z0 + riser_z1) / 2])
+            rotate([0, 90, 0])
+                hex_vents(riser_z1 - riser_z0 - 4, cage_d - 36, cage_wall + 4);
     }
 }
 
@@ -87,18 +129,19 @@ module hdd_bay() {
                 cube([cage_w, stop_d, stop_h]);
         }
 
-        // Top airflow vents
+        // Top airflow vents (6 mm hex lattice, same as the sleds; replaces long slots that
+        // went spindly/uneven near the front when printed rear-face down)
         for (i = [0 : hdd_count - 1]) {
             bx = cage_wall + i * bay_w + bay_w / 2;
-            translate([bx, cage_d / 2, cage_h - cage_wall / 2])
-                slot_vent(bay_w - 8, cage_d - 28, slot_w = 4.0, pitch = 7.5, depth = cage_wall + 4);
+            translate([bx, cage_d / 2, cage_h - cage_wall - 2])
+                hex_vents(bay_w - 8, cage_d - 28, cage_wall + 4);
         }
 
-        // Side wall airflow cutouts
+        // Side wall airflow holes (6 mm hex lattice)
         for (sx = [0, cage_w - cage_wall]) {
-            translate([sx + cage_wall / 2, cage_d / 2, cage_h / 2])
+            translate([sx - 2, cage_d / 2, cage_h / 2])
                 rotate([0, 90, 0])
-                    slot_vent(cage_h - 28, cage_d - 36, slot_w = 6.0, pitch = 11.0, depth = cage_wall + 4);
+                    hex_vents(cage_h - 28, cage_d - 36, cage_wall + 4);
         }
 
         // Pinch-latch catch indents (45-deg V-grooves matching the sled's triangular teeth)

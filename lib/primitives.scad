@@ -76,6 +76,22 @@ module fan_cutout(size = fan_size, spacing = fan_hole_spacing, bore_d = fan_bore
     }
 }
 
+// Hex-staggered vent holes in the XY plane, centred at the origin, extruded +Z.
+module hex_vents(w, h, depth, hole_d = 6.0, hole_pitch = 7.5) {
+    row_pitch = hole_pitch * sqrt(3) / 2;
+    nx0 = floor((w - hole_d) / hole_pitch) + 1;
+    ny  = floor((h - hole_d) / row_pitch) + 1;
+    for (iy = [0 : ny - 1]) {
+        odd = iy % 2;
+        nx  = nx0 - odd;
+        x0  = -(nx0 - 1) * hole_pitch / 2 + odd * hole_pitch / 2;
+        y   = -(ny - 1) * row_pitch / 2 + iy * row_pitch;
+        for (ix = [0 : nx - 1])
+            translate([x0 + ix * hole_pitch, y, 0])
+                cylinder(h = depth, d = hole_d);
+    }
+}
+
 // Slotted vent array (centered at [0,0], cuts along Z)
 module slot_vent(w, h, slot_w = 4.0, pitch = 7.5, depth = 10) {
     n = floor((w - slot_w) / pitch) + 1;

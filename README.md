@@ -117,6 +117,7 @@ Printing the 4-bay HDD cage integrated into the left chassis half would have req
 - **Elevated `11 mm` on four corner feet:** Lifting the drive bays off the floor makes gripping and removing the lower sled latches much easier. The base plate sits above the `10 mm` Mini-ITX standoffs so the cage can slide past them.
 - **Front-right foot set back `9.5 mm`:** The front-right foot, its rear bevel, and its chassis pocket are offset toward the rear (`cage_fr_dy` in `config.scad`) so the foot clears ITX standoff C.
 - **Support-free cage orientation:** Designed to print with the **rear face on the build plate**; the front legs have 45° bevels on their rear faces so they print cleanly without supports.
+- **Hex-lattice cage vents:** The side walls, drive-bay shelf, base plate (one panel per bay between the guide ribs, clear of the feet and front-leg bevels), the three riser walls, and the top capture plate (between the risers, kept clear of the right lid capture rib) use the same `6 mm` holes on a `7.5 mm` hex lattice as the sleds. Long slots made the walls/shelf tall and spindly in the rear-face-down print orientation and printed unevenly near the front (top of the print); the lattice keeps short webs in every direction.
 - **Center riser reinforcement, rear backstop lips & right-wall spacer:** A full-depth `3.2 mm` vertical wall at the cage center (`X = cage_w / 2`) ties the drive-bay shelf to the top capture plate directly under the center lid capture rib. Top and bottom `10 mm` tall × `6.5 mm` deep backstop lips flush with the rear face stop the sleds `0.5 mm` behind their locked depth (`151.0 mm`) while leaving the middle open for airflow and printing support-free on the build plate. Bays are pitched at `sled_pitch = 34.5 mm` (`+0.6 mm` clearance between `2.0 mm` guide ribs, `2.6 mm` sled-to-sled in the screw-head zone), and the cage is widened by one spacer (`cage_guide_w = 2.0 mm`, `cage_w = 146.4 mm`) with a 4th set of top/bottom guide ribs along the inside of the right wall.
 - **Tool-less retention inside the case:**
   - **Bottom:** Four raised pockets on the left chassis floor (`10.7 mm` deep, `0.3 mm` clear of the `11 mm` base) locate the cage in X and Y. Each pocket is open on its right (`+X`) side so the cage can slide in from the right, and its left (`-X`) wall stops the cage. The front pockets are also open toward the rear (`+Y`) to clear the bevel.
@@ -152,7 +153,7 @@ alcatraz-case/
 ├── config.scad              # All parametric dimensions, clearances, and positions
 ├── assembly.scad            # Full assembly view & single-part export router
 ├── lib/
-│   ├── primitives.scad      # Rounded boxes, dovetails, fan grilles, vents, standoffs
+│   ├── primitives.scad      # Rounded boxes, dovetails, fan grilles, slot & hex vents, standoffs
 │   └── components.scad      # Reference models (ITX board, PSU, HDDs, fans)
 ├── parts/
 │   ├── chassis.scad         # Left & right chassis halves, seam tongue/groove, stays, pockets
