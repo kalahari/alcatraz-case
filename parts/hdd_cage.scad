@@ -102,7 +102,7 @@ module hdd_bay() {
         }
 
         // Pinch-latch catch indents (45-deg V-grooves matching the sled's triangular teeth)
-        indent_h  = sled_rail_h / 2 + 0.2; // 1.7 mm deep (0.2 mm clearance over 1.5 mm tooth)
+        indent_h  = sled_rail_h / 2 + 0.2; // 1.8 mm deep (0.2 mm clearance over 1.6 mm tooth)
         indent_cy = -2.5;                  // Centered on the 5 mm catch bar (matches sled tooth Y = -2.5)
         for (i = [0 : hdd_count - 1]) {
             bx = cage_wall + i * bay_w + bay_w / 2;

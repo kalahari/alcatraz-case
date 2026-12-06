@@ -102,7 +102,7 @@ hdd_l = 147.0;         // Drive length
 
 sled_wall   = 2.4;
 sled_gap    = 0.5;     // Clearance around drive in sled
-sled_rail_h = 3.0;     // Bottom/top rail thickness
+sled_rail_h = 3.2;     // Bottom/top rail + latch thickness (8 × 0.4 mm nozzle)
 sled_pitch  = 34.5;    // Center-to-center bay spacing (+0.6 mm clearance between 2 mm guide ribs)
 hdd_count   = 4;
 
@@ -110,7 +110,7 @@ cage_wall    = 3.2;
 cage_guide_w = 2.0;                                                   // Internal guide rib (spacer) width
 cage_w       = hdd_count * sled_pitch + 2 * cage_wall + cage_guide_w; // 146.4 mm (+1 spacer on right wall)
 cage_d      = 158.0;   // Depth of HDD cage
-cage_h      = hdd_h + 2 * sled_rail_h + 2.0;          // 109.6 mm (shortened 2 mm for rail/socket clearance)
+cage_h      = hdd_h + 2 * sled_rail_h + 2.0;          // 110.0 mm (shortened 2 mm for rail/socket clearance)
 cage_x      = wall_t + lid_rail_clear_x + 1.5;        // Clears wall-rail sockets (~11.3)
 cage_lift   = 11.0;                                   // Cage base height above the chassis floor (clears the 10 mm ITX standoffs)
 cage_base_z = cage_lift + cage_wall;                  // Z of the drive-bay floor inside the cage
