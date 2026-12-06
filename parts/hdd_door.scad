@@ -31,11 +31,11 @@ module hdd_door() {
             translate([0, -door_t, 0])
                 rbox(door_w, door_t, door_h, r = 1.0);
 
-            // Perforated vertical airflow vents on either side of the center handle spine
+            // 6 mm hex-lattice airflow vents (same as the drive sleds & cage) on either side of the handle spine
             for (sx = [-1, 1]) {
-                translate([door_w / 2 + sx * (spine_w / 2 + vent_half_w / 2), -door_t / 2, door_h / 2])
+                translate([door_w / 2 + sx * (spine_w / 2 + vent_half_w / 2), 2, door_h / 2])
                     rotate([90, 0, 0])
-                        slot_vent(vent_half_w, door_h - 24, slot_w = 5.0, pitch = 9.0, depth = door_t + 4);
+                        hex_vents(vent_half_w, door_h - 24, door_t + 4);
             }
         }
 

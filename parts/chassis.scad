@@ -141,7 +141,7 @@ module chassis_solid() {
             }
 
             // Inside front-wall cable zip-tie anchors (above & below front vents and power button/LED)
-            // Front-center upper vent banks + power button/LED column (above Z = 139, below Z = 72)
+            // Front-center upper vent + power button/LED column (above Z = 139, below Z = 72)
             for (zx = [180, 252, itx_x + itx_w - 18], zz = [72, 139]) {
                 front_zip_tie_anchor(zx, zz);
             }
@@ -170,13 +170,16 @@ module chassis_solid() {
             cube([io_cutout_w, wall_t + 4, io_cutout_h]);
 
         // 3. Front-Center Upper Intake Vent + 16mm Power Button + 3mm LED (above ITX I/O)
-        // Split into left & right banks. The left bank is shifted 5 mm toward the left so its right-most slot
-        // clears the vertical seam tongue/groove (X = 215.9+); the right bank stays clear of the seam.
-        for (vx = [itx_x + itx_w / 2 - 22 - 27 - 5, itx_x + itx_w / 2 - 22 + 27]) {
-            translate([vx, wall_t / 2, floor_t + 105])
-                rotate([90, 0, 0])
-                    slot_vent(41, 46, slot_w = 5.0, pitch = 9.0, depth = wall_t + 4);
-        }
+        // 6 mm hex lattice (same as the drive sleds & cage). Holes that would touch the vertical seam
+        // tongue/groove (X = split_x - split_clearance / 2 .. split_x + seam_tongue_d) plus a 2 mm margin are skipped.
+        front_vent_x0 = itx_x + 7.0;
+        front_vent_x1 = itx_x + itx_w / 2 + 30.0;
+        front_vent_xc = (front_vent_x0 + front_vent_x1) / 2;
+        translate([front_vent_xc, wall_t + 2, floor_t + 105])
+            rotate([90, 0, 0])
+                hex_vents(front_vent_x1 - front_vent_x0, 46, wall_t + 4,
+                          skip_x = [[split_x - split_clearance / 2 - 2 - front_vent_xc,
+                                     split_x + seam_tongue_d + dt_tol + 2 - front_vent_xc]]);
 
         translate([itx_x + itx_w - 18, wall_t / 2, floor_t + 115])
             rotate([90, 0, 0])
@@ -186,16 +189,16 @@ module chassis_solid() {
             rotate([90, 0, 0])
                 cylinder(h = wall_t + 4, d = 3.2, center = true);
 
-        // 4. Front-Right Slotted Intake Vent (feeds cool air into front-right cable/motherboard zone)
-        translate([psu_x + psu_w / 2, wall_t / 2, floor_t + inner_h / 2])
+        // 4. Front-Right Intake Vent, 6 mm hex lattice (feeds cool air into front-right cable/motherboard zone)
+        translate([psu_x + psu_w / 2, wall_t + 2, floor_t + inner_h / 2])
             rotate([90, 0, 0])
-                slot_vent(68, 110, slot_w = 5.0, pitch = 9.0, depth = wall_t + 4);
+                hex_vents(68, 110, wall_t + 4);
 
         // --- RIGHT SIDE WALL CUTOUT (X = case_w) ---
-        // PSU 120mm Side Intake Vent (vertical slots, so they print without bridging)
-        translate([case_w - wall_t / 2, psu_y + psu_d / 2, floor_t + psu_pad_h + psu_h / 2])
+        // PSU 120mm Side Intake Vent, 6 mm hex lattice (round holes print without bridging in the upright wall)
+        translate([case_w - wall_t - 2, psu_y + psu_d / 2, floor_t + psu_pad_h + psu_h / 2])
             rotate([90, 0, 90])
-                slot_vent(112, 112, slot_w = 5.0, pitch = 9.0, depth = wall_t + 4);
+                hex_vents(112, 112, wall_t + 4);
 
         // --- REAR PANEL CUTOUTS (Y = case_d) ---
         // 1. Rear-Left 120mm Exhaust Fan (behind HDDs)

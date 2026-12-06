@@ -97,7 +97,7 @@ Support-free lid↔chassis lock: inverted dovetail tenon on the chassis with a 4
 To fit the **Bambu Lab X2D** build volume without gluing or metal brackets along the center seam, the chassis and lid are each split down the middle at `X = 216.0 mm` (`216 × 235 × 170 mm` per half):
 
 - **Chassis floor dovetails:** 9 stopped vertical Z-slide dovetails evenly spaced at a `24.0 mm` pitch along the floor seam (`dt_neck = 12 mm`, `dt_tip = 18 mm`, `dt_depth = 10 mm`, `dt_tol = 0.05 mm`). A `2.0 mm` positive Z-stop floor on the right half prevents over-insertion when sliding the left half straight down.
-- **Full-height vertical tongue-and-groove:** Both the front and rear walls carry a full-height tongue (`1.6 mm` wide × `3.0 mm` deep) on the left half mating into a groove on the right half. Running it full height keeps the two halves aligned vertically without interfering with the Z-slide assembly. The front upper vent is split into two banks, and the left bank is shifted `5 mm` to the left so no vent slot reaches the seam tongue/groove (`4.8 mm` clearance).
+- **Full-height vertical tongue-and-groove:** Both the front and rear walls carry a full-height tongue (`1.6 mm` wide × `3.0 mm` deep) on the left half mating into a groove on the right half. Running it full height keeps the two halves aligned vertically without interfering with the Z-slide assembly. The front upper vent is a single hex-hole field that skips any hole within `2 mm` of the seam tongue/groove, leaving a solid strip down the seam.
 - **Lid seam dovetails:** 7 stopped Z-slide dovetails at a `32.0 mm` pitch with a `1.2 mm` top Z-stop cap, contained entirely within the `3.2 mm` lid plate so they never interfere with the wall rails or drop-in motion.
 - **Tolerance test coupon:** `parts/dovetail_test.scad` generates a small calibration print to dial in `dt_tol` for your filament and printer before committing to the full chassis halves.
 
@@ -131,17 +131,16 @@ Printing the 4-bay HDD cage integrated into the left chassis half would have req
   - **Door:** The bays are concealed behind a **perforated front door** (`parts/hdd_door.scad`) with a full-height center dovetail handle matching the case/lid joint profile.
   - **Attachment:** The door's side edges carry three `25 mm` hook segments each (`3` sets per edge). Each hook has a stem through the sled opening and a head that reaches inside the case, behind a matching lug on the front wall's inside face (`3 mm` wide, `Y = 3.2–4.7 mm`).
   - **Locking:** Raise the door `25 mm` to the entry position, push it in through the `3 mm` notches in the wall beside the opening, then lower it. The hook heads sit behind the lugs, so the door can't pull outward. A foot on the bottom edge rests on the sill (`Z = 4.1 mm`) and sets the locked height. To remove it, raise the door and pull it off.
-  - **Handle:** A single full-height center dovetail on the outer face (`8 mm` neck, `14 mm` tip, `8 mm` proud of the panel). The vents are split into two banks either side of a `17 mm` solid spine that backs the handle.
+  - **Handle:** A single full-height center dovetail on the outer face (`8 mm` neck, `14 mm` tip, `8 mm` proud of the panel). The hex-hole vents are split into two banks either side of a `17 mm` solid spine that backs the handle.
   - **Clearance:** `lid_rail_tol = 0.10 mm` between the hook heads and the lugs. The sled opening and door top out just below the wall-rail brace (`sled_open_z1`). The lugs sit at `Z ≈ 7–32 mm`, `57–82 mm` and `107–132 mm`, and the entry notches at `Z ≈ 32–57 mm`, `82–107 mm` and `132–157 mm`.
 
 ### 5. Airflow, Fans & Printability Trade-offs
-- **Front-to-back cooling:** Intake enters through the perforated HDD door and front upper vents, flows across the drives and Mini-ITX board, and exhausts through two 120 mm rear fans. The PSU has its own dedicated vertical-slotted intake vent on the right wall.
+- **Front-to-back cooling:** Intake enters through the perforated HDD door and front upper vents, flows across the drives and Mini-ITX board, and exhausts through two 120 mm rear fans. The PSU has its own dedicated intake vent on the right wall.
 - **Rear fan placement:** The right-side 120 mm fan is positioned at `X = 280.0 mm` so its bore clears both the `X = 216 mm` chassis seam and the PSU cutout on the right.
 - **Zip-tie fan mounting:** In addition to standard `105 mm`-spaced M4 holes, extra zip-tie holes sit `14 mm` above the top row and `14 mm` below the bottom row (outside the 120 mm fan frame).
-- **Front-wall cable zip-tie anchors:** Ten support-free zip-tie loops (`7.5 × 3.2 mm` horizontal pass-through tunnel, 45° bottom bevel and peaked roof) line the inside of the front wall above and below the front-center upper vent banks (`X = 180, 252 mm`), power button/LED (`X = 307.6 mm`), and front-right intake vent (`X = 366, 398 mm`).
+- **Front-wall cable zip-tie anchors:** Ten support-free zip-tie loops (`7.5 × 3.2 mm` horizontal pass-through tunnel, 45° bottom bevel and peaked roof) line the inside of the front wall above and below the front-center upper vent (`X = 180, 252 mm`), power button/LED (`X = 307.6 mm`), and front-right intake vent (`X = 366, 398 mm`).
 - **Support-friendly vents, grilles & lid rails:**
-  - Side PSU vent slots are oriented **vertically** to print cleanly without bridges.
-  - Rear fan grilles use **9 vertical spars** (`2.2 mm` wide, `8 mm` pitch) with **rounded top and bottom openings** (`2.9 mm` radius, including the outer D-shaped bore openings) so they print without supports.
+  - Every vent and grille (front upper and front-right intakes, right-wall PSU intake, both rear fan grilles, and the HDD door) uses the same `6 mm` holes on a `7.5 mm` hex lattice as the sleds and cage. Round holes in the upright walls print cleanly without supports or long bridges, and the lattice has no tall, unsupported slats. Fan grilles keep only whole holes that sit inside the `116 mm` bore.
   - The wall-anchored lid rails replace the old flat inner ledges: every overhang on the male brace and female gusset is ≤45°, so the chassis and lid halves print **without tree supports** for the lid lock.
 
 ---
@@ -153,7 +152,7 @@ alcatraz-case/
 ├── config.scad              # All parametric dimensions, clearances, and positions
 ├── assembly.scad            # Full assembly view & single-part export router
 ├── lib/
-│   ├── primitives.scad      # Rounded boxes, dovetails, fan grilles, slot & hex vents, standoffs
+│   ├── primitives.scad      # Rounded boxes, dovetails, fan grilles, hex vents, standoffs
 │   └── components.scad      # Reference models (ITX board, PSU, HDDs, fans)
 ├── parts/
 │   ├── chassis.scad         # Left & right chassis halves, seam tongue/groove, stays, pockets

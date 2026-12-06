@@ -35,35 +35,9 @@ module m3_standoff(h = 10, od = 8.0) {
 
 // Fan cutout (bore + 4x M4 mounting holes), oriented along Z axis (extrude through wall)
 module fan_cutout(size = fan_size, spacing = fan_hole_spacing, bore_d = fan_bore_d, depth = 10) {
-    // Center airflow bore with a cluster of vertical spars toward the centre.
-    // Openings between spars have semicircular rounded tops & bottoms so they print without supports.
-    spar_w     = 2.2;   // Spar width
-    spar_pitch = 8.0;   // Spar spacing
-    spar_span  = bore_d * 0.30; // Spars fill +/- this distance from the bore centre
-    n_half     = floor(spar_span / spar_pitch); // 4 -> 9 spars, 8 gaps
-    gap_w      = spar_pitch - spar_w;           // 5.8 mm opening width
-    band_w     = 2 * (n_half * spar_pitch + spar_w / 2); // Width of the sparred centre band
-    r          = bore_d / 2;
-
-    linear_extrude(height = depth, center = true) {
-        // Outer bore openings (left and right of the sparred centre band), corners rounded with the same radius
-        offset(r = gap_w / 2)
-            offset(r = -gap_w / 2)
-                difference() {
-                    circle(d = bore_d);
-                    square([band_w, bore_d + 2], center = true);
-                }
-        // Rounded-end vertical slots between each pair of adjacent spars
-        for (k = [-n_half : n_half - 1]) {
-            gx      = (k + 0.5) * spar_pitch;
-            x_outer = abs(gx) + gap_w / 2;
-            y_end   = sqrt(r * r - x_outer * x_outer) - gap_w / 2;
-            hull() {
-                translate([gx,  y_end]) circle(d = gap_w);
-                translate([gx, -y_end]) circle(d = gap_w);
-            }
-        }
-    }
+    // Center airflow bore: 6 mm hex lattice (same as the drive sleds & cage), whole holes only inside the bore
+    translate([0, 0, -depth / 2])
+        hex_vents(bore_d, bore_d, depth, clip_r = bore_d / 2);
     // 4 mounting holes
     for (sx = [-1, 1], sy = [-1, 1]) {
         translate([sx * spacing / 2, sy * spacing / 2, 0])
@@ -77,7 +51,9 @@ module fan_cutout(size = fan_size, spacing = fan_hole_spacing, bore_d = fan_bore
 }
 
 // Hex-staggered vent holes in the XY plane, centred at the origin, extruded +Z.
-module hex_vents(w, h, depth, hole_d = 6.0, hole_pitch = 7.5) {
+// clip_r > 0 keeps only holes that sit entirely inside a circle of that radius (fan bores).
+// skip_x is a list of [x0, x1] bands (local X); any hole touching a band is left out (e.g. a seam).
+module hex_vents(w, h, depth, hole_d = 6.0, hole_pitch = 7.5, clip_r = 0, skip_x = []) {
     row_pitch = hole_pitch * sqrt(3) / 2;
     nx0 = floor((w - hole_d) / hole_pitch) + 1;
     ny  = floor((h - hole_d) / row_pitch) + 1;
@@ -86,19 +62,14 @@ module hex_vents(w, h, depth, hole_d = 6.0, hole_pitch = 7.5) {
         nx  = nx0 - odd;
         x0  = -(nx0 - 1) * hole_pitch / 2 + odd * hole_pitch / 2;
         y   = -(ny - 1) * row_pitch / 2 + iy * row_pitch;
-        for (ix = [0 : nx - 1])
-            translate([x0 + ix * hole_pitch, y, 0])
-                cylinder(h = depth, d = hole_d);
-    }
-}
-
-// Slotted vent array (centered at [0,0], cuts along Z)
-module slot_vent(w, h, slot_w = 4.0, pitch = 7.5, depth = 10) {
-    n = floor((w - slot_w) / pitch) + 1;
-    start_x = -((n - 1) * pitch) / 2;
-    for (i = [0 : n - 1]) {
-        translate([start_x + i * pitch, 0, 0])
-            rbox(slot_w, h, depth, r = slot_w / 2 - 0.1, center = true);
+        for (ix = [0 : nx - 1]) {
+            x = x0 + ix * hole_pitch;
+            in_clip = clip_r <= 0 || sqrt(x * x + y * y) + hole_d / 2 <= clip_r;
+            in_skip = len([for (b = skip_x) if (x + hole_d / 2 > b[0] && x - hole_d / 2 < b[1]) 1]) > 0;
+            if (in_clip && !in_skip)
+                translate([x, y, 0])
+                    cylinder(h = depth, d = hole_d);
+        }
     }
 }
 
