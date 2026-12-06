@@ -139,7 +139,7 @@ sled_open_z0   = floor_t + 0.5;                               // Sled opening bo
 sled_open_z1   = lid_seat_z - lid_rail_hang;                  // Sled opening top (world Z); clears wall-rail brace (153.8)
 
 door_x0        = cage_x + cage_wall - 4.0;                    // Door left edge (world X, 9.4)
-door_w         = cage_w - 2 * cage_wall + 8.0;                // 142.0 mm
+door_w         = cage_w - 2 * cage_wall + 8.0;                // 148.0 mm
 door_t         = 3.2;                                         // Door panel thickness (outside the front wall)
 door_z0        = sled_open_z0;                                // Door bottom (world Z, 4.1)
 door_h         = sled_open_z1 - sled_open_z0;                 // Door height = sled opening height (153.9)

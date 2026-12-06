@@ -176,7 +176,7 @@ alcatraz-case/
 ├── stl/                     # Exported STL files ready for slicing
 ├── rail_xsection.scad       # Wall-rail XZ cross-section helper (used by render.sh)
 ├── section_xz.scad          # Full-assembly XZ section through the cage front-right foot (used by render.sh)
-├── interference.scad        # Intersection of two assembly part groups (used by check_interference.sh)
+├── interference.scad        # Intersection of two assembly part groups / sled pull-out sweeps (used by check_interference.sh)
 ├── check_interference.sh    # Report overlapping parts in the assembled case
 ├── render.sh                # Regenerate preview PNGs via OpenSCAD (Manifold)
 └── export_stls.sh           # Export all printable STLs via OpenSCAD (Manifold)
@@ -210,7 +210,7 @@ Outputs `preview_front_iso.png`, `preview_interior.png`, `preview_dovetails.png`
 ```bash
 ./check_interference.sh
 ```
-Intersects every relevant pair of assembled part groups (chassis, lid, cage, sleds, drives, door, ITX board, PSU, fans) and reports any overlap over `TOL` (default `0.5 mm³`) with its bounding box. Lid pairs are checked both seated and at the `+32 mm` drop-in offset. Exits non-zero if anything overlaps.
+Intersects every relevant pair of assembled part groups (chassis, lid, cage, sleds, drives, door, ITX board, PSU, fans) and reports any overlap over `TOL` (default `0.5 mm³`) with its bounding box. Lid pairs are checked both seated and at the `+32 mm` drop-in offset. Each drive sled (with its drive) is also checked for a straight pull-out along `-Y`: its front-view silhouette is extruded from the cage front (`Y = 33.2 mm`) to outside the case and intersected with the chassis, so the front wall, opening edges and door lugs must all clear it (door removed). Exits non-zero if anything overlaps.
 
 ### Custom section views
 `section_xz.scad` cuts the full assembly on an X/Z plane. `mode="slab"` draws a flat, per-part-colored profile; `mode="cutaway"` removes everything in front of the plane. Override the cut with `-D 'cut_y=<mm>'` and aim the camera at the same Y:

@@ -31,7 +31,8 @@ explode         = 0;    // Explode distance (mm)
 
 // only = "all" or one group: "chassis_l", "chassis_r", "sleds", "hdds", "itx", "psu", "fans",
 //        "cage", "door", "lid_l", "lid_r" (used by section_xz.scad to color each part's cut profile)
-module full_assembly(only = "all") {
+// sled_i = -1 for all bays, or a bay index to emit only that sled / drive (used by interference.scad)
+module full_assembly(only = "all", sled_i = -1) {
     function want(g) = only == "all" || only == g;
     // 2 Chassis Halves (Left + Right)
     if (want("chassis_l"))
@@ -46,7 +47,7 @@ module full_assembly(only = "all") {
 
     // 4 Front-Removable 3.5" HDD Sleds + Mock Drives (live in the left half → follow left explode)
     if (show_sleds) {
-        for (i = [0 : hdd_count - 1]) {
+        for (i = [0 : hdd_count - 1]) if (sled_i < 0 || sled_i == i) {
             pull = (i == 0) ? pull_sled_0 : 0;
             bx = cage_x + cage_wall + i * sled_pitch + (sled_pitch - (hdd_w + 2*sled_gap + 2*sled_wall)) / 2;
             translate([-explode + bx, cage_y - pull, floor_t + cage_base_z]) {

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Report volumetric overlaps between assembled part groups. Exits 1 if any pair overlaps by more
 # than TOL mm^3 (touching faces give ~0). Lid pairs are also checked at the +32 mm drop-in offset.
+# sweepN:chassis checks that drive sled N (with its drive) can be pulled straight out along -Y
+# through the front wall without hitting it (door removed).
 set -uo pipefail
 
 OPENSCAD="/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
@@ -14,7 +16,8 @@ sleds:chassis sleds:lid sleds:door sleds:hdds hdds:chassis hdds:door
 door:chassis door:lid
 itx:chassis itx:lid itx:psu itx:fans
 psu:chassis psu:lid psu:fans
-fans:chassis fans:lid lid:chassis"
+fans:chassis fans:lid lid:chassis
+sweep0:chassis sweep1:chassis sweep2:chassis sweep3:chassis"
 
 fail=0
 for p in $PAIRS; do

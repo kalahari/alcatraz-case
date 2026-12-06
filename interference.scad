@@ -1,5 +1,6 @@
 // Interference helper: intersection of two assembly part groups (used by check_interference.sh).
 // a / b: any full_assembly(only = ...) group, or "chassis" / "lid" for both halves.
+// "sweep0".."sweep3": the volume swept by that bay's sled + drive as it is pulled straight out along -Y.
 // lid_dy shifts the lid toward the rear (e.g. 32 = drop-in position before the slide-forward lock).
 include <config.scad>
 use <assembly.scad>
@@ -11,7 +12,19 @@ lid_dy = 0;
 module grp(n) {
     if (n == "chassis") { full_assembly("chassis_l"); full_assembly("chassis_r"); }
     else if (n == "lid") translate([0, lid_dy, 0]) { full_assembly("lid_l"); full_assembly("lid_r"); }
+    else if (len(n) == 6 && str(n[0], n[1], n[2], n[3], n[4]) == "sweep") sled_sweep(ord(n[5]) - 48);
     else full_assembly(n);
 }
 
 intersection() { grp(a); grp(b); }
+
+// Every cross-section of a sled passes through every Y in front of the seated sled when it is pulled
+// out, so the swept volume there is the sled's XZ silhouette extruded from the cage front (cage_y)
+// to just outside the case (Y = -1). The door is assumed removed first.
+module sled_sweep(i) {
+    rotate([90, 0, 0]) translate([0, 0, -cage_y]) linear_extrude(height = cage_y + 1)
+        projection() rotate([-90, 0, 0]) {
+            full_assembly("sleds", i);
+            full_assembly("hdds", i);
+        }
+}
