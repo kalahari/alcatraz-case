@@ -13,6 +13,15 @@ rear_fan1_cx = cage_x + cage_w / 2;     // Behind 4-bay HDD cage (83.4 mm)
 rear_fan2_cx = 280.0;
 rear_fan_cz  = floor_t + inner_h / 2;   // Centered vertically
 
+// Front-wall zip-tie anchor rows (anchor centre Z) and each anchor's Z extent on the wall relative to its centre
+// (see front_zip_tie_anchor: 45-deg bevel below the tunnel, solid cap above it)
+zip_ctr_z   = [72, 139];   // Above & below the front-center upper vent
+zip_right_z = [17, 150];   // Above & below the front-right intake vent
+zip_z_lo    = 7.5 / 2 + 1.5 + 5.8;  // 11.05 mm below centre
+zip_z_hi    = 7.5 / 2 + 2.5;        //  6.25 mm above centre
+// Vent centre Z: midway between the top of the lower anchor row and the bottom of the upper row
+function zip_gap_mid(zz) = ((zz[0] + zip_z_hi) + (zz[1] - zip_z_lo)) / 2;
+
 module chassis_solid() {
     // Wall-anchored angled lid-rail males are unioned after the shell cutouts.
     union() {
@@ -147,11 +156,11 @@ module chassis_solid() {
 
             // Inside front-wall cable zip-tie anchors (above & below front vents and power button/LED)
             // Front-center upper vent + power button/LED column (above Z = 139, below Z = 72)
-            for (zx = [180, 252, itx_x + itx_w - 18], zz = [72, 139]) {
+            for (zx = [180, 252, itx_x + itx_w - 18], zz = zip_ctr_z) {
                 front_zip_tie_anchor(zx, zz);
             }
             // Front-right intake vent (above Z = 150, below Z = 17)
-            for (zx = [366, 398], zz = [17, 150]) {
+            for (zx = [366, 398], zz = zip_right_z) {
                 front_zip_tie_anchor(zx, zz);
             }
         }
@@ -180,7 +189,8 @@ module chassis_solid() {
         front_vent_x0 = itx_x + 7.0;
         front_vent_x1 = itx_x + itx_w / 2 + 30.0;
         front_vent_xc = (front_vent_x0 + front_vent_x1) / 2;
-        translate([front_vent_xc, wall_t + 2, floor_t + 105])
+        // Centred between the zip-tie anchor rows (holes span Z ~80.6-125.6, ~2.3 mm clear of both rows)
+        translate([front_vent_xc, wall_t + 2, zip_gap_mid(zip_ctr_z)])
             rotate([90, 0, 0])
                 hex_vents(front_vent_x1 - front_vent_x0, 46, wall_t + 4,
                           skip_x = [[split_x - split_clearance / 2 - 2 - front_vent_xc,
@@ -195,7 +205,8 @@ module chassis_solid() {
                 cylinder(h = wall_t + 4, d = 3.2, center = true);
 
         // 4. Front-Right Intake Vent, 6 mm hex lattice (feeds cool air into front-right cable/motherboard zone)
-        translate([psu_x + psu_w / 2, wall_t + 2, floor_t + inner_h / 2])
+        // Centred between the zip-tie anchor rows (holes span Z ~26.2-136.0, ~2.9 mm clear of both rows)
+        translate([psu_x + psu_w / 2, wall_t + 2, zip_gap_mid(zip_right_z)])
             rotate([90, 0, 0])
                 hex_vents(68, 110, wall_t + 4);
 
@@ -272,6 +283,7 @@ module chassis_solid() {
 // Support-free zip-tie anchor loop on the inside of the front wall (Y = wall_t).
 // Tunnel runs horizontally along X (7.5 mm tall x 3.2 mm deep) with 45-deg bottom bevel and roof.
 module front_zip_tie_anchor(xc, zc) {
+    // Z extent on the wall: zc - zip_z_lo .. zc + zip_z_hi (keep those in sync with h / d below)
     w   = 10.0; // Anchor width along X
     d   = 5.8;  // Total protrusion into case (+Y from wall_t)
     gap = 3.2;  // Zip-tie pass-through depth (Y)
