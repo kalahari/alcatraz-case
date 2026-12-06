@@ -235,6 +235,16 @@ module chassis_solid() {
         lid_rail_wall_entry_notch_y("right", rear_notch_y0, case_d + 1);
         for (rx = [lid_ctr_xl, lid_ctr_xr])
             lid_rail_ctr_entry_notch_y(rx, rear_notch_y0, case_d + 1);
+
+        // --- FRONT WALL-TOP LIP RELIEFS ---
+        // The seated lid's front centre sockets and front side-rail sockets reach into the front
+        // stiffening lip; cut the same capture-block profiles through the lip only (front wall untouched).
+        // Tenons and braces are unioned back afterward.
+        front_lip_y1 = wall_t + wall_top_lip + 1;
+        lid_rail_wall_entry_notch_y("left",  wall_t, front_lip_y1);
+        lid_rail_wall_entry_notch_y("right", wall_t, front_lip_y1);
+        for (rx = [lid_ctr_xl, lid_ctr_xr])
+            lid_rail_ctr_entry_notch_y(rx, wall_t, front_lip_y1);
     }
 
     // --- WALL-ANCHORED LID RAILS: full-length 45° support + segmented dovetail tenons ---

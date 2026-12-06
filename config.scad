@@ -174,7 +174,8 @@ itx_holes = [
     [6.35,   165.10],  // H (rear-left)
     [163.83, 165.10]   // J (rear-right)
 ];
-// Front-right cage foot is set back (+Y) by this amount so it clears ITX standoff C (9 mm OD, 0.5 mm clearance)
+// Front-right cage foot is set back (+Y) by this amount so it passes behind ITX standoff C (9 mm OD, 0.5 mm
+// clearance) while the cage slides in from the right
 cage_fr_dy = (itx_y + itx_holes[0][1] + 4.5 + 0.5) - cage_y;
 
 // Standard ATX/Mini-ITX Rear I/O Shield Cutout

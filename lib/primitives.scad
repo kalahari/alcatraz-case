@@ -192,8 +192,10 @@ module lid_rail_wall_male_xz(expand = 0) {
         lid_rail_tenon_xz(0);
 }
 
-module lid_rail_wall_shell_xz(expand = 0) {
-    // L-shaped female: outer skirt flush with lid edge + inner jaw with 45° gusset to the lid
+module lid_rail_wall_shell_xz(expand = 0, inner = undef) {
+    // L-shaped female: outer skirt flush with lid edge + inner jaw with 45° gusset to the lid.
+    // inner: offset of the jaw's mortise-side face from the neck (defaults to expand). Entry-notch
+    // cutters pass a smaller value so the notch also clears that face (expand grows it the wrong way).
     T   = lid_rail_tip;
     N   = lid_rail_neck;
     D   = lid_rail_d;
@@ -201,6 +203,7 @@ module lid_rail_wall_shell_xz(expand = 0) {
     lip = lid_rail_lip;
     e   = expand;
     n1  = (T + N) / 2;
+    ni  = n1 + (is_undef(inner) ? e : inner);
     jaw_z = D + lip + e;                 // hanging depth of the inner jaw
     jaw_x = T + hw + e;                  // jaw tip (case-side of mortise wall)
     // Outer face at -wall_t → world x = 0 / case_w (flush with lid); do not expand past the lid
@@ -209,8 +212,8 @@ module lid_rail_wall_shell_xz(expand = 0) {
         [-wall_t,            0.2],
         [ jaw_x + jaw_z,     0.2],                 // top of 45° gusset at lid underside
         [ jaw_x,            -jaw_z],               // jaw tip
-        [ n1 + e,           -jaw_z],
-        [ n1 + e,           -D],
+        [ ni,               -jaw_z],
+        [ ni,               -D],
         [-wall_t,           -D]
     ]);
 }
@@ -255,7 +258,7 @@ module lid_rail_side_skirt_y(side = "left", y0, y1) {
 // Rear-wall entry cutter matching the side capture-block outer profile (skirt + jaw + 45° gusset).
 module lid_rail_wall_entry_notch_y(side = "left", y0, y1, expand = lid_rail_tol + 0.2) {
     lid_rail_wall_extrude_y(side, y0, y1, z0 = lid_seat_z)
-        lid_rail_wall_shell_xz(expand = expand);
+        lid_rail_wall_shell_xz(expand = expand, inner = lid_rail_tol - (expand - lid_rail_tol));
 }
 
 // Rear-wall entry cutter matching the centre capture-block outer profile (jaws + 45° gussets).
