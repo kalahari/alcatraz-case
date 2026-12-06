@@ -11,7 +11,7 @@ include <../config.scad>
 use <../lib/primitives.scad>
 
 // Hook geometry in door-local X (door left edge = 0)
-hook_stem_t = 1.6;                                        // Hook stem thickness (X)
+hook_stem_t = door_stem_t;                                // Hook stem thickness (X)
 hook_stem_l = sled_open_x0 - door_x0;                     // Left stem, opening side (3.5)
 hook_head_l = sled_open_x0 - door_lug_w - door_x0;        // Left head outer edge, over the lug (0.5)
 hook_stem_r = sled_open_x1 - hook_stem_t - door_x0;       // Right stem, opening side (136.9)

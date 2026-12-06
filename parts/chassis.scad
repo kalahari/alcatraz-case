@@ -167,11 +167,13 @@ module chassis_solid() {
 
         // --- FRONT PANEL CUTOUTS (Y = 0) ---
         // 0. Door entry notches: 3 mm wide strips through the front wall beside the sled opening, at the
-        //    two entry heights, so the door's hook heads can pass into the case before they drop behind the lugs.
+        //    entry heights, so the door's hook heads can pass into the case before they drop behind the lugs.
+        //    Each notch also spans the hook stem (+ door_tol) because the top stems rise above sled_open_z1.
+        notch_w = door_lug_w + door_stem_t + door_tol;
         for (lz = door_seg_local) {
-            for (nx = [sled_open_x0 - door_lug_w, sled_open_x1]) {
+            for (nx = [sled_open_x0 - door_lug_w, sled_open_x1 - door_stem_t - door_tol]) {
                 translate([nx, -1, door_z0 + lz + door_entry_lift])
-                    cube([door_lug_w, wall_t + 1, door_seg_len]);
+                    cube([notch_w, wall_t + 1, door_seg_len]);
             }
         }
 

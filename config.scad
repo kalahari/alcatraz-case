@@ -129,28 +129,37 @@ cage_stay_z1  = lid_seat_z - lid_rail_hang;           // Stay top Z (abs; meets 
 cage_recess = 30.0;    // Recessed behind front door for SATA data + power plugs
 cage_y      = wall_t + cage_recess;                   // 33.2 mm from front wall
 
+// --- Rack shelf (VEVOR 2U 14") front lip ---
+// The shelf's front edge has a lip rising shelf_lip_h above the shelf surface and returning shelf_lip_d
+// back over it. Nothing on the case front below this height may sit in front of the lip.
+shelf_lip_h = 8.63;
+shelf_lip_d = 8.75;
+
 // --- Front Drive Door: stepped hook retention (option 1: fixed inside hooks) ---
 // The door's side edges carry three 25 mm hook segments each. A hook head sits inside the case behind a
 // matching lug on the front wall's inside face. To engage, the door is raised to the entry position, pushed
 // in through a notch in the wall, then lowered so each head sits behind its lug. The door foot rests on the sill.
 sled_open_x0   = cage_x + cage_wall - 0.5;                    // Sled opening left edge (world X, 12.9)
 sled_open_x1   = sled_open_x0 + (cage_w - 2 * cage_wall + 1.0); // Sled opening right edge (world X, 153.9)
-sled_open_z0   = floor_t + 0.5;                               // Sled opening bottom (world Z, 4.1)
+sled_open_z0   = 10.0;                                        // Sled opening bottom (world Z); door clears the shelf lip
+assert(sled_open_z0 >= shelf_lip_h + 1.0, "door bottom must clear the rack shelf front lip");
 sled_open_z1   = lid_seat_z - lid_rail_hang;                  // Sled opening top (world Z); clears wall-rail brace (153.8)
 
 door_x0        = cage_x + cage_wall - 4.0;                    // Door left edge (world X, 9.4)
 door_w         = cage_w - 2 * cage_wall + 8.0;                // 148.0 mm
 door_t         = 3.2;                                         // Door panel thickness (outside the front wall)
-door_z0        = sled_open_z0;                                // Door bottom (world Z, 4.1)
-door_h         = sled_open_z1 - sled_open_z0;                 // Door height = sled opening height (153.9)
+door_z0        = sled_open_z0;                                // Door bottom (world Z, 10.0; 1.37 mm above the shelf lip)
+door_h         = sled_open_z1 - sled_open_z0;                 // Door height = sled opening height (143.8)
 door_seg_len   = 25.0;                                        // Hook segment length (Z); 3 sets per edge
-door_seg_local = [3.0, 53.0, 103.0];                          // Hook segment bottoms, local Z, when locked (25 mm pitch 50)
+door_seg_local = [0.0, 50.0, 100.0];                          // Hook segment bottoms, local Z, when locked (25 mm pitch 50);
+                                                              // top entry notch ends at Z 160.0, below the wall-top lip (160.8)
 door_entry_lift = door_seg_len;                               // Door raised this much for the push-in entry
 door_lug_w     = 3.0;                                         // Lug / notch width in X, at each side of the opening
+door_stem_t    = 1.6;                                         // Hook stem thickness (X), just inside the opening edge
 door_lug_y1    = 4.7;                                         // Lug front-to-back extent into the case (Y)
 door_head_y0   = door_lug_y1 + lid_rail_tol;                  // Hook head inner face, 0.1 mm clear of the lug
 door_head_y1   = door_head_y0 + 1.7;                          // Hook head outer face (Y)
-door_foot_h    = 2.0;                                         // Door foot height; rests on the sill (Z 4.1)
+door_foot_h    = 2.0;                                         // Door foot height; rests on the sill (Z 10.0)
 door_tol       = lid_rail_tol;                                // Same sliding clearance as the lid rails
 door_handle_neck = 8.0;                                       // Full-height center dovetail handle neck width
 door_handle_tip  = 14.0;                                      // Full-height center dovetail handle tip width

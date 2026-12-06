@@ -2,7 +2,8 @@
 # Report volumetric overlaps between assembled part groups. Exits 1 if any pair overlaps by more
 # than TOL mm^3 (touching faces give ~0). Lid pairs are also checked at the +32 mm drop-in offset.
 # sweepN:chassis checks that drive sled N (with its drive) can be pulled straight out along -Y
-# through the front wall without hitting it (door removed).
+# through the front wall without hitting it (door removed). door_entry is the door raised to its
+# push-in entry position, hooks passing through the front-wall notches.
 set -uo pipefail
 
 OPENSCAD="/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
@@ -13,7 +14,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 PAIRS="cage:chassis cage:lid cage:sleds cage:hdds cage:itx cage:door
 sleds:chassis sleds:lid sleds:door sleds:hdds hdds:chassis hdds:door
-door:chassis door:lid
+door:chassis door:lid door_entry:chassis door_entry:lid
 itx:chassis itx:lid itx:psu itx:fans
 psu:chassis psu:lid psu:fans
 fans:chassis fans:lid lid:chassis
