@@ -237,9 +237,11 @@ module chassis_solid() {
                 atx_psu_cutout(depth = wall_t + 4);
 
         // --- BOTTOM PLATE VEVOR SHELF MOUNTING SLOTS ---
-        for (mx = [45, 175, 255, 385], my = [45, 190]) {
-            translate([mx, my, -1])
-                rbox(16, m4_hole_d, floor_t + 4, r = m4_hole_d / 2 - 0.1, center = true);
+        // Slots run along X and cross the shelf's front-to-back slots (case_bolt_slots in config.scad)
+        for (s = case_bolt_slots) {
+            p = case_bolt_pos(s);
+            translate([p[0], p[1], -1])
+                rbox(case_bolt_slot_l, m4_hole_d, floor_t + 4, r = m4_hole_d / 2 - 0.1, center = true);
         }
 
         // --- REAR WALL LID-RAIL ENTRY NOTCHES ---

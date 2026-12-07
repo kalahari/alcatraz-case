@@ -18,6 +18,12 @@ echo "Rendering 4U compact assembly previews..."
   -D 'part="assembly"' -D 'show_lid=false' -D 'show_components=true' -D 'door_open_angle=0' -D 'pull_sled_0=0' \
   -o renders/preview_interior.png assembly.scad
 
+# 2b. Case seated on the VEVOR rack shelf reference model (front 3/4, shows lip, ears and side walls)
+"$OPENSCAD" --backend=Manifold --render --imgsize=1400,900 \
+  --camera=216,150,40,62,0,30,960 \
+  -D 'part="assembly"' -D 'show_shelf=true' -D 'show_components=true' \
+  -o renders/preview_shelf.png assembly.scad
+
 # 3. Exploded Dovetail Seam View (shows hardwareless dovetails on chassis + lid)
 "$OPENSCAD" --backend=Manifold --render --imgsize=1400,900 \
   --camera=216,118,200,65,0,25,780 \

@@ -1,9 +1,10 @@
 // =============================================================================
 // Component Ghost / Fit-Check Models (4U Compact-Depth Layout)
-// Radxa ROCK 5 ITX, ASRock CL-550B PSU (vertical), 3.5" SATA HDDs, 120mm Fans
+// Radxa ROCK 5 ITX, ASRock CL-550B PSU (vertical), 3.5" SATA HDDs, 120mm Fans, VEVOR rack shelf
 // =============================================================================
 
 include <../config.scad>
+use <primitives.scad>
 
 module mock_rock5_itx() {
     // PCB
@@ -65,5 +66,41 @@ module mock_fan_120() {
         cube([fan_size, fan_thickness, fan_size], center = true);
         rotate([90, 0, 0])
             cylinder(h = fan_thickness + 2, d = fan_bore_d, center = true);
+    }
+}
+
+// VEVOR 2U 14" rack shelf (reference only; mounting holes not modelled).
+// The rack ears are flush with the front lip and span the side wall height (ear holes not modelled).
+// Origin: front edge of the shelf, inner left side wall face, top of the shelf surface (Z = 0).
+// The curled front lip is modelled as a solid block of its outer envelope.
+module mock_vevor_shelf() {
+    color("#9e9e9e", 0.6) {
+        // Shelf floor (below the surface the case sits on) with its 8 groups of front-to-back slots
+        difference() {
+            translate([-shelf_t, 0, -shelf_t])
+                cube([shelf_inner_w + 2 * shelf_t, shelf_d, shelf_t]);
+            for (g = [0, 1], k = [0 : shelf_slot_n - 1], y0 = shelf_slot_y0)
+                translate([shelf_slot_cx(g, k) - shelf_x0, y0 + shelf_slot_l / 2, -shelf_t / 2])
+                    rbox(shelf_slot_w, shelf_slot_l, shelf_t + 2, r = shelf_slot_w / 2 - 0.1, center = true);
+        }
+        // Front curled lip envelope
+        cube([shelf_inner_w, shelf_lip_d, shelf_lip_h]);
+        // Rear straight lip
+        translate([0, shelf_d - shelf_t, 0])
+            cube([shelf_inner_w, shelf_t, shelf_rear_lip_h]);
+        // Rack ears: front face flush with the lip, reaching shelf_ear_w out from each side wall's inner face
+        for (ex = [-shelf_ear_w, shelf_inner_w])
+            translate([ex, 0, -shelf_t])
+                cube([shelf_ear_w, shelf_t, shelf_side_h + shelf_t]);
+        // Side walls: full height for the front section, sloping down to the back, rounded rear top corner
+        for (sx = [-shelf_t, shelf_inner_w])
+            translate([sx, 0, 0])
+                rotate([90, 0, 90])   // profile (depth, height) -> (Y, Z), extruded along +X
+                    linear_extrude(height = shelf_t)
+                        hull() {
+                            polygon([[0, 0], [shelf_d, 0], [0, shelf_side_h], [shelf_side_flat_d, shelf_side_h]]);
+                            translate([shelf_d - shelf_side_r, shelf_side_h_rear - shelf_side_r])
+                                circle(r = shelf_side_r);
+                        }
     }
 }

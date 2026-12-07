@@ -3,7 +3,8 @@
 # than TOL mm^3 (touching faces give ~0). Lid pairs are also checked at the +32 mm drop-in offset.
 # sweepN:chassis checks that drive sled N (with its drive) can be pulled straight out along -Y
 # through the front wall without hitting it (door removed). door_entry is the door raised to its
-# push-in entry position, hooks passing through the front-wall notches.
+# push-in entry position, hooks passing through the front-wall notches. shelf is the VEVOR rack shelf
+# reference model the case sits on. bolts is the washer/head clearance along each floor bolt slot.
 set -uo pipefail
 
 OPENSCAD="/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
@@ -18,7 +19,9 @@ door:chassis door:lid door_entry:chassis door_entry:lid
 itx:chassis itx:lid itx:psu itx:fans
 psu:chassis psu:lid psu:fans
 fans:chassis fans:lid lid:chassis
-sweep0:chassis sweep1:chassis sweep2:chassis sweep3:chassis"
+sweep0:chassis sweep1:chassis sweep2:chassis sweep3:chassis
+shelf:chassis shelf:lid shelf:door shelf:door_entry shelf:sleds shelf:hdds
+bolts:chassis bolts:cage bolts:itx bolts:psu"
 
 fail=0
 for p in $PAIRS; do

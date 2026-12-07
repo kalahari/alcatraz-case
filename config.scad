@@ -8,7 +8,7 @@
 $fn = 36;
 
 // --- Rack & Outer Case Envelope (4U = 177.8mm max) ---
-case_w = 432.0;        // Fits inside 19" rack shelf (~435-440mm inner width)
+case_w = 432.0;        // Fits inside the VEVOR shelf (shelf_inner_w = 436.3 mm, 2.15 mm per side)
 case_d = 235.0;        // Compact depth! (~105mm shallower than 3U layout)
 case_h = 170.0;        // Under 4U (177.8mm)
 
@@ -132,8 +132,43 @@ cage_y      = wall_t + cage_recess;                   // 33.2 mm from front wall
 // --- Rack shelf (VEVOR 2U 14") front lip ---
 // The shelf's front edge has a lip rising shelf_lip_h above the shelf surface and returning shelf_lip_d
 // back over it. Nothing on the case front below this height may sit in front of the lip.
-shelf_lip_h = 8.63;
-shelf_lip_d = 8.75;
+shelf_lip_h = 8.63;    // Lip top above the shelf surface (case Z = 0)
+shelf_lip_d = 8.75;    // Lip depth from the shelf front edge back over the shelf
+shelf_t     = 1.35;    // Sheet thickness incl. powder coat
+shelf_outer_w = 439.0; // Outside-to-outside width across the side walls (measured)
+shelf_inner_w = shelf_outer_w - 2 * shelf_t; // 436.3 mm between the side walls' inner faces
+shelf_d       = 355.0; // Overall depth, front curled lip to rear straight lip
+shelf_side_h  = 88.8;  // Side wall height above the shelf surface over the front section
+shelf_side_flat_d = 135.0; // Side walls stay at full height this far back from the front (ear face), then slope
+shelf_side_h_rear = 40.0;  // Side wall height at the back
+shelf_side_r  = 15.0;  // Rear top corner radius of the side walls
+shelf_rear_lip_h = 9.2;    // Rear straight lip height above the shelf surface
+shelf_case_gap = 0.5;  // Case front wall sits this far behind the back of the front lip
+shelf_y0 = -(shelf_lip_d + shelf_case_gap); // Shelf front edge (world Y); flush with the ear face
+shelf_ear_w = 23.0;    // Rack ears reach this far out (X) from the inner face of each side wall
+// Shelf floor slots: 8 groups (2 across the width x 4 front-to-back), 9 slots each, slots run front-to-back (Y)
+shelf_slot_l     = 39.0;  // Slot length (Y)
+shelf_slot_w     = 7.5;   // Slot width (X)
+shelf_slot_pitch = 20.0;  // Center-to-center spacing of slots within a group (X)
+shelf_slot_n     = 9;     // Slots per group
+shelf_slot_edge = 16.3;   // Side wall OUTER face to the outer edge of the nearest slot (measured, both sides)
+shelf_slot_x0   = shelf_slot_edge - shelf_t + shelf_slot_w / 2; // Inner wall face to outermost slot center (18.7)
+shelf_slot_y0    = [37, 116, 196, 276]; // Slot front ends, back from the front of the lip (eyeballed, +/- 1-2 mm)
+shelf_x0 = case_w / 2 - shelf_inner_w / 2;  // Shelf inner left wall face (world X); case centered on the shelf
+// World X of slot k (0 = leftmost) in group g (0 = left, 1 = right)
+function shelf_slot_cx(g, k) = shelf_x0 + (g == 0 ? shelf_slot_x0 + k * shelf_slot_pitch
+    : shelf_inner_w - shelf_slot_x0 - (shelf_slot_n - 1 - k) * shelf_slot_pitch);
+// World Y of the middle of slot row r
+function shelf_slot_cy(r) = shelf_y0 + shelf_slot_y0[r] + shelf_slot_l / 2;
+
+// Case floor M4 bolt slots: run along X (case_bolt_slot_l) across the shelf's Y slots for 2-axis adjustment.
+// Each entry is [group, slot k, row]; X is centered on that shelf slot, Y on the middle of its row.
+case_bolt_slot_l = 16.0;
+case_bolt_washer_d = 10.0;  // Washer / head clearance checked on the floor along the whole slot
+case_bolt_slots = [[0, 1, 0], [0, 8, 0], [1, 0, 0], [1, 7, 0],
+                   [0, 1, 2], [0, 8, 2], [1, 0, 2], [1, 3, 2]];  // rear-right moved off the PSU footprint
+                                                                  // (PSU sits 1 mm above the floor)
+function case_bolt_pos(s) = [shelf_slot_cx(s[0], s[1]), shelf_slot_cy(s[2])];
 
 // --- Front Drive Door: stepped hook retention (option 1: fixed inside hooks) ---
 // The door's side edges carry three 25 mm hook segments each. A hook head sits inside the case behind a

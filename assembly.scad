@@ -28,9 +28,10 @@ show_cage       = true;
 door_lift       = 0;    // Raise front door N mm (0 = locked, door_entry_lift = pushed-in entry position)
 pull_sled_0     = 0;    // Pull out drive bay 0 by N mm to show removability
 explode         = 0;    // Explode distance (mm)
+show_shelf      = false; // Show the VEVOR rack shelf reference model
 
 // only = "all" or one group: "chassis_l", "chassis_r", "sleds", "hdds", "itx", "psu", "fans",
-//        "cage", "door", "lid_l", "lid_r" (used by section_xz.scad to color each part's cut profile)
+//        "cage", "door", "lid_l", "lid_r", "shelf" (used by section_xz.scad to color each part's cut profile)
 // sled_i = -1 for all bays, or a bay index to emit only that sled / drive (used by interference.scad)
 module full_assembly(only = "all", sled_i = -1) {
     function want(g) = only == "all" || only == g;
@@ -89,6 +90,11 @@ module full_assembly(only = "all", sled_i = -1) {
         translate([-explode + cage_x, cage_y, floor_t])
             hdd_cage();
     }
+
+    // VEVOR rack shelf reference (shown with show_shelf, or when requested by name)
+    if ((show_shelf && only == "all") || only == "shelf")
+        translate([case_w / 2 - shelf_inner_w / 2, shelf_y0, 0])
+            mock_vevor_shelf();
 
     // Front Drive Bay Door (stepped hooks behind the front wall lugs)
     if (show_door && want("door")) {

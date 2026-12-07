@@ -47,7 +47,7 @@ The printed case, lid, cage, sleds, and door assemble **without fasteners**. The
 | 16 | `#6-32 × 1/4" (≈6 mm)` low-profile HDD screws | 4 per drive through the right-side `2.4 mm` sled flanges (left side is open); keep heads low (only `2.6 mm` sled-to-sled clearance) |
 | 4 | `#6-32 × 1/4" (≈6 mm)` PSU screws | Through the `3.2 mm` rear wall into the ATX PSU; `#6-32 × 5/16" (≈8 mm)` also fine |
 | 8 | M4 fan screws *(or zip-ties)* | 4 per 120 mm fan; zip-tie holes are provided as an alternative |
-| up to 8 *(optional)* | M4 bolts + washers + nuts | Bolt the case to the VEVOR shelf through the bottom slots |
+| up to 8 *(optional)* | M4 bolts + washers + nuts | Bolt the case to the VEVOR shelf through the bottom slots. The `16 mm` case slots run side to side and cross the shelf's `39 × 7.5 mm` front-to-back slots, so each bolt can shift in both X and Y. Fit the bolts before the HDD cage, ITX board and PSU |
 
 ### Cable management & rack
 | Qty | Item | Notes |
@@ -64,6 +64,11 @@ The printed case, lid, cage, sleds, and door assemble **without fasteners**. The
 Shows the recessed 4-bay HDD cage on the left, front-facing Mini-ITX board in the center, vertical ATX PSU at rear-right, and dual 120 mm rear exhaust fans.
 
 ![Open-Lid Interior Layout](renders/preview_interior.png)
+
+### On the Rack Shelf
+The case seated on the VEVOR shelf reference model, `0.5 mm` behind the front lip and centered between the side walls. The rack ears are flush with the lip.
+
+![Case on the Rack Shelf](renders/preview_shelf.png)
 
 ### Exploded Dovetail Joinery
 Shows the two-half split (`X = 216 mm`), floor and lid stopped Z-slide dovetails, full-height vertical seam tongue-and-groove, and the segmented wall-anchored lid rails (outer skirts continuous; mortises only at locking segments).
@@ -97,7 +102,8 @@ X/Z section of the full assembly through the middle of the set-back front-right 
 ## Design Constraints & Key Decisions
 
 ### 1. Envelope & Rack Constraints
-- **Outer dimensions:** `432.0 mm (W) × 235.0 mm (D) × 170.0 mm (H)` — fits inside the ~435–440 mm inner width of a 19" rack shelf and stays under the **4U limit (177.8 mm)**.
+- **Outer dimensions:** `432.0 mm (W) × 235.0 mm (D) × 170.0 mm (H)` — fits inside the `436.3 mm` inner width of the VEVOR rack shelf (`2.15 mm` per side) and stays under the **4U limit (177.8 mm)**.
+- **Rack shelf fit:** The shelf is modelled from measurements (`mock_vevor_shelf()`, `shelf_*` in `config.scad`): `439 mm` outside / `436.3 mm` inside width, `355 mm` deep, `1.35 mm` sheet, `8.63 mm` tall × `8.75 mm` deep curled front lip, `9.2 mm` rear lip, side walls `88.8 mm` tall for the first `135 mm` then sloping to `40 mm` at the back, and ears flush with the lip reaching `23 mm` out from each side wall (`481 mm` across). The case front wall sits `9.25 mm` behind the ear face, so the door handle stands about `2.45 mm` proud of it. The floor has 8 groups of 9 front-to-back `39 × 7.5 mm` slots at a `20 mm` pitch, `16.3 mm` in from each side wall's outer face, with rows starting `37, 116, 196, 276 mm` back from the lip.
 - **Solid lid:** Another rack device sits directly on top of the case, so the lid (`3.2 mm` thick with underside stiffening ribs) is completely solid with no top vents or protruding fasteners.
 - **Wall & floor thickness:** `3.2 mm` walls (8 × 0.4 mm perimeters) and `3.6 mm` floor for rigidity under drive and PSU weight.
 - **Floor ribs & corner gussets:** `3 mm` floor stiffening ribs stop `1 mm` short of the PSU (which sits on a `1 mm` cradle), and the rear-right inner corner gusset is omitted because the PSU fills that corner.
@@ -164,7 +170,7 @@ alcatraz-case/
 ├── assembly.scad            # Full assembly view & single-part export router
 ├── lib/
 │   ├── primitives.scad      # Rounded boxes, dovetails, fan grilles, hex vents, standoffs
-│   └── components.scad      # Reference models (ITX board, PSU, HDDs, fans)
+│   └── components.scad      # Reference models (ITX board, PSU, HDDs, fans, VEVOR rack shelf)
 ├── parts/
 │   ├── chassis.scad         # Left & right chassis halves, seam tongue/groove, stays, pockets
 │   ├── lid.scad             # Left & right lid halves, drop-in rails, ribs, cage capture pads
@@ -204,13 +210,13 @@ Outputs to `stl/`:
 ```bash
 ./render.sh
 ```
-Outputs `preview_front_iso.png`, `preview_interior.png`, `preview_dovetails.png`, the wall-rail cross-sections (`preview_rail_male.png`, `preview_rail_female.png`, `preview_rail_profile.png`), and the cage-foot assembly sections (`section_xz_full.png`, `section_xz_fr_foot.png`, `section_xz_fr_foot_cutaway.png`) to `renders/`.
+Outputs `preview_front_iso.png`, `preview_interior.png`, `preview_shelf.png`, `preview_dovetails.png`, the wall-rail cross-sections (`preview_rail_male.png`, `preview_rail_female.png`, `preview_rail_profile.png`), and the cage-foot assembly sections (`section_xz_full.png`, `section_xz_fr_foot.png`, `section_xz_fr_foot_cutaway.png`) to `renders/`.
 
 ### Check for part interference
 ```bash
 ./check_interference.sh
 ```
-Intersects every relevant pair of assembled part groups (chassis, lid, cage, sleds, drives, door, ITX board, PSU, fans) and reports any overlap over `TOL` (default `0.5 mm³`) with its bounding box. Lid pairs are checked both seated and at the `+32 mm` drop-in offset, and the door both locked and raised to its push-in entry position (`door_entry`). Each drive sled (with its drive) is also checked for a straight pull-out along `-Y`: its front-view silhouette is extruded from the cage front (`Y = 33.2 mm`) to outside the case and intersected with the chassis, so the front wall, opening edges and door lugs must all clear it (door removed). Exits non-zero if anything overlaps.
+Intersects every relevant pair of assembled part groups (chassis, lid, cage, sleds, drives, door, ITX board, PSU, fans) and reports any overlap over `TOL` (default `0.5 mm³`) with its bounding box. Lid pairs are checked both seated and at the `+32 mm` drop-in offset, and the door both locked and raised to its push-in entry position (`door_entry`). Each drive sled (with its drive) is also checked for a straight pull-out along `-Y`: its front-view silhouette is extruded from the cage front (`Y = 33.2 mm`) to outside the case and intersected with the chassis, so the front wall, opening edges and door lugs must all clear it (door removed). The VEVOR rack shelf reference model (`mock_vevor_shelf()` in `lib/components.scad`, dimensions under `shelf_*` in `config.scad`; show it in the assembly with `-D show_shelf=true`) is checked against the chassis, lid, door, sleds and drives with the case seated `0.5 mm` behind the shelf's front lip. The `bolts` group sweeps a `10 mm` washer along each floor bolt slot and checks it against the chassis, cage, ITX board and PSU. Exits non-zero if anything overlaps.
 
 ### Custom section views
 `section_xz.scad` cuts the full assembly on an X/Z plane. `mode="slab"` draws a flat, per-part-colored profile; `mode="cutaway"` removes everything in front of the plane. Override the cut with `-D 'cut_y=<mm>'` and aim the camera at the same Y:
