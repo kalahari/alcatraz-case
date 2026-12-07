@@ -63,6 +63,7 @@ module chassis_solid() {
             pkt_c  = 0.3;
             pkt_w  = 2.4;
             pkt_h  = cage_lift - 0.3; // Full foot height (10.7 mm), 0.3 mm clear of the cage base plate
+            pkt_gus_run = 5.0;        // Pocket wall gusset reach along the floor
             for (fx = [cage_x, cage_x + cage_w - foot_s], fy0 = [cage_y, cage_y + cage_d - foot_s]) {
                 is_front = (fy0 == cage_y);
                 // Front-right pocket follows the cage foot set back by cage_fr_dy
@@ -77,6 +78,20 @@ module chassis_solid() {
                               foot_s + (is_front ? (pkt_c + pkt_w + 1.0) : 2 * pkt_c),
                               pkt_h + 1.5]);
                 }
+                // Triangular gussets centred on the outside of each pocket wall (-X, -Y, and +Y on the rear
+                // pockets), full pocket height, tapering to the floor over pkt_gus_run. They sit outside the
+                // foot's slide-in path, which is along -X within the pocket's own Y span.
+                pkt_o = pkt_c + pkt_w;
+                gussets = concat(
+                    [[fx - pkt_o, fy + foot_s / 2, 180],
+                     [fx + foot_s / 2, fy - pkt_o, 270]],
+                    is_front ? [] : [[fx + foot_s / 2, fy + foot_s + pkt_o, 90]]);
+                for (g = gussets)
+                    translate([g[0], g[1], floor_t])
+                        rotate([0, 0, g[2]])
+                            rotate([90, 0, 0])
+                                linear_extrude(height = pkt_w, center = true)
+                                    polygon([[-0.5, 0], [pkt_gus_run, 0], [-0.5, pkt_h]]);
             }
 
             // Radxa ROCK 5 ITX Standoffs (4x M3 heat-set bosses)
