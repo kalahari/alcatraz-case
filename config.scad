@@ -231,7 +231,10 @@ io_cutout_x_offset = 5.6;
 // Standing vertically on its 86mm side at Rear-Right:
 //   - 86mm width along X
 //   - 140mm depth along Y (AC inlet & switch on REAR panel, cables exit FRONT into open bay)
-//   - 150mm height along Z (120mm intake fan faces RIGHT wall vent)
+//   - 150mm height along Z (120mm intake fan faces LEFT, into the case)
+// The PSU is rotated 180 deg about Y from the usual fan-right orientation: the rack shelf's side wall covers
+// about half of the right wall, so the PSU draws case air instead and exhausts it through the rear wall.
+// The right wall has no PSU vent.
 psu_w = 86.0;          // Along X (vertical orientation)
 psu_d = 140.0;         // Along Y
 psu_h = 150.0;         // Along Z

@@ -27,7 +27,7 @@ The printed case, lid, cage, sleds, and door assemble **without fasteners**. The
 | Qty | Item | Notes |
 | ---: | :--- | :--- |
 | 1 | Radxa ROCK 5 ITX (Mini-ITX) | Mounts on 4× M3 standoffs; I/O faces front |
-| 1 | ASRock Challenger CL-550B ATX PSU (or equivalent 86 × 140 × 150 mm ATX) | Vertical, rear-facing AC inlet |
+| 1 | ASRock Challenger CL-550B ATX PSU (or equivalent 86 × 140 × 150 mm ATX) | Vertical, rear-facing AC inlet, fan facing into the case (left) |
 | 4 | 3.5" SATA HDDs | Side-mount in the sleds |
 | 4 | SATA data cables | Board has 4× SATA |
 | — | SATA power from PSU | Typically via PSU SATA power leads / breakout |
@@ -152,12 +152,12 @@ Printing the 4-bay HDD cage integrated into the left chassis half would have req
   - **Clearance:** `lid_rail_tol = 0.10 mm` between the hook heads and the lugs. The sled opening and door top out just below the wall-rail brace (`sled_open_z1`). The lugs sit at `Z ≈ 10–35 mm`, `60–85 mm` and `110–135 mm`, and the entry notches at `Z ≈ 35–60 mm`, `85–110 mm` and `135–160 mm` (below the `160.8 mm` wall-top lip). Each notch is `4.7 mm` wide, covering the hook head and its stem, because the top stems rise above the sled opening at the entry position.
 
 ### 5. Airflow, Fans & Printability Trade-offs
-- **Front-to-back cooling:** Intake enters through the perforated HDD door and front upper vents, flows across the drives and Mini-ITX board, and exhausts through two 120 mm rear fans. The PSU has its own dedicated intake vent on the right wall.
+- **Front-to-back cooling:** Intake enters through the perforated HDD door and front upper vents, flows across the drives and Mini-ITX board, and exhausts through two 120 mm rear fans. The PSU is mounted fan-left (rotated 180° about the front-to-back axis from the usual fan-right orientation), so it draws case air and exhausts it through its rear grille as a third exhaust. A right-wall intake would be about half covered by the rack shelf's side wall, which runs `2.15 mm` from the case, so the right wall is solid. The right-rear case fan's frame covers about 8% of the PSU fan's face.
 - **Rear fan placement:** The right-side 120 mm fan is positioned at `X = 280.0 mm` so its bore clears both the `X = 216 mm` chassis seam and the PSU cutout on the right.
 - **Zip-tie fan mounting:** In addition to standard `105 mm`-spaced M4 holes, extra zip-tie holes sit `14 mm` above the top row and `14 mm` below the bottom row (outside the 120 mm fan frame).
 - **Front-wall cable zip-tie anchors:** Ten support-free zip-tie loops (`7.5 × 3.2 mm` horizontal pass-through tunnel, 45° bottom bevel and peaked roof) line the inside of the front wall above and below the front-center upper vent (`X = 180, 252 mm`), power button/LED (`X = 314.6 mm`), and front-right intake vent (`X = 366, 398 mm`). Both front vents are centred vertically between their upper and lower anchor rows (`zip_gap_mid()` in `parts/chassis.scad`), leaving `~2.3 mm` (front-center) and `~2.9 mm` (front-right) of solid wall between the holes and the anchors. The power button sits as high as it can while a `24 mm` clearance circle for its M16 retention nut stays `2 mm` below the anchor above it (button centre `Z ≈ 114 mm`, `pwr_btn_nut_d` / `pwr_btn_nut_clear` in `config.scad`); the 3 mm LED hole follows `23 mm` below it.
 - **Support-friendly vents, grilles & lid rails:**
-  - Every vent and grille (front upper and front-right intakes, right-wall PSU intake, both rear fan grilles, and the HDD door) uses the same `6 mm` holes on a `7.5 mm` hex lattice as the sleds and cage. Round holes in the upright walls print cleanly without supports or long bridges, and the lattice has no tall, unsupported slats. Fan grilles keep only whole holes that sit inside the `116 mm` bore.
+  - Every vent and grille (front upper and front-right intakes, both rear fan grilles, and the HDD door) uses the same `6 mm` holes on a `7.5 mm` hex lattice as the sleds and cage. Round holes in the upright walls print cleanly without supports or long bridges, and the lattice has no tall, unsupported slats. Fan grilles keep only whole holes that sit inside the `116 mm` bore.
   - The wall-anchored lid rails replace the old flat inner ledges: every overhang on the male brace and female gusset is ≤45°, so the chassis and lid halves print **without tree supports** for the lid lock.
 
 ---

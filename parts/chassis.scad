@@ -214,12 +214,6 @@ module chassis_solid() {
             rotate([90, 0, 0])
                 hex_vents(68, 110, wall_t + 4);
 
-        // --- RIGHT SIDE WALL CUTOUT (X = case_w) ---
-        // PSU 120mm Side Intake Vent, 6 mm hex lattice (round holes print without bridging in the upright wall)
-        translate([case_w - wall_t - 2, psu_y + psu_d / 2, floor_t + psu_pad_h + psu_h / 2])
-            rotate([90, 0, 90])
-                hex_vents(112, 112, wall_t + 4);
-
         // --- REAR PANEL CUTOUTS (Y = case_d) ---
         // 1. Rear-Left 120mm Exhaust Fan (behind HDDs)
         translate([rear_fan1_cx, case_d - wall_t / 2, rear_fan_cz])
@@ -231,8 +225,10 @@ module chassis_solid() {
             rotate([90, 0, 0])
                 fan_cutout(depth = wall_t + 4);
 
-        // 3. Rear-Right Vertical ATX PSU Exhaust, AC Inlet & Mounting Holes
+        // 3. Rear-Right Vertical ATX PSU Exhaust, AC Inlet & Mounting Holes.
+        //    The PSU is rotated 180 deg about Y (fan facing into the case), so the cutout is too.
         translate([psu_x + psu_w / 2, case_d - wall_t / 2, floor_t + psu_pad_h + psu_h / 2])
+            rotate([0, 180, 0])
             rotate([90, 90, 0])
                 atx_psu_cutout(depth = wall_t + 4);
 

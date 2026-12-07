@@ -37,15 +37,15 @@ module mock_asrock_cl550b() {
     color("#263238", 0.85)
     cube([psu_w, psu_d, psu_h]);
 
-    // 120mm intake fan on RIGHT face (+X)
+    // 120mm intake fan on the LEFT face (-X), drawing case air (PSU rotated 180 deg about Y)
     color("#455a64", 0.9)
-    translate([psu_w, psu_d / 2, psu_h / 2])
+    translate([-0.01, psu_d / 2, psu_h / 2])   // flush with the face (rear case fan frame is 0.8 mm away)
         rotate([0, 90, 0])
             cylinder(h = 1, d = 120);
 
-    // Non-modular cable bundle exiting FRONT (-Y) into open front-right bay
+    // Non-modular cable bundle exiting FRONT (-Y) into open front-right bay (top of the face after rotation)
     color("#ff6f00", 0.6)
-    translate([18, -35, 15])
+    translate([psu_w - 18 - 32, -35, psu_h - 15 - 30])
         cube([32, 35, 30]);
 }
 
