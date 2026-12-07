@@ -102,6 +102,21 @@ module hdd_sled() {
         translate([latch_x0, -1, sled_outer_h - sled_rail_h])
             cube([latch_w, latch_slot_d + 1, sled_rail_h / 2]);
 
+        // Round the inner front corners of the right flanges (where each flange's front edge meets
+        // the open middle) for extra SATA plug clearance. The top/bottom rails are untouched.
+        flange_fillet_r = 12.0;
+        for (top = [false, true]) {
+            zc = top ? sled_outer_h - flange_h + flange_fillet_r : flange_h - flange_fillet_r;
+            zq = top ? sled_outer_h - flange_h - 1 : flange_h - flange_fillet_r;
+            translate([sled_outer_w - sled_wall - 1, 0, 0])
+                rotate([90, 0, 90])
+                    linear_extrude(height = sled_wall + 2)
+                        difference() {
+                            translate([-1, zq]) square([flange_fillet_r + 1, flange_fillet_r + 1]);
+                            translate([flange_fillet_r, zc]) circle(r = flange_fillet_r, $fn = 96);
+                        }
+        }
+
         // Standard 3.5" HDD BOTTOM-face mounting holes (SFF-8301; the drive stands on edge so its
         // bottom face is against this wall). 6-32 / 3.8 mm clearance. The drive's connector end is at
         // sled Y = 0. A7 (required) pair = 41.28 from the connector end; a drive also has the A6 pair
