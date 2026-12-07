@@ -30,6 +30,12 @@ echo "Rendering 4U compact assembly previews..."
   -D 'part="assembly"' -D 'show_lid=true' -D 'show_components=false' -D 'show_sleds=false' -D 'show_cage=false' -D 'show_door=false' -D 'explode=28' \
   -o renders/preview_dovetails.png assembly.scad
 
+# 3b. Single HDD sled (right-face 3/4 view, shows the drive screw holes in the flanges)
+"$OPENSCAD" --backend=Manifold --render --imgsize=900,700 \
+  --camera=16,60,54,60,0,55,440 \
+  -D 'part="sled"' \
+  -o renders/preview_sled.png assembly.scad
+
 # 4. Wall-rail XZ cross-sections (male / female / mated)
 "$OPENSCAD" --backend=Manifold --render --imgsize=1100,850 \
   --camera=4,22,164,90,0,0,20 --projection=ortho \

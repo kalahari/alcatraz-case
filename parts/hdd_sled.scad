@@ -102,9 +102,16 @@ module hdd_sled() {
         translate([latch_x0, -1, sled_outer_h - sled_rail_h])
             cube([latch_w, latch_slot_d + 1, sled_rail_h / 2]);
 
-        // Standard 3.5" HDD side mounting holes (6-32 / 3.8mm clearance)
-        for (hy = [28.5, 130.1]) {
-            for (hz = [sled_rail_h + 6.35, sled_rail_h + 95.25]) {
+        // Standard 3.5" HDD BOTTOM-face mounting holes (SFF-8301; the drive stands on edge so its
+        // bottom face is against this wall). 6-32 / 3.8 mm clearance. The drive's connector end is at
+        // sled Y = 0. A7 (required) pair = 41.28 from the connector end; a drive also has the A6 pair
+        // (+44.45) and/or the A13 pair (+76.20), so all three are cut. Measured on a real drive:
+        // 41.5 / 85.8 from the connector end. Across the face: A5 = 3.18 from each edge.
+        hole_a7_y  = 41.28;
+        hole_a6_y  = hole_a7_y + 44.45;  //  85.73
+        hole_a13_y = hole_a7_y + 76.20;  // 117.48
+        for (hy = [hole_a7_y, hole_a6_y, hole_a13_y]) {
+            for (hz = [sled_rail_h + 3.18, sled_rail_h + hdd_h - 3.18]) {
                 translate([-1, hy, hz])
                     rotate([0, 90, 0])
                         cylinder(h = sled_outer_w + 2, d = 3.8);
