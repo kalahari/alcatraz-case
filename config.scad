@@ -121,7 +121,7 @@ cage_h      = sled_outer_h + sled_clear_z + cage_wall; // 111.6 mm (bay clear he
 side_rib_d  = 6.0;                                    // Left-wall vertical stiffening rib depth (X)
 cage_x      = wall_t + side_rib_d + 1.0;              // 10.2 mm: 1 mm clear of the left-wall ribs. The lid rail jaws only
                                                       // reach down to Z ~160.6, above the cage capture plate (Z 159.5).
-cage_lift   = 11.0;                                   // Cage base height above the chassis floor (clears the 10 mm ITX standoffs)
+cage_lift   = 21.0;                                   // Cage base height above the chassis floor: centres the sleds vertically in the door opening (and clears the 10 mm ITX standoffs)
 cage_base_z = cage_lift + cage_wall;                  // Z of the drive-bay floor inside the cage
 cage_pad_h  = 7.0;                                    // Lid capture pads (shortened; raises capture plate / shortens cage stack)
 cage_cap_rib_in = 6.0;                               // Left/right lid capture rib centres, in from the cage side edges

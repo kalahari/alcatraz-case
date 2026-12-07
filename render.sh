@@ -53,7 +53,7 @@ echo "Rendering 4U compact assembly previews..."
   --camera=216,48,85,90,0,0,560 --projection=ortho \
   -D 'mode="slab"' -o renders/section_xz_full.png section_xz.scad
 "$OPENSCAD" --backend=Manifold --render --imgsize=1200,900 \
-  --camera=151,48,14,90,0,0,60 --projection=ortho \
+  --camera=151,48,15,90,0,0,110 --projection=ortho \
   -D 'mode="slab"' -o renders/section_xz_fr_foot.png section_xz.scad
 "$OPENSCAD" --backend=Manifold --render --imgsize=1600,1000 \
   --camera=216,48,85,70,0,15,760 \
