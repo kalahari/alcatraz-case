@@ -54,7 +54,8 @@ module hdd_cage_vents() {
     riser_z0 = cage_base_z + cage_h;            // Top of the drive-bay shelf
     riser_z1 = cage_cap_top - cage_wall;        // Underside of the capture plate
     mid_x0   = (cage_w - cage_wall) / 2;        // Center riser left face
-    rib_x0   = cage_w - 6.0 - 4.0 / 2 - 2.5;    // Keep clear of the right lid capture rib (4 mm wide at cage_w - 6)
+    rib_x1   = cage_cap_rib_in + 4.0 / 2 + 2.5;          // Keep clear of the left lid capture rib (4 mm wide)
+    rib_x0   = cage_w - cage_cap_rib_in - 4.0 / 2 - 2.5; // Keep clear of the right lid capture rib
 
     // Base plate: one panel per bay between the bottom guide ribs, kept clear of the feet & front bevels
     difference() {
@@ -72,8 +73,8 @@ module hdd_cage_vents() {
         }
     }
 
-    // Capture plate: left and right panels between the riser walls (right panel stops short of the lid rib)
-    for (span = [[cage_wall + 3, mid_x0 - 3], [mid_x0 + cage_wall + 3, rib_x0]]) {
+    // Capture plate: left and right panels between the riser walls (outer edges stop short of the lid ribs)
+    for (span = [[max(cage_wall + 3, rib_x1), mid_x0 - 3], [mid_x0 + cage_wall + 3, rib_x0]]) {
         translate([(span[0] + span[1]) / 2, cage_d / 2, riser_z1 - 2])
             hex_vents(span[1] - span[0], cage_d - 28, cage_wall + 4);
     }

@@ -18,9 +18,11 @@ module lid_solid() {
         rbox(case_w, case_d, lid_t, r = corner_r);
 
         // Underside structural waffle ribbing
+        // Left-half ribs start at the left HDD cage capture rib's centre line so they join it.
+        lat_x0 = cage_x + cage_cap_rib_in;
         for (ry = [70, 118, 166]) {
-            translate([rail_clear, ry - rib_w / 2, -rib_h])
-                cube([split_x - 14 - rail_clear, rib_w, rib_h]);
+            translate([lat_x0, ry - rib_w / 2, -rib_h])
+                cube([split_x - 14 - lat_x0, rib_w, rib_h]);
             translate([split_x + dt_depth + 8, ry - rib_w / 2, -rib_h])
                 cube([case_w - rail_clear - (split_x + dt_depth + 8), rib_w, rib_h]);
         }
@@ -56,7 +58,8 @@ module lid_solid() {
         // Both ends are filleted in the YZ plane so they don't catch on the cage when sliding the lid.
         cap_rib_w = 4.0;
         cap_rib_r = 4.0;
-        for (cx = [cage_x + cage_w / 2, cage_x + cage_w - 6.0]) {
+        // Left and right ribs sit the same 6 mm in from the cage's side edges (cage_cap_rib_in).
+        for (cx = [cage_x + cage_cap_rib_in, cage_x + cage_w / 2, cage_x + cage_w - cage_cap_rib_in]) {
             translate([cx - cap_rib_w / 2, cage_y, 0])
                 rotate([90, 0, 90])
                     linear_extrude(height = cap_rib_w)

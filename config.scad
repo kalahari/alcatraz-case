@@ -119,6 +119,7 @@ cage_x      = wall_t + side_rib_d + 1.0;              // 10.2 mm: 1 mm clear of 
 cage_lift   = 11.0;                                   // Cage base height above the chassis floor (clears the 10 mm ITX standoffs)
 cage_base_z = cage_lift + cage_wall;                  // Z of the drive-bay floor inside the cage
 cage_pad_h  = 7.0;                                    // Lid capture pads (shortened; raises capture plate / shortens cage stack)
+cage_cap_rib_in = 6.0;                               // Left/right lid capture rib centres, in from the cage side edges
 cage_pad_gap = 0.3;                                   // Clearance between pad bottoms and the cage capture plate
 cage_cap_top = lid_seat_z - cage_pad_h - cage_pad_gap - floor_t; // Cage capture plate top (local)
 cage_stay_gap = 0.2;                                  // Clearance between the wall stays and the cage ends
