@@ -105,6 +105,11 @@ sled_gap    = 0.5;     // Clearance around drive in sled
 sled_rail_h = 3.2;     // Bottom/top rail + latch thickness (8 × 0.4 mm nozzle)
 sled_pitch  = 34.5;    // Center-to-center bay spacing (+0.6 mm clearance between 2 mm guide ribs)
 sled_outer_h = hdd_h + 2 * sled_rail_h; // 108.0 mm sled body height (top/bottom rails, excluding latch teeth)
+sled_latch_w      = 11.0;  // Pinch-latch width (X)
+sled_latch_slot_w = 3.2;   // Relief slot either side of the latch (8 × 0.4 nozzle; room for removable supports)
+// Latch centre offset (+X) from the sled centre: pushed right until its right relief slot ends at the right
+// flange's inner face, leaving the width on the left for the front capture tabs. The cage catch indents follow it.
+sled_latch_dx = (hdd_w + 2 * sled_gap + 2 * sled_wall) / 2 - sled_wall - sled_latch_slot_w - sled_latch_w / 2; // 4.85
 sled_clear_z = 0.4;    // Vertical clearance between the sled body and the cage bay ceiling
 hdd_count   = 4;
 

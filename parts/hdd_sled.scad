@@ -16,8 +16,8 @@ module pinch_latch(is_top = true) {
     z_base = is_top ? sled_outer_h : 0;
 
     // Cantilever flex arm extending 20 mm past the cage catch bars (Y = -25..+4, uniform sled_rail_h thickness)
-    translate([sled_outer_w / 2 - 5.5, -25.0, z_base - (is_top ? sled_rail_h : 0)]) {
-        cube([11.0, 29.0, sled_rail_h]);
+    translate([sled_outer_w / 2 + sled_latch_dx - sled_latch_w / 2, -25.0, z_base - (is_top ? sled_rail_h : 0)]) {
+        cube([sled_latch_w, 29.0, sled_rail_h]);
 
         // Symmetric 45-deg triangular teeth (height = half tab thickness):
         // 2 grip teeth at the front tip (local_y = 1.5, 4.5) + 1 catch tooth at sled Y = -2.5 (local_y = 22.5)
@@ -26,7 +26,7 @@ module pinch_latch(is_top = true) {
         bump_dz = is_top ? bump_h : -bump_h;
         for (bump_cy = [1.5, 4.5, 22.5]) {
             rotate([90, 0, 90])
-                linear_extrude(height = 11.0)
+                linear_extrude(height = sled_latch_w)
                     polygon([
                         [bump_cy - bump_h, bump_z0 + (is_top ? -0.1 : 0.1)],
                         [bump_cy + bump_h, bump_z0 + (is_top ? -0.1 : 0.1)],
@@ -39,6 +39,22 @@ module pinch_latch(is_top = true) {
 }
 
 module hdd_sled() {
+    // Pinch latch & front capture tab layout (shared by the solid and the relief cuts)
+    latch_slot_w = sled_latch_slot_w;
+    latch_slot_d = 20.0;  // Free (flexing) length of the latch and front tabs, measured from the sled front
+    latch_w      = sled_latch_w;
+    latch_x0     = sled_outer_w / 2 + sled_latch_dx - latch_w / 2;  // 15.3 (right slot ends at the flange)
+    latch_flex_t = 2.4;   // Flex-section thickness of the latches and front tabs (drive side thinned)
+    // Front capture tabs: left of the latch, past a relief slot. Each is a flexing arm in the rail plane
+    // with a hook that turns inward across the drive's front (connector) end.
+    ftab_x1     = latch_x0 - latch_slot_w;  // Tab spans X = 0..ftab_x1
+    ftab_gap    = 0.3;                      // Hook clearance to the drive's front face (drive front at Y = 0)
+    ftab_hook_h = 5.0;                      // Hook reach inward across the drive end (Z)
+    ftab_flat   = 1.0;                      // Flat on the hook tip (Y)
+    // 45° lead-in ramp on the hook's front face: the drive, sliding in from the front, pushes the tab out
+    ftab_y0     = -ftab_gap - ftab_flat - ftab_hook_h;  // Front of the tab (ramp foot)
+    ftab_side_l = 16.0;                     // Left side tab length, back from the hook's rear face (Y)
+
     difference() {
         union() {
             // Rear connecting wall (square edges, front left open for unobstructed SATA connector access)
@@ -62,6 +78,35 @@ module hdd_sled() {
             translate([sx, sled_depth - flange_h, 0])
                 cube([sled_wall, flange_h, sled_outer_h]);
 
+            // Left-side rear capture tabs (top & bottom rear corners), same thickness as the right flanges.
+            // They hold the drive's rear end against -X; first step toward an optional hardware-free sled.
+            capture_tab_s = flange_h;
+            for (z0 = [0, sled_outer_h - capture_tab_s])
+                translate([0, sled_depth - capture_tab_s, z0])
+                    cube([sled_wall, capture_tab_s, capture_tab_s]);
+
+            // Front capture tabs (top & bottom): arm extension past the rail front plus the inward hook,
+            // as one Y/Z profile (vertical back face against the drive, 45° ramp on the front face)
+            ftab_prof = [[ftab_y0, 0], [0, 0], [0, sled_rail_h],
+                         [-ftab_gap, sled_rail_h],
+                         [-ftab_gap, sled_rail_h + ftab_hook_h],
+                         [-ftab_gap - ftab_flat, sled_rail_h + ftab_hook_h],
+                         [ftab_y0, sled_rail_h]];
+            for (top = [false, true])
+                translate([0, 0, top ? sled_outer_h : 0])
+                    mirror([0, 0, top ? 1 : 0])
+                        union() {
+                            rotate([90, 0, 90])
+                                linear_extrude(height = ftab_x1)
+                                    polygon(ftab_prof);
+                            // Left side tab: runs back ftab_side_l from the hook along the drive's left face
+                            // (same height as the hook) so the drive can't move out to the left. It joins only
+                            // the hook, clearing the thinned arm below by sled_rail_h - latch_flex_t, so the
+                            // capture tab still flexes.
+                            translate([0, -ftab_gap - ftab_flat, sled_rail_h])
+                                cube([sled_wall, ftab_flat + ftab_side_l, ftab_hook_h]);
+                        }
+
             // Tool-less top & bottom pinch latches
             pinch_latch(is_top = true);
             pinch_latch(is_top = false);
@@ -84,23 +129,23 @@ module hdd_sled() {
                 hex_vents(sled_outer_w - 6.0, rail_vent_d, sled_rail_h + 2);
         }
 
-        // Latch flex: remove the left rail wings entirely; keep a relief slot only on the right
-        // (3.2 mm = 8 × 0.4 nozzle — wide enough for removable supports when printing on the right face)
-        latch_slot_w = 3.2;
-        latch_slot_d = 20.0;
-        latch_x0     = sled_outer_w / 2 - 5.5;
-        latch_w      = 11.0;
+        // Latch flex: relief slots either side of the latch; the left one also frees the front capture tab
         for (z0 = [-1, sled_outer_h - sled_rail_h - 1]) {
-            translate([-1, -1, z0])
-                cube([latch_x0 + 1, latch_slot_d + 1, sled_rail_h + 2]);
-            translate([sled_outer_w / 2 + 5.5, -1, z0])
+            translate([ftab_x1, ftab_y0 - 1, z0])
+                cube([latch_slot_w, latch_slot_d - ftab_y0 + 1, sled_rail_h + 2]);
+            translate([latch_x0 + latch_w, -1, z0])
                 cube([latch_slot_w, latch_slot_d + 1, sled_rail_h + 2]);
         }
-        // Halve latch-base thickness on the drive-facing side for easier pinch flex + clearance
-        translate([latch_x0, -1, sled_rail_h / 2])
-            cube([latch_w, latch_slot_d + 1, sled_rail_h / 2 + 1]);
+        // Thin the latch base (flex portion) on the drive-facing side for easier pinch flex + clearance
+        translate([latch_x0, -1, latch_flex_t])
+            cube([latch_w, latch_slot_d + 1, sled_rail_h - latch_flex_t + 1]);
         translate([latch_x0, -1, sled_outer_h - sled_rail_h])
-            cube([latch_w, latch_slot_d + 1, sled_rail_h / 2]);
+            cube([latch_w, latch_slot_d + 1, sled_rail_h - latch_flex_t]);
+        // Same thinned flex section on the front capture tabs, from behind the hook back to the slot end
+        translate([-1, -ftab_gap, latch_flex_t])
+            cube([ftab_x1 + 1, latch_slot_d + ftab_gap, sled_rail_h - latch_flex_t]);
+        translate([-1, -ftab_gap, sled_outer_h - sled_rail_h])
+            cube([ftab_x1 + 1, latch_slot_d + ftab_gap, sled_rail_h - latch_flex_t]);
 
         // Round the inner front corners of the right flanges (where each flange's front edge meets
         // the open middle) for extra SATA plug clearance. The top/bottom rails are untouched.

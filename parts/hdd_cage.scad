@@ -149,7 +149,7 @@ module hdd_bay() {
         indent_h  = sled_rail_h / 2 + 0.2; // 1.8 mm deep (0.2 mm clearance over 1.6 mm tooth)
         indent_cy = -2.5;                  // Centered on the 5 mm catch bar (matches sled tooth Y = -2.5)
         for (i = [0 : hdd_count - 1]) {
-            bx = cage_wall + i * bay_w + bay_w / 2;
+            bx = cage_wall + i * bay_w + bay_w / 2 + sled_latch_dx;  // Follows the sled's off-centre latch
             // Top indent (cut upward into underside of top catch bar)
             translate([bx - 6.0, 0, 0])
                 rotate([90, 0, 90])
