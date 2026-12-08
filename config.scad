@@ -15,7 +15,7 @@ case_h = 170.0;        // Under 4U (177.8mm)
 wall_t   = 3.2;        // Side/front/rear wall thickness (8x 0.4mm perimeters)
 floor_t  = 3.6;        // Bottom plate thickness
 lid_t    = 3.2;        // Top lid thickness
-corner_r = 4.0;        // Outer vertical corner fillet radius
+edge_chamfer = 2.0;    // 45-deg chamfer (leg length) on the 4 vertical corners, chassis bottom edges and lid top edges
 
 inner_w = case_w - 2 * wall_t;      // 425.6 mm
 inner_d = case_d - 2 * wall_t;      // 228.6 mm

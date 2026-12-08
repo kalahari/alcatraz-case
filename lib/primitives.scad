@@ -24,6 +24,35 @@ module rbox(w, d, h, r = 2, center = false) {
         rrect(w, d, r = r, center = center);
 }
 
+// Rectangle with 45-deg chamfered corners (leg c)
+module crect(w, d, c) {
+    polygon([[c, 0], [w - c, 0], [w, c], [w, d - c], [w - c, d], [c, d], [0, d - c], [0, c]]);
+}
+
+// Box with 45-deg chamfered vertical edges (leg c)
+module cbox(w, d, h, c) {
+    linear_extrude(height = h) crect(w, d, c);
+}
+
+// Material to remove for a 45-deg chamfer (leg c) along the perimeter edge of a cbox(w, d, ..., c) footprint
+// at height z. up = false chamfers a bottom edge (part above z); up = true a top edge (part below z).
+// Every perimeter face, including the corner chamfers, steps in by c, so all meet as flat 45-deg faces.
+// Anything outside the footprint within c of z goes too.
+module cbox_edge_chamfer_cut(w, d, c, z, up = false) {
+    difference() {
+        translate([-1, -1, up ? z - c - 0.5 : z - 0.5])
+            cube([w + 2, d + 2, c + 1]);
+        hull() {
+            translate([0, 0, up ? z : z - 1])
+                linear_extrude(height = 1)
+                    offset(delta = -c) crect(w, d, c);
+            translate([0, 0, up ? z - c - 1 : z + c])
+                linear_extrude(height = 1)
+                    crect(w, d, c);
+        }
+    }
+}
+
 // Standoff boss with M3 heat-set insert hole
 module m3_standoff(h = 10, od = 8.0) {
     difference() {
@@ -269,18 +298,14 @@ module lid_rail_ctr_entry_notch_y(xc, y0, y1, expand = lid_rail_tol + 0.2) {
                 lid_rail_ctr_shell_xz(expand = expand);
 }
 
-// Subtract the square overhang outside the lid's rear corner fillets (matches corner_r).
-module lid_rear_corner_fillet_cut(z0 = -lid_rail_d - lid_rail_lip - 1, h = lid_rail_d + lid_rail_lip + lid_t + 2) {
-    for (side = ["left", "right"]) {
-        cx = (side == "left") ? corner_r : (case_w - corner_r);
-        x0 = (side == "left") ? -1 : (case_w - corner_r);
-        difference() {
-            translate([x0, case_d - corner_r, z0])
-                cube([corner_r + 1, corner_r + 1, h]);
-            translate([cx, case_d - corner_r, z0])
-                cylinder(h = h, r = corner_r);
-        }
-    }
+// Trim the lid skirts' rear outer corners to the case's 45-deg vertical corner chamfers (leg edge_chamfer).
+module lid_rear_corner_chamfer_cut(z0 = -lid_rail_d - lid_rail_lip - 1, h = lid_rail_d + lid_rail_lip + lid_t + 2) {
+    c = edge_chamfer;
+    for (m = [0, 1])
+        translate([m * case_w, 0, z0])
+            mirror([m, 0, 0])
+                linear_extrude(height = h)
+                    polygon([[-1, case_d - c - 1], [c + 1, case_d + 1], [-1, case_d + 1]]);
 }
 
 // Freestanding centre rail: inverted dovetail + 45° flanks below the neck (no ledge).

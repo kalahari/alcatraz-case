@@ -7,7 +7,15 @@
 include <../config.scad>
 use <../lib/primitives.scad>
 
+// Lid with all four top edges chamfered to match the chassis bottom edges.
 module lid_solid() {
+    difference() {
+        lid_body();
+        cbox_edge_chamfer_cut(case_w, case_d, edge_chamfer, lid_t, up = true);
+    }
+}
+
+module lid_body() {
     rib_h = 4.0;
     rib_w = 3.2;
     // Keep underside ribs clear of wall-rail sockets and centre sockets
@@ -15,7 +23,7 @@ module lid_solid() {
 
     union() {
         // Solid main lid plate (front-to-back rack airflow; another device may sit directly above)
-        rbox(case_w, case_d, lid_t, r = corner_r);
+        cbox(case_w, case_d, lid_t, edge_chamfer);
 
         // Underside structural waffle ribbing
         // Left-half ribs start at the left HDD cage capture rib's centre line so they join it.
@@ -34,7 +42,7 @@ module lid_solid() {
         }
 
         // Continuous outer skirts covering the lowered side walls between socket segments.
-        // Stop at the front wall (full-height); rear corners filleted to match the lid plate.
+        // Stop at the front wall (full-height); rear corners chamfered to match the lid plate.
         difference() {
             union() {
                 lid_rail_side_skirt_y("left",  wall_t, case_d);
@@ -42,7 +50,7 @@ module lid_solid() {
                 lid_rail_wall_socket_y("left",  lid_rear_lock_y, case_d);
                 lid_rail_wall_socket_y("right", lid_rear_lock_y, case_d);
             }
-            lid_rear_corner_fillet_cut();
+            lid_rear_corner_chamfer_cut();
         }
 
         // Segmented drop-in female wall sockets

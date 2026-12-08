@@ -23,7 +23,18 @@ zip_z_hi    = 7.5 / 2 + 2.5;        //  6.25 mm above centre
 // Vent centre Z: midway between the top of the lower anchor row and the bottom of the upper row
 function zip_gap_mid(zz) = ((zz[0] + zip_z_hi) + (zz[1] - zip_z_lo)) / 2;
 
+// Chassis body with all four bottom edges chamfered (clears the rack shelf's base-to-wall bends).
 module chassis_solid() {
+    difference() {
+        chassis_body();
+        // 45-deg, edge_chamfer on each leg; meets the vertical corner chamfers as flat faces. The face stays outside
+        // any shelf bend whose inside radius is <= edge_chamfer / (2 - sqrt(2)) (3.4 mm for a 2 mm chamfer),
+        // even with the case pushed against that shelf wall; prints support-free.
+        cbox_edge_chamfer_cut(case_w, case_d, edge_chamfer, 0);
+    }
+}
+
+module chassis_body() {
     // Wall-anchored angled lid-rail males are unioned after the shell cutouts.
     union() {
     difference() {
@@ -31,9 +42,9 @@ module chassis_solid() {
             // Outer shell (open top). Side walls are lowered by lid_rail_d so the dovetail
             // neck sits on the wall top; front/back walls stay at lid_seat_z.
             difference() {
-                rbox(case_w, case_d, case_h - lid_t, r = corner_r);
+                cbox(case_w, case_d, case_h - lid_t, edge_chamfer);
                 translate([wall_t, wall_t, floor_t])
-                    rbox(inner_w, inner_d, case_h, r = max(1, corner_r - wall_t));
+                    rbox(inner_w, inner_d, case_h, r = 1);
                 // Lower left & right side walls to wall_top_z (between front/back walls)
                 translate([-1, wall_t, wall_top_z])
                     cube([wall_t + 2, case_d - 2 * wall_t, lid_rail_d + 1]);
