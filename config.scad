@@ -130,7 +130,9 @@ cage_cap_top = lid_seat_z - cage_pad_h - cage_pad_gap - floor_t; // Cage capture
 cage_stay_gap = 0.2;                                  // Clearance between the wall stays and the cage ends
 cage_stay_t   = 2.2;                                  // Stay thickness (Y)
 cage_stay_x1  = cage_x + 4.5;                         // Stays run from the left wall to this X (overlap cage top)
-cage_stay_z0  = floor_t + cage_base_z + cage_h;       // Stay bottom bevel meets wall at top of drive bay shelf
+// Stay bottom bevel meets the wall here: low enough that the 45° bevel passes cage_stay_gap above the
+// front-left top corner of the cage's top catch bar (X = cage_x, Z = top of the drive bays)
+cage_stay_z0  = floor_t + cage_base_z + cage_h - (cage_x - wall_t) + cage_stay_gap; // 132.6
 cage_stay_z1  = lid_seat_z - lid_rail_hang;           // Stay top Z (abs; meets below the wall-rail 45° brace)
 cage_recess = 30.0;    // Recessed behind front door for SATA data + power plugs
 cage_y      = wall_t + cage_recess;                   // 33.2 mm from front wall

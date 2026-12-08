@@ -42,19 +42,52 @@ module chassis_solid() {
             }
 
             // Top stays on the inside of the left wall: stop the HDD cage top from moving forward or back.
-            // 45-deg bottom bevel meets the wall at cage_stay_z0 (top of the drive bay shelf) for support-free printing.
+            // 45-deg bottom bevel meets the wall at cage_stay_z0 (just clear of the front catch bar) for support-free printing.
+            // Each stay is braced to the wall on its outer face (front of the front stay, rear of the rear stay) by a
+            // 45° plan-view gusset as wide as the stay; its underside follows the same 45° bevel so it prints support-free.
             stay_w = cage_stay_x1 - wall_t;
-            for (sy = [cage_y - cage_stay_gap - cage_stay_t, cage_y + cage_d + cage_stay_gap]) {
+            stay_front_y = cage_y - cage_stay_gap - cage_stay_t;   // front stay's front face
+            stay_rear_y  = cage_y + cage_d + cage_stay_gap;        // rear stay's front face
+            for (sy = [stay_front_y, stay_rear_y]) {
                 translate([wall_t, sy + cage_stay_t, 0])
                     rotate([90, 0, 0])
                         linear_extrude(height = cage_stay_t)
+                            cage_stay_xz(stay_w);
+            }
+            // Anti-tilt rib between the stays: stands off the left wall to cage_stay_gap from the cage's left face,
+            // level with the cage's top catch bar, so the top of the cage cannot lean left. 45° underside to the wall.
+            tilt_w  = cage_x - cage_stay_gap - wall_t;          // 6.8 mm reach from the wall
+            tilt_z1 = floor_t + cage_base_z + cage_h;           // top of the drive bays / catch bar
+            tilt_z0 = tilt_z1 - cage_wall;                      // catch bar underside
+            translate([wall_t, stay_rear_y + 0.01, 0])
+                rotate([90, 0, 0])
+                    linear_extrude(height = stay_rear_y - (stay_front_y + cage_stay_t) + 0.02)
+                        polygon([
+                            [-0.5,   tilt_z0 - tilt_w],
+                            [0,      tilt_z0 - tilt_w],
+                            [tilt_w, tilt_z0],
+                            [tilt_w, tilt_z1],
+                            [-0.5,   tilt_z1]
+                        ]);
+            for (g = [[stay_front_y, -1], [stay_rear_y + cage_stay_t, 1]]) {
+                gy = g[0];   // stay face the gusset grows from
+                s  = g[1];   // direction away from the stay along Y
+                intersection() {
+                    // Stay profile carried along Y over the gusset's run
+                    translate([wall_t, gy + (s > 0 ? stay_w + 0.01 : 0.01), 0])
+                        rotate([90, 0, 0])
+                            linear_extrude(height = stay_w + 0.02)
+                                cage_stay_xz(stay_w);
+                    // 45° triangle in plan: full stay width at the stay face, tapering to the wall
+                    translate([0, 0, cage_stay_z0 - 1])
+                        linear_extrude(height = cage_stay_z1 - cage_stay_z0 + 2)
                             polygon([
-                                [-0.5,   cage_stay_z0],
-                                [0,      cage_stay_z0],
-                                [stay_w, cage_stay_z0 + stay_w],
-                                [stay_w, cage_stay_z1 + 0.5],
-                                [-0.5,   cage_stay_z1 + 0.5]
+                                [wall_t - 0.5,    gy],
+                                [wall_t + stay_w, gy],
+                                [wall_t,          gy + s * stay_w],
+                                [wall_t - 0.5,    gy + s * stay_w]
                             ]);
+                }
             }
 
             // Raised locating pockets on the floor for the 4 HDD cage feet (12x12 mm feet, 0.3 mm clearance)
@@ -365,4 +398,16 @@ module chassis_half(side = "left") {
             seam_tongue_all(expand = dt_tol);
         }
     }
+}
+
+// Left-wall cage stay profile in local XZ (x = 0 at the inner wall face, z absolute):
+// 45° bottom bevel from the wall at cage_stay_z0 out to stay_w, then up to just above cage_stay_z1.
+module cage_stay_xz(stay_w) {
+    polygon([
+        [-0.5,   cage_stay_z0],
+        [0,      cage_stay_z0],
+        [stay_w, cage_stay_z0 + stay_w],
+        [stay_w, cage_stay_z1 + 0.5],
+        [-0.5,   cage_stay_z1 + 0.5]
+    ]);
 }
