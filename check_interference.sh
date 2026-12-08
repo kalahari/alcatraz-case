@@ -4,7 +4,8 @@
 # sweepN:chassis checks that drive sled N (with its drive) can be pulled straight out along -Y
 # through the front wall without hitting it (door removed). door_entry is the door raised to its
 # push-in entry position, hooks passing through the front-wall notches. shelf is the VEVOR rack shelf
-# reference model the case sits on. bolts is the washer/head clearance along each floor bolt slot.
+# reference model the case sits on. bosses are the floor M4 insert bosses. cage_slide is the HDD cage's
+# feet and base plate swept left from cage_slide_d right of the seat into the floor pockets.
 set -uo pipefail
 
 OPENSCAD="/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
@@ -21,12 +22,12 @@ psu:chassis psu:lid psu:fans
 fans:chassis fans:lid lid:chassis
 sweep0:chassis sweep1:chassis sweep2:chassis sweep3:chassis
 shelf:chassis shelf:lid shelf:door shelf:door_entry shelf:sleds shelf:hdds
-bolts:chassis bolts:cage bolts:itx bolts:psu"
+cage_slide:chassis bosses:cage bosses:itx bosses:psu bosses:fans bosses:sleds bosses:hdds"
 
 fail=0
 for p in $PAIRS; do
   a=${p%%:*}; b=${p##*:}
-  offsets="0"; [[ "$p" == *lid* ]] && offsets="0 32"
+  offsets="0"; [[ "$a" == lid || "$b" == lid ]] && offsets="0 32"
   for dy in $offsets; do
     out="$TMP/${a}_${b}_${dy}.stl"
     "$OPENSCAD" --backend=Manifold -D "a=\"$a\"" -D "b=\"$b\"" -D "lid_dy=$dy" \

@@ -139,6 +139,15 @@ module chassis_body() {
                                     polygon([[-0.5, 0], [pkt_gus_run, 0], [-0.5, pkt_h]]);
             }
 
+            // VEVOR shelf M4 insert bosses (holes cut below), flared 2 mm at the base into the floor
+            for (s = shelf_inserts) {
+                p = shelf_insert_pos(s);
+                translate([p[0], p[1], floor_t - 0.01]) {
+                    cylinder(h = shelf_insert_boss_z - floor_t + 0.01, d = shelf_insert_boss_d);
+                    cylinder(h = 2, d1 = shelf_insert_boss_d + 4, d2 = shelf_insert_boss_d);
+                }
+            }
+
             // Radxa ROCK 5 ITX Standoffs (4x M3 heat-set bosses)
             for (h = itx_holes) {
                 translate([itx_x + h[0], itx_y + h[1], floor_t])
@@ -294,12 +303,14 @@ module chassis_body() {
             rotate([90, 90, 0])
                 atx_psu_cutout(depth = wall_t + 4);
 
-        // --- BOTTOM PLATE VEVOR SHELF MOUNTING SLOTS ---
-        // Slots run along X and cross the shelf's front-to-back slots (case_bolt_slots in config.scad)
-        for (s = case_bolt_slots) {
-            p = case_bolt_pos(s);
+        // --- VEVOR SHELF M4 INSERT HOLES (shelf_inserts in config.scad) ---
+        // Insert pocket from the boss top, M4 clearance through the rest to the case bottom
+        for (s = shelf_inserts) {
+            p = shelf_insert_pos(s);
+            translate([p[0], p[1], shelf_insert_boss_z - shelf_insert_h - 0.5])
+                cylinder(h = shelf_insert_h + 1.5, d = shelf_insert_d);
             translate([p[0], p[1], -1])
-                rbox(case_bolt_slot_l, m4_hole_d, floor_t + 4, r = m4_hole_d / 2 - 0.1, center = true);
+                cylinder(h = shelf_insert_boss_z + 2, d = m4_hole_d);
         }
 
         // --- REAR WALL LID-RAIL ENTRY NOTCHES ---

@@ -169,14 +169,21 @@ function shelf_slot_cx(g, k) = shelf_x0 + (g == 0 ? shelf_slot_x0 + k * shelf_sl
 // World Y of the middle of slot row r
 function shelf_slot_cy(r) = shelf_y0 + shelf_slot_y0[r] + shelf_slot_l / 2;
 
-// Case floor M4 bolt slots: run along X (case_bolt_slot_l) across the shelf's Y slots for 2-axis adjustment.
-// Each entry is [group, slot k, row]; X is centered on that shelf slot, Y on the middle of its row.
-case_bolt_slot_l = 16.0;
-case_bolt_washer_d = 10.0;  // Washer / head clearance checked on the floor along the whole slot
-case_bolt_slots = [[0, 1, 0], [0, 8, 0], [1, 0, 0], [1, 7, 0],
-                   [0, 1, 2], [0, 8, 2], [1, 0, 2], [1, 3, 2]];  // rear-right moved off the PSU footprint
-                                                                  // (PSU sits 1 mm above the floor)
-function case_bolt_pos(s) = [shelf_slot_cx(s[0], s[1]), shelf_slot_cy(s[2])];
+// Case floor M4 heat-set insert bosses for bolting the case down from under the shelf.
+// Each entry is [group, slot k, row, dy]: X is centered on that shelf slot (+/-1.55 mm play in its 7.5 mm width),
+// Y on the middle of its row plus dy (the shelf slot is 39 mm long). Six positions: four corners plus two rear
+// centre; none under the ITX board. Front-left is moved 12 mm back so the 45-deg rear bevel of the HDD cage's
+// front-left foot clears it (2.1 mm at the boss top) as the cage slides in from the right; its base flare joins the y = 65 floor rib.
+// Inserts are pressed in from inside the case, so screw tension pulls them against the boss, not out of it.
+cage_slide_d = 40.0;  // How far right of its seat the HDD cage is lowered before sliding left into its floor pockets
+                      // (its feet and base plate are swept over this by check_interference.sh's cage_slide check)
+shelf_insert_d     = 5.6;   // M4 heat-set insert hole (for 8 mm long M4 inserts; adjust to your insert's spec)
+shelf_insert_h     = 8.0;   // Insert length
+shelf_insert_boss_d = 11.0; // Boss diameter
+shelf_insert_boss_z = shelf_insert_h + 2.0;  // Boss top above the case bottom (10 mm; 6.4 mm above the floor)
+shelf_inserts = [[0, 1, 0, 12], [1, 7, 0, 0],
+                 [0, 1, 2, 0], [0, 8, 2, 0], [1, 0, 2, 0], [1, 3, 2, 0]];  // rear-right is off the PSU footprint
+function shelf_insert_pos(s) = [shelf_slot_cx(s[0], s[1]), shelf_slot_cy(s[2]) + s[3]];
 
 // --- Front Drive Door: stepped hook retention (option 1: fixed inside hooks) ---
 // The door's side edges carry three 25 mm hook segments each. A hook head sits inside the case behind a
