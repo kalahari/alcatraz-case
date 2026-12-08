@@ -312,21 +312,8 @@ module lid_rail_ctr_tenon_xz(expand = 0) {
 }
 
 module lid_rail_ctr_male_xz(expand = 0) {
-    N = lid_ctr_neck;
-    D = lid_rail_d;
-    if (expand > 0) {
-        lid_rail_ctr_tenon_xz(expand);
-    } else {
-        union() {
-            lid_rail_ctr_tenon_xz(0);
-            // 45° flanks below the neck to a point (no flat shelf)
-            polygon([
-                [ N / 2, -D + 0.05],
-                [-N / 2, -D + 0.05],
-                [ 0,     -D - N / 2]
-            ]);
-        }
-    }
+    // Tenon only; the chassis supports it with a 45° gusset back to the wall (lid_rail_ctr_gusset_y)
+    lid_rail_ctr_tenon_xz(expand);
 }
 
 module lid_rail_ctr_shell_xz(expand = 0) {
@@ -351,6 +338,41 @@ module lid_rail_ctr_male_y(xc, y0, y1, expand = 0) {
         rotate([90, 0, 0])
             linear_extrude(height = y1 - y0)
                 lid_rail_ctr_male_xz(expand);
+}
+
+// 45° gusset under a freestanding centre male, neck-wide, from its free end (y_free, neck height)
+// back down to the inner wall face (y_wall). Prints support-free with the chassis floor-down.
+// drop: how far the gusset reaches down the wall (default = run, i.e. 45°; smaller = shallower slope).
+// tie_d > 0: zip-tie hole through the gusset (along X) near its base, teardrop-peaked so it prints
+// support-free, with tie_web of material to the wall and to the sloped underside.
+module lid_rail_ctr_gusset_y(xc, y_free, y_wall, drop = undef, tie_d = 0, tie_web = 2.0) {
+    L  = is_undef(drop) ? abs(y_wall - y_free) : drop;
+    s  = sign(y_wall - y_free);
+    zt = lid_seat_z - lid_rail_d + 0.05;     // overlaps the tenon neck slightly
+    r  = tie_d / 2;
+    // Hole centre: tie_web + r off the wall, tie_web + r clear of the underside slope (run L over |y_wall - y_free|)
+    run = abs(y_wall - y_free);
+    hy  = y_wall - s * (tie_web + r);
+    hz  = (zt - L) + (tie_web + r) * L / run + (tie_web + r) * sqrt(1 + pow(L / run, 2));
+    difference() {
+        translate([xc - lid_ctr_neck / 2, 0, 0])
+            rotate([90, 0, 90])
+                linear_extrude(height = lid_ctr_neck)
+                    polygon([
+                        [y_free,               zt],
+                        [y_wall + s * 0.5,     zt],
+                        [y_wall + s * 0.5,     zt - L],
+                        [y_wall,               zt - L]   // bottom edge slopes from (y_free, zt) to here
+                    ]);
+        if (tie_d > 0)
+            translate([xc - lid_ctr_neck / 2 - 1, 0, 0])
+                rotate([90, 0, 90])
+                    linear_extrude(height = lid_ctr_neck + 2)
+                        translate([hy, hz]) {
+                            circle(r = r, $fn = 32);
+                            rotate(45) square(r);    // 45° peak on top (teardrop)
+                        }
+    }
 }
 
 module lid_rail_ctr_socket_y(xc, y0, y1) {

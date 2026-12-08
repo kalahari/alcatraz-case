@@ -79,7 +79,7 @@ module full_assembly(only = "all", sled_i = -1) {
         if (want("fans")) {
         translate([-explode + cage_x + cage_w / 2, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])
             mock_fan_120();
-        translate([explode + 280.0, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])
+        translate([explode + 280.0, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2 - rear_fan2_drop])
             mock_fan_120();
         }
     }

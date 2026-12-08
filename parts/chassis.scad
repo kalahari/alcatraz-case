@@ -11,7 +11,8 @@ rear_fan1_cx = cage_x + cage_w / 2;     // Behind 4-bay HDD cage (83.4 mm)
 // Right rear fan: moved toward the PSU so its bore (x 222..338) sits fully right of the chassis seam (x 216)
 // and clear of the PSU rear exhaust (x ~345+).
 rear_fan2_cx = 280.0;
-rear_fan_cz  = floor_t + inner_h / 2;   // Centered vertically
+rear_fan_cz  = floor_t + inner_h / 2;   // Centered vertically (left fan)
+rear_fan2_cz = rear_fan_cz - rear_fan2_drop; // Right fan lowered to clear the rear-right centre-rail gusset
 
 // Front-wall zip-tie anchor rows (anchor centre Z) and each anchor's Z extent on the wall relative to its centre
 // (see front_zip_tie_anchor: 45-deg bevel below the tunnel, solid cap above it)
@@ -108,7 +109,7 @@ module chassis_solid() {
             // PSU left & front retention stops
             translate([psu_x - 3.2, psu_y + 20, floor_t])
                 cube([3.2, 24.0, psu_pad_h + 14.0]);
-            translate([psu_x - 3.2, psu_y + psu_d - 44, floor_t])
+            translate([psu_x - 3.2, psu_y + psu_d - 51, floor_t])  // 7 mm forward of the lowered right rear fan
                 cube([3.2, 24.0, psu_pad_h + 14.0]);
             translate([psu_x + 20, psu_y - 3.2, floor_t])
                 cube([46.0, 3.2, psu_pad_h + 10.0]);
@@ -171,8 +172,10 @@ module chassis_solid() {
 
             // Inside front-wall cable zip-tie anchors (above & below front vents and power button/LED)
             // Front-center upper vent + power button/LED column (above Z = 139, below Z = 72)
+            // The upper anchors at X = 180 / 252 are replaced by the zip-tie holes in the front centre-rail gussets.
             for (zx = [180, 252, itx_x + itx_w - 18], zz = zip_ctr_z) {
-                front_zip_tie_anchor(zx, zz);
+                if (!(zz == zip_ctr_z[1] && (zx == 180 || zx == 252)))
+                    front_zip_tie_anchor(zx, zz);
             }
             // Front-right intake vent (above Z = 150, below Z = 17)
             for (zx = [366, 398], zz = zip_right_z) {
@@ -236,7 +239,7 @@ module chassis_solid() {
                 fan_cutout(depth = wall_t + 4);
 
         // 2. Rear-Center 120mm Exhaust Fan (behind ITX)
-        translate([rear_fan2_cx, case_d - wall_t / 2, rear_fan_cz])
+        translate([rear_fan2_cx, case_d - wall_t / 2, rear_fan2_cz])
             rotate([90, 0, 0])
                 fan_cutout(depth = wall_t + 4);
 
@@ -289,10 +292,12 @@ module chassis_solid() {
     lid_rail_wall_male_y("left",  lid_rear_lock_y, case_d);
     lid_rail_wall_male_y("right", lid_rear_lock_y, case_d);
 
-    // Short freestanding centre males (45° flanks, no ledge under them)
+    // Short centre males, each carried by a 45° gusset from its free end back down to the wall
     for (rx = [lid_ctr_xl, lid_ctr_xr]) {
         lid_rail_ctr_male_y(rx, wall_t, lid_ctr_front_end);
+        lid_rail_ctr_gusset_y(rx, lid_ctr_front_end, wall_t, tie_d = 6.0);  // 6 mm zip-tie hole at the base
         lid_rail_ctr_male_y(rx, lid_ctr_back_y - 1.5, case_d);
+        lid_rail_ctr_gusset_y(rx, lid_ctr_back_y - 1.5, case_d - wall_t);
     }
     } // union (shell + males)
 }

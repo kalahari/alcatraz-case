@@ -254,6 +254,7 @@ fan_size         = 120.0;
 fan_hole_spacing = 105.0;
 fan_thickness    = 25.0;
 fan_bore_d       = 116.0;
+rear_fan2_drop   = 12.0;   // Right rear fan sits this far below centre so the rear-right centre-rail 45° gusset clears it
 fan_zip_off      = 14.0;   // Extra zip-tie holes: 14 mm beyond the top/bottom M4 rows (outside the 120 mm frame edge)
 
 // --- Front Panel Controls ---
