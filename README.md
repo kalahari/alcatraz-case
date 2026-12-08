@@ -191,6 +191,7 @@ alcatraz-case/
 ├── section_xz.scad          # Full-assembly XZ section through the cage front-right foot (used by render.sh)
 ├── interference.scad        # Intersection of two assembly part groups / sled pull-out and cage slide-in sweeps (used by check_interference.sh)
 ├── check_interference.sh    # Report overlapping parts in the assembled case
+├── check_frozen.sh          # Fail if the source would change a frozen (already printed) part
 ├── render.sh                # Regenerate preview PNGs via OpenSCAD (Manifold)
 └── export_stls.sh           # Export all printable STLs via OpenSCAD (Manifold)
 ```
@@ -224,6 +225,12 @@ Outputs `preview_front_iso.png`, `preview_interior.png`, `preview_shelf.png`, `p
 ./check_interference.sh
 ```
 Intersects every relevant pair of assembled part groups (chassis, lid, cage, sleds, drives, door, ITX board, PSU, fans) and reports any overlap over `TOL` (default `0.5 mm³`) with its bounding box. Lid pairs are checked both seated and at the `+32 mm` drop-in offset, and the door both locked and raised to its push-in entry position (`door_entry`). Each drive sled (with its drive) is also checked for a straight pull-out along `-Y`: its front-view silhouette is extruded from the cage front (`Y = 33.2 mm`) to outside the case and intersected with the chassis, so the front wall, opening edges and door lugs must all clear it (door removed). The VEVOR rack shelf reference model (`mock_vevor_shelf()` in `lib/components.scad`, dimensions under `shelf_*` in `config.scad`; show it in the assembly with `-D show_shelf=true`) is checked against the chassis, lid, door, sleds and drives with the case seated `0.5 mm` behind the shelf's front lip. The `cage_slide` group sweeps the HDD cage's feet (with the front feet's 45° rear bevels) and base plate from `cage_slide_d` (`40 mm`) right of the seat into the floor pockets and checks them against the chassis, so floor features such as the insert bosses stay out of the cage's slide-in path. The `bosses` group (the floor M4 insert bosses) is checked against the cage, ITX board, PSU, fans, sleds and drives. Exits non-zero if anything overlaps.
+
+### Check frozen parts
+```bash
+./check_frozen.sh
+```
+The HDD cage and drive sleds are **frozen**: they were already being printed as of commit `a9ea4b1`, so the rest of the design has to fit them as they are. This re-exports each frozen part from the current source and compares it byte-for-byte with its STL at `FROZEN_REF` (default `a9ea4b1`). It exits non-zero if either would change, including changes that only reach them through shared `config.scad` values (for example the lid thickness, which sets the cage height). `export_stls.sh` runs it at the end and prints a warning on failure. If a frozen part is deliberately changed and reprinted, set the new baseline with `FROZEN_REF`, or update the default in the script.
 
 ### Custom section views
 `section_xz.scad` cuts the full assembly on an X/Z plane. `mode="slab"` draws a flat, per-part-colored profile; `mode="cutaway"` removes everything in front of the plane. Override the cut with `-D 'cut_y=<mm>'` and aim the camera at the same Y:

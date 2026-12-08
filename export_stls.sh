@@ -34,3 +34,7 @@ echo "Exporting dovetail_test_females_0.10-0.05.stl..."
 echo ""
 echo "All STLs exported to ${OUT_DIR}/:"
 ls -lh "${OUT_DIR}"/*.stl
+
+echo ""
+echo "Checking frozen parts..."
+"${SCRIPT_DIR}/check_frozen.sh" || echo "WARNING: a frozen (already printed) part has changed -- see above"
