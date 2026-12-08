@@ -345,7 +345,8 @@ module lid_rail_ctr_male_y(xc, y0, y1, expand = 0) {
 // drop: how far the gusset reaches down the wall (default = run, i.e. 45°; smaller = shallower slope).
 // tie_d > 0: zip-tie hole through the gusset (along X) near its base, teardrop-peaked so it prints
 // support-free, with tie_web of material to the wall and to the sloped underside.
-module lid_rail_ctr_gusset_y(xc, y_free, y_wall, drop = undef, tie_d = 0, tie_web = 2.0) {
+// through: carry the gusset this far past y_wall (e.g. wall_t to fill the wall's entry notch under the neck).
+module lid_rail_ctr_gusset_y(xc, y_free, y_wall, drop = undef, tie_d = 0, tie_web = 2.0, through = 0) {
     L  = is_undef(drop) ? abs(y_wall - y_free) : drop;
     s  = sign(y_wall - y_free);
     zt = lid_seat_z - lid_rail_d + 0.05;     // overlaps the tenon neck slightly
@@ -360,8 +361,8 @@ module lid_rail_ctr_gusset_y(xc, y_free, y_wall, drop = undef, tie_d = 0, tie_we
                 linear_extrude(height = lid_ctr_neck)
                     polygon([
                         [y_free,               zt],
-                        [y_wall + s * 0.5,     zt],
-                        [y_wall + s * 0.5,     zt - L],
+                        [y_wall + s * max(0.5, through), zt],
+                        [y_wall + s * max(0.5, through), zt - L],
                         [y_wall,               zt - L]   // bottom edge slopes from (y_free, zt) to here
                     ]);
         if (tie_d > 0)

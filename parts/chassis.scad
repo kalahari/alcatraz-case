@@ -297,7 +297,8 @@ module chassis_solid() {
         lid_rail_ctr_male_y(rx, wall_t, lid_ctr_front_end);
         lid_rail_ctr_gusset_y(rx, lid_ctr_front_end, wall_t, tie_d = 6.0);  // 6 mm zip-tie hole at the base
         lid_rail_ctr_male_y(rx, lid_ctr_back_y - 1.5, case_d);
-        lid_rail_ctr_gusset_y(rx, lid_ctr_back_y - 1.5, case_d - wall_t);
+        // Rear: same tie hole; carried through the rear wall to fill the entry notch under the neck
+        lid_rail_ctr_gusset_y(rx, lid_ctr_back_y - 1.5, case_d - wall_t, tie_d = 6.0, through = wall_t);
     }
     } // union (shell + males)
 }

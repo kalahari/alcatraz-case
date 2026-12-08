@@ -52,7 +52,7 @@ The printed case, lid, cage, sleds, and door assemble **without fasteners**. The
 ### Cable management & rack
 | Qty | Item | Notes |
 | ---: | :--- | :--- |
-| 1 pack | Zip ties (`≈3.6–4.8 mm` wide) | 8 front-wall anchor loops, 2 front centre-rail gusset holes + rear fan zip-tie holes |
+| 1 pack | Zip ties (`≈3.6–4.8 mm` wide) | 8 front-wall anchor loops, 4 centre-rail gusset holes + rear fan zip-tie holes |
 | 1 *(optional)* | Fan splitter / hub | If the board lacks enough fan headers |
 | 1 | VEVOR 2U 14" 19" rack shelf | Case sits on the shelf |
 
@@ -123,7 +123,8 @@ The lid locks onto the chassis without screws using **wall-anchored inverted dov
 - **Lid female:** Continuous outer skirts hang down outside the lowered side walls (rear corners filleted to match the lid plate). Segmented mortise sockets with a 45° inner gusset catch the tenons at the locking segments; gaps between sockets are the drop-in slots.
 - **Assembly motion:** Hold the lid offset `+32 mm` toward the rear, drop it straight down onto the chassis rim, then slide it `32 mm` forward until it locks and hits the front stop. Profile-matched notches in the rear wall clear the capture blocks during the slide-on.
 - **Center locking rails:** Short front and rear inverted-dovetail males (same tip/neck) sit `±20 mm` from the `X = 216 mm` seam. Each is carried by a neck-wide (`6 mm`) 45° gusset that runs from the male's free end back down to the front or rear wall (`lid_rail_ctr_gusset_y()` in `lib/primitives.scad`), so nothing under the rail is printed over open air. The front gussets reach about `33 mm` down the wall and the rear gussets about `27.5 mm`.
-  - The **front center gussets** each have a `6 mm` teardrop zip-tie hole through them near the wall (`2 mm` of material to the wall and to the sloped underside), replacing the upper front-wall anchors that used to sit beside them.
+  - All four gussets have a `6 mm` teardrop zip-tie hole through them near the wall (`2 mm` of material to the wall and to the sloped underside). On the front wall these replace the upper anchors that used to sit beside the gussets.
+  - The **rear gussets** continue through the rear wall, filling the entry notch under each male's neck so the rear face has no hole below the dovetail once the lid is on.
   - The **front center males** end at `Y = 36 mm` so the front center sockets drop over open air.
   - The **rear center males** are extended by `4 mm` (`26 mm` total) and start at `Y = 201.5 mm` for extra rear-seam strength while clearing the lid's underside ribs at the `+32 mm` drop.
 - **Front & rear wall top stiffening lips:** A `6 × 6 mm` triangular lip (`wall_top_lip`) runs along the inside top edge of both the front and back walls (flat top flush with `lid_seat_z`, 45° bottom slope for support-free printing). The right lid's transverse underside ribs are shortened by `wall_top_lip` so they clear the rear lip at the `+32 mm` drop-in offset. Both lips are relieved where the lid's capture blocks reach them: the rear lip by the rear-wall entry notches, and the front lip by matching notches cut through the lip only (front side-rail sockets and front center sockets). The entry-notch cutters are opened `0.2 mm` past every face of the lid capture blocks, including the jaw's mortise-side face.
