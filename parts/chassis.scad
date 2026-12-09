@@ -1,6 +1,6 @@
 // =============================================================================
 // Main 4U Compact-Depth Enclosed Server Chassis + 2-Half Printable Split
-// Each half (Left / Right) is 216 x 235 x 170 mm — fits Bambu Lab X2D!
+// Halves (Left / Right) are 214 / 218 x 235 x 170 mm — fits Bambu Lab X2D!
 // =============================================================================
 
 include <../config.scad>
@@ -8,11 +8,16 @@ use <../lib/primitives.scad>
 
 // Rear exhaust fans (2x 120mm)
 rear_fan1_cx = cage_x + cage_w / 2;     // Behind 4-bay HDD cage (83.4 mm)
-// Right rear fan: moved toward the PSU so its bore (x 222..338) sits fully right of the chassis seam (x 216)
-// and clear of the PSU rear exhaust (x ~345+).
-rear_fan2_cx = 280.0;
+// Right rear fan X (rear_fan2_cx, 280) is in config.scad (shared with assembly.scad): its frame clears the
+// rear seam pad and its bore (x 222..338) stays clear of the PSU rear exhaust (x ~345+).
 rear_fan_cz  = floor_t + inner_h / 2;   // Centered vertically (left fan)
 rear_fan2_cz = rear_fan_cz - rear_fan2_drop; // Right fan lowered to clear the rear-right centre-rail gusset
+
+// Front seam pad starts above the ITX I/O cutout (the board's front edge sits inside the pad's footprint below it).
+// Its underside is a 45° bevel; the tongue/groove starts once the pad reaches full thickness.
+io_cut_z0          = floor_t + itx_standoff_h + itx_pcb_t - 2.0;
+seam_front_pad_z0  = io_cut_z0 + io_cutout_h + 1.0;          // bevel foot on the wall
+seam_front_tg_z0   = seam_front_pad_z0 + seam_pad_t;         // tongue/groove bottom in the front wall
 
 // Front-wall zip-tie anchor rows (anchor centre Z) and each anchor's Z extent on the wall relative to its centre
 // (see front_zip_tie_anchor: 45-deg bevel below the tunnel, solid cap above it)
@@ -196,6 +201,26 @@ module chassis_body() {
                             [case_d - wall_t + 0.5,          lid_seat_z - wall_top_lip]
                         ]);
 
+            // Seam pads: thicken the front and rear walls to seam_wall_t around the seam for the wide tongue/groove.
+            // Rear: full height from the floor. Front: above the ITX I/O cutout, 45° bevel underneath.
+            translate([seam_pad_x0, 0, 0])
+                rotate([90, 0, 90])
+                    linear_extrude(height = seam_pad_x1 - seam_pad_x0) {
+                        polygon([
+                            [wall_t - 0.5,      seam_front_pad_z0],
+                            [wall_t,            seam_front_pad_z0],
+                            [seam_wall_t,       seam_front_tg_z0],
+                            [seam_wall_t,       lid_seat_z],
+                            [wall_t - 0.5,      lid_seat_z]
+                        ]);
+                        polygon([
+                            [case_d - wall_t + 0.5,  floor_t - 0.01],
+                            [case_d - seam_wall_t,   floor_t - 0.01],
+                            [case_d - seam_wall_t,   lid_seat_z],
+                            [case_d - wall_t + 0.5,  lid_seat_z]
+                        ]);
+                    }
+
             // Internal reinforced dovetail seam rib along split_x (floor)
             translate([split_x - 8, wall_t + 6, floor_t])
                 cube([24, inner_d - 12, 4.0]);
@@ -258,7 +283,7 @@ module chassis_body() {
 
         // 3. Front-Center Upper Intake Vent + 16mm Power Button + 3mm LED (above ITX I/O)
         // 6 mm hex lattice (same as the drive sleds & cage). Holes that would touch the vertical seam
-        // tongue/groove (X = split_x - split_clearance / 2 .. split_x + seam_tongue_d) plus a 2 mm margin are skipped.
+        // seam pad (X = seam_pad_x0 .. seam_pad_x1) plus a 2 mm margin are skipped.
         front_vent_x0 = itx_x + 7.0;
         front_vent_x1 = itx_x + itx_w / 2 + 30.0;
         front_vent_xc = (front_vent_x0 + front_vent_x1) / 2;
@@ -266,8 +291,8 @@ module chassis_body() {
         translate([front_vent_xc, wall_t + 2, zip_gap_mid(zip_ctr_z)])
             rotate([90, 0, 0])
                 hex_vents(front_vent_x1 - front_vent_x0, 46, wall_t + 4,
-                          skip_x = [[split_x - split_clearance / 2 - 2 - front_vent_xc,
-                                     split_x + seam_tongue_d + dt_tol + 2 - front_vent_xc]]);
+                          skip_x = [[seam_pad_x0 - 2 - front_vent_xc,
+                                     seam_pad_x1 + 2 - front_vent_xc]]);
 
         // Power button: as high as possible while its retention nut clears the zip-tie anchor above it
         pwr_btn_z = zip_ctr_z[1] - zip_z_lo - pwr_btn_nut_clear - pwr_btn_nut_d / 2;   // 113.95
@@ -391,14 +416,16 @@ module front_zip_tie_anchor(xc, zc) {
     }
 }
 
-// Vertical seam tongue (expand = 0, left half) or groove (expand = dt_tol, right half)
-// Spans full height in both front and rear walls so Z-slide mating never interferes.
+// Vertical seam tongue (expand = 0, left half) or groove (expand = dt_tol, right half), centred in the
+// seam_wall_t pads. Rear: full height. Front: from where the pad reaches full thickness (above the ITX I/O
+// cutout) to the top. Open at the top so Z-slide mating never interferes.
 module seam_tongue_all(expand = 0) {
     x0 = split_x - split_clearance / 2;
     x1 = split_x + seam_tongue_d;
-    for (yc = [wall_t / 2, case_d - wall_t / 2]) {
-        translate([x0, yc - seam_tongue_w / 2 - expand, -5])
-            cube([x1 + expand - x0, seam_tongue_w + 2 * expand, case_h + 15]);
+    for (t = [[seam_wall_t / 2, seam_front_tg_z0], [case_d - seam_wall_t / 2, -5]]) {
+        yc = t[0]; z0 = t[1];
+        translate([x0, yc - seam_tongue_w / 2 - expand, z0])
+            cube([x1 + expand - x0, seam_tongue_w + 2 * expand, case_h + 10 - z0]);
     }
 }
 

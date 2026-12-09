@@ -21,21 +21,28 @@ inner_w = case_w - 2 * wall_t;      // 425.6 mm
 inner_d = case_d - 2 * wall_t;      // 228.6 mm
 inner_h = case_h - floor_t - lid_t; // 163.2 mm
 
-// --- Print Split Coordinate (Only 2 Halves: 216 x 235 x 170 mm for Bambu Lab X2D) ---
-split_x = case_w / 2;  // 216.0 mm
+// --- Print Split Coordinate (Only 2 Halves: 214 / 218 x 235 x 170 mm for Bambu Lab X2D) ---
+split_x = case_w / 2 - 2.0;  // 214.0 mm: 2 mm left of centre so the rear seam pad clears the right rear fan
+                              // (halves are 214 and 218 mm wide; both stay under the 235 mm case depth)
 split_clearance = 0.2; // Fit tolerance between Left & Right halves
 
 // Vertical seam tongue & groove (left half = tongue, right half = groove), set in the middle of each wall.
 // Spans the full vertical height of the case so the left half slides straight down into the right half
 // without interference; intersecting with chassis_solid() keeps it clear of front I/O and vent cutouts.
-seam_tongue_w = 1.6; // Tongue width (across the wall thickness)
+// The front/rear walls are thickened to seam_wall_t over a pad around the seam so the groove leaves
+// 0.8 mm-nozzle-friendly skins: 1.6 skin | 3.2 tongue | 1.6 skin (skins are 1.55 after dt_tol).
+seam_tongue_w = 3.2; // Tongue width (across the wall thickness)
 seam_tongue_d = 3.0; // Tongue depth past the seam into the right half
+seam_pad_t    = 3.2; // Pad thickness added to the inside of the front/rear walls at the seam
+seam_wall_t   = wall_t + seam_pad_t;      // 6.4 mm wall at the seam
+seam_pad_x0   = split_x - 4.0;            // 210.0
 
 // --- Hardwareless Dovetail Joint Parameters (stopped vertical Z-slide) ---
 dt_neck    = 12.0;     // Narrow neck width at seam
 dt_tip     = 18.0;     // Wide tip width
 dt_depth   = 10.0;     // Protrusion depth (+X into right half)
 dt_tol     = 0.05;     // Seam dovetail & tongue/groove clearance between left & right halves
+seam_pad_x1   = split_x + seam_tongue_d + dt_tol + 1.6; // 218.65: 1.6 mm end wall (rear seam pad right edge) past the groove
 dt_stop_h  = 2.0;      // Positive Z-stop floor thickness on chassis right half
 lid_stop_h = 1.2;      // Positive Z-stop cap thickness on lid top surface
 // Chassis seam tenons (floor-to-top, along the whole chassis split): 9 evenly spaced at a 24 mm pitch,
@@ -263,6 +270,7 @@ fan_size         = 120.0;
 fan_hole_spacing = 105.0;
 fan_thickness    = 25.0;
 fan_bore_d       = 116.0;
+rear_fan2_cx     = 280.0;  // Right rear fan: frame x 220..340, 1.35 mm clear of the rear seam pad, 0.8 mm clear of the PSU
 rear_fan2_drop   = 12.0;   // Right rear fan sits this far below centre so the rear-right centre-rail 45° gusset clears it
 fan_zip_off      = 14.0;   // Extra zip-tie holes: 14 mm beyond the top/bottom M4 rows (outside the 120 mm frame edge)
 
