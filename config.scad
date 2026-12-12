@@ -307,19 +307,20 @@ pwr_led_dz = 23.0;     // 3 mm status LED sits this far below the power button c
 // front-right intake vent, held by 4 M2 screws into M2 heat-set inserts in two vertical standoff ribs. The inserts
 // go in from the back (plate) face, before the ITX board is fitted, so screw tension pulls each one against the
 // web in front of it instead of out of its pocket.
-// Board dimensions and holes are from Adafruit's EAGLE file (rev D).
+// Board outline and holes are from Adafruit's EAGLE file (rev D), checked against the board on hand (2026-12-12):
+// hole spans 20.3 / 35.6 mm edge to edge, 22.85 mm short side, 38.7 mm long side including the socket overhang.
 ser_pcb_l     = 38.1;    // Along Y (USB-C on the front short edge)
-ser_pcb_w     = 22.86;   // Along Z
+ser_pcb_w     = 22.85;   // Along Z (measured)
 ser_pcb_t     = 1.6;
 ser_hole_dy   = [2.54, 35.56];  // Mounting hole centres back from the USB edge
 ser_hole_dz   = [2.54, 20.32];  // Mounting hole centres up from the PCB bottom edge
 ser_insert_d  = 2.8;     // M2 heat-set insert hole for 3.0 mm OD inserts (adjust to your insert's recommended hole)
 ser_insert_l  = 4.0;     // Insert length (3.0 mm OD x 4 mm M2 inserts); pocket is 0.3 mm deeper
 ser_screw_d   = 2.4;     // M2 clearance through the web in front of the insert
-ser_usb_w     = 8.94;    // Receptacle body width (Z)
-ser_usb_h     = 3.26;    // Receptacle height above the PCB face (X); not in Adafruit's files, measure and adjust
+ser_usb_w     = 9.1;     // Receptacle body width (Z, measured), centred on the short edge
+ser_usb_h     = 3.2;     // Receptacle height above the PCB face (X, measured: 4.8 over board + socket)
 ser_usb_l     = 7.35;    // Receptacle body length (Y)
-ser_usb_overhang = 0.635; // Receptacle face past the PCB edge
+ser_usb_overhang = 0.5;   // Receptacle face past the PCB edge (measured)
 ser_plate_t   = 2.4;     // Mounting plate thickness (3 x 0.8 mm lines)
 ser_standoff  = 3.5;     // Rib height off the plate: clears solder joints on the PCB back and leaves a 1.6 mm web
                          // (2 x 0.8 mm lines) in front of the insert pocket
@@ -330,10 +331,13 @@ ser_usb_cx    = ser_pcb_x0 + ser_pcb_t + ser_usb_h / 2;     // 343.7: receptacle
 ser_usb_cz    = 35.0;                                       // Receptacle centre (Z), mid-height of the ITX I/O
 ser_pcb_y0    = wall_t + 0.2 + ser_usb_overhang;            // Receptacle face 0.2 mm behind the front wall
 ser_pcb_z0    = ser_usb_cz - ser_pcb_w / 2;
-// Front-wall opening sized for a USB-C plug overmold (most are <= 12.5 x 7 mm) so the plug seats fully
-// through the 3.2 mm wall
-ser_port_w    = 7.6;     // X
-ser_port_h    = 13.0;    // Z
+// Front-wall opening for the USB-C plug's boot: with the plug fully in, the boot stops 2.0 mm short of the
+// receptacle face, i.e. ~1.4 mm inside the opening, so the opening fits the boot (measured 6.4 x 12.4 mm rounded
+// rectangle, ~1 mm corners) with 1.5 mm clearance all round, so bulkier cords fit too
+ser_port_clear = 1.5;
+ser_port_w    = 6.4 + 2 * ser_port_clear;   // 9.4 (X)
+ser_port_h    = 12.4 + 2 * ser_port_clear;  // 15.4 (Z)
+ser_port_r    = 1.0 + ser_port_clear;       // 2.5: corner radius, a true 1.5 mm offset of the boot outline
 assert(ser_usb_cx + ser_port_w / 2 <= 350.85 - 2.0, "serial port opening must clear the front-right vent holes");
 assert(ser_usb_cz - ser_port_h / 2 >= shelf_lip_h + 1.0, "serial port opening must clear the rack shelf lip");
 assert(ser_plate_t + ser_standoff - ser_insert_l - 0.3 >= 1.6, "serial insert pocket must leave a 1.6 mm web");

@@ -310,10 +310,11 @@ module chassis_body() {
             rotate([90, 0, 0])
                 cylinder(h = wall_t + 4, d = 3.2, center = true);
 
-        // Serial console USB-C opening (plug overmold passes through the wall to the FT232H receptacle)
-        translate([ser_usb_cx, wall_t / 2, ser_usb_cz])
+        // Serial console USB-C opening (the plug's boot enters the wall to reach the FT232H receptacle).
+        // Stops at the wall's inside face so it doesn't nick the standoff rib behind it.
+        translate([ser_usb_cx, (wall_t - 1) / 2, ser_usb_cz])
             rotate([90, 0, 0])
-                rbox(ser_port_w, ser_port_h, wall_t + 4, r = ser_port_w / 2 - 0.01, center = true);
+                rbox(ser_port_w, ser_port_h, wall_t + 1.01, r = ser_port_r, center = true);
 
         // Serial adapter M2 heat-set insert pockets from the back (plate) face, M2 clearance through the front web
         for (hy = ser_hole_dy, hz = ser_hole_dz)
@@ -322,9 +323,6 @@ module chassis_body() {
                     cylinder(h = ser_insert_l + 0.3 + 1, d = ser_insert_d);
                     cylinder(h = ser_plate_t + ser_standoff + 2, d = ser_screw_d);
                 }
-        // Relief in the front rib behind the USB-C receptacle for its shell tabs' solder joints
-        translate([ser_pcb_x0 - 1.2, ser_pcb_y0 - ser_rib_w, ser_usb_cz - ser_usb_w / 2 - 1])
-            cube([1.2 + 0.01, 2 * ser_rib_w, ser_usb_w + 2]);
 
         // 4. Front-Right Intake Vent, 6 mm hex lattice (feeds cool air into front-right cable/motherboard zone)
         // Centred between the zip-tie anchor rows (holes span Z ~26.2-136.0, ~2.9 mm clear of both rows)
@@ -411,7 +409,7 @@ module chassis_body() {
 
 // FT232H serial adapter mount: a floor-standing plate joined to the front wall, with two full-height
 // standoff ribs under the PCB's front and rear mounting-hole pairs. Everything rises straight from the floor,
-// so it prints support-free; the shell-tab relief's roof overhangs only 1.2 mm.
+// so it prints support-free. The board's back is flat (nothing protrudes), so it sits directly on the ribs.
 module serial_adapter_mount() {
     top_z = ser_pcb_z0 + ser_pcb_w + 2.0;
     y1    = ser_pcb_y0 + ser_pcb_l + 1.0;
