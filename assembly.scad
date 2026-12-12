@@ -30,7 +30,7 @@ pull_sled_0     = 0;    // Pull out drive bay 0 by N mm to show removability
 explode         = 0;    // Explode distance (mm)
 show_shelf      = false; // Show the VEVOR rack shelf reference model
 
-// only = "all" or one group: "chassis_l", "chassis_r", "sleds", "hdds", "itx", "psu", "fans",
+// only = "all" or one group: "chassis_l", "chassis_r", "sleds", "hdds", "itx", "psu", "serial", "fans",
 //        "cage", "door", "lid_l", "lid_r", "shelf" (used by section_xz.scad to color each part's cut profile)
 // sled_i = -1 for all bays, or a bay index to emit only that sled / drive (used by interference.scad)
 module full_assembly(only = "all", sled_i = -1) {
@@ -74,6 +74,11 @@ module full_assembly(only = "all", sled_i = -1) {
         if (want("psu"))
         translate([explode + psu_x, psu_y, floor_t + psu_pad_h])
             mock_asrock_cl550b();
+
+        // Adafruit FT232H serial console adapter on its front-right mount (right half)
+        if (want("serial"))
+        translate([explode + ser_pcb_x0, ser_pcb_y0, ser_pcb_z0])
+            mock_ft232h();
 
         // 2x Rear 120mm Exhaust Fans (left fan with left half, right fan with right half)
         if (want("fans")) {

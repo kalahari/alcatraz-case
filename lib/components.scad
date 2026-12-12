@@ -104,3 +104,17 @@ module mock_vevor_shelf() {
                         }
     }
 }
+
+// Adafruit FT232H breakout (#2264, USB-C), on edge: PCB in the YZ plane, back face at X = 0, USB edge at Y = 0,
+// bottom edge at Z = 0, components on +X. The receptacle face sits ser_usb_overhang in front of the edge.
+module mock_ft232h() {
+    color("#0d47a1", 0.9)
+        cube([ser_pcb_t, ser_pcb_l, ser_pcb_w]);
+    color("#cfd8dc", 0.95)
+        translate([ser_pcb_t, -ser_usb_overhang, (ser_pcb_w - ser_usb_w) / 2])
+            cube([ser_usb_h, ser_usb_l, ser_usb_w]);
+    // FT232H chip, I2C switch and Stemma QT connector envelope
+    color("#212121", 0.9)
+        translate([ser_pcb_t, 12, 4])
+            cube([4.5, ser_pcb_l - 13, ser_pcb_w - 8]);
+}

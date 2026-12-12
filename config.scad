@@ -294,3 +294,37 @@ pwr_btn_d = 16.2;      // 16mm momentary power button
 pwr_btn_nut_d = 24.0;  // Clearance circle for the M16 retention nut behind the wall (~20-22 mm A/F hex)
 pwr_btn_nut_clear = 2.0; // Gap between the nut circle and the zip-tie anchor above it
 pwr_led_dz = 23.0;     // 3 mm status LED sits this far below the power button centre
+
+// --- Front-Panel Serial Console: Adafruit FT232H breakout (#2264, USB-C) ---
+// The ROCK 5 ITX's video console doesn't work on the current kernel, so its 3-pin debug UART header
+// (GND / UART2_TX / UART2_RX, 3.3 V, 1500000 8N1) is wired to an FT232H (D0 = TX, D1 = RX, GND) whose USB-C
+// port faces a front-wall opening just right of the ITX I/O cutout. The board stands on edge (PCB in the YZ
+// plane, components facing +X) on a floor-standing plate in the gap between the ITX board edge and the
+// front-right intake vent, held by 4 M2.5 self-tapping screws into two vertical standoff ribs.
+// Board dimensions and holes are from Adafruit's EAGLE file (rev D).
+ser_pcb_l     = 38.1;    // Along Y (USB-C on the front short edge)
+ser_pcb_w     = 22.86;   // Along Z
+ser_pcb_t     = 1.6;
+ser_hole_dy   = [2.54, 35.56];  // Mounting hole centres back from the USB edge
+ser_hole_dz   = [2.54, 20.32];  // Mounting hole centres up from the PCB bottom edge
+ser_pilot_d   = 2.2;     // M2.5 self-tapping pilot (through the ribs and plate)
+ser_usb_w     = 8.94;    // Receptacle body width (Z)
+ser_usb_h     = 3.26;    // Receptacle height above the PCB face (X); not in Adafruit's files, measure and adjust
+ser_usb_l     = 7.35;    // Receptacle body length (Y)
+ser_usb_overhang = 0.635; // Receptacle face past the PCB edge
+ser_plate_t   = 2.4;     // Mounting plate thickness (3 x 0.8 mm lines)
+ser_standoff  = 3.0;     // Rib height off the plate: clearance for solder joints on the PCB back
+ser_rib_w     = 6.0;     // Standoff rib width (Y)
+ser_plate_x0  = itx_x + itx_w + 2.0;                        // 334.6: 2 mm clear of the ITX board edge
+ser_pcb_x0    = ser_plate_x0 + ser_plate_t + ser_standoff;  // 340.0: PCB back face
+ser_usb_cx    = ser_pcb_x0 + ser_pcb_t + ser_usb_h / 2;     // 343.2: receptacle centre (X)
+ser_usb_cz    = 35.0;                                       // Receptacle centre (Z), mid-height of the ITX I/O
+ser_pcb_y0    = wall_t + 0.2 + ser_usb_overhang;            // Receptacle face 0.2 mm behind the front wall
+ser_pcb_z0    = ser_usb_cz - ser_pcb_w / 2;
+// Front-wall opening sized for a USB-C plug overmold (most are <= 12.5 x 7 mm) so the plug seats fully
+// through the 3.2 mm wall
+ser_port_w    = 7.6;     // X
+ser_port_h    = 13.0;    // Z
+assert(ser_usb_cx + ser_port_w / 2 <= 350.85 - 2.0, "serial port opening must clear the front-right vent holes");
+assert(ser_usb_cz - ser_port_h / 2 >= shelf_lip_h + 1.0, "serial port opening must clear the rack shelf lip");
+assert(ser_pcb_y0 + ser_pcb_l + 2 < psu_y - 3.2, "serial mount must stay in front of the PSU front stop");

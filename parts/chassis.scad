@@ -262,6 +262,9 @@ module chassis_body() {
             for (zx = [366, 398], zz = zip_right_z) {
                 front_zip_tie_anchor(zx, zz);
             }
+
+            // Front-panel serial console adapter mount (FT232H breakout on edge, USB-C facing the front wall)
+            serial_adapter_mount();
         }
 
         // --- FRONT PANEL CUTOUTS (Y = 0) ---
@@ -306,6 +309,20 @@ module chassis_body() {
         translate([itx_x + itx_w - 18, wall_t / 2, pwr_btn_z - pwr_led_dz])
             rotate([90, 0, 0])
                 cylinder(h = wall_t + 4, d = 3.2, center = true);
+
+        // Serial console USB-C opening (plug overmold passes through the wall to the FT232H receptacle)
+        translate([ser_usb_cx, wall_t / 2, ser_usb_cz])
+            rotate([90, 0, 0])
+                rbox(ser_port_w, ser_port_h, wall_t + 4, r = ser_port_w / 2 - 0.01, center = true);
+
+        // Serial adapter M2.5 pilot holes through the standoff ribs and plate
+        for (hy = ser_hole_dy, hz = ser_hole_dz)
+            translate([ser_plate_x0 - 1, ser_pcb_y0 + hy, ser_pcb_z0 + hz])
+                rotate([0, 90, 0])
+                    cylinder(h = ser_plate_t + ser_standoff + 2, d = ser_pilot_d);
+        // Relief in the front rib behind the USB-C receptacle for its shell tabs' solder joints
+        translate([ser_pcb_x0 - 1.2, ser_pcb_y0 - ser_rib_w, ser_usb_cz - ser_usb_w / 2 - 1])
+            cube([1.2 + 0.01, 2 * ser_rib_w, ser_usb_w + 2]);
 
         // 4. Front-Right Intake Vent, 6 mm hex lattice (feeds cool air into front-right cable/motherboard zone)
         // Centred between the zip-tie anchor rows (holes span Z ~26.2-136.0, ~2.9 mm clear of both rows)
@@ -388,6 +405,20 @@ module chassis_body() {
         lid_rail_ctr_gusset_y(rx, lid_ctr_back_y - 1.5, case_d - wall_t, tie_d = 6.0, through = wall_t);
     }
     } // union (shell + males)
+}
+
+// FT232H serial adapter mount: a floor-standing plate joined to the front wall, with two full-height
+// standoff ribs under the PCB's front and rear mounting-hole pairs. Everything rises straight from the floor,
+// so it prints support-free; the shell-tab relief's roof overhangs only 1.2 mm.
+module serial_adapter_mount() {
+    top_z = ser_pcb_z0 + ser_pcb_w + 2.0;
+    y1    = ser_pcb_y0 + ser_pcb_l + 1.0;
+    translate([ser_plate_x0, wall_t - 0.5, floor_t - 0.01])
+        cube([ser_plate_t, y1 - (wall_t - 0.5), top_z - floor_t]);
+    for (hy = ser_hole_dy)
+        translate([ser_plate_x0 + ser_plate_t - 0.01, max(wall_t - 0.5, ser_pcb_y0 + hy - ser_rib_w / 2), floor_t - 0.01])
+            cube([ser_standoff + 0.01, ser_pcb_y0 + hy + ser_rib_w / 2 - max(wall_t - 0.5, ser_pcb_y0 + hy - ser_rib_w / 2),
+                  ser_pcb_z0 + ser_pcb_w - floor_t]);
 }
 
 // Support-free zip-tie anchor loop on the inside of the front wall (Y = wall_t).

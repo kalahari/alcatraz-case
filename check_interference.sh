@@ -19,6 +19,7 @@ sleds:chassis sleds:lid sleds:door sleds:hdds hdds:chassis hdds:door
 door:chassis door:lid door_entry:chassis door_entry:lid
 itx:chassis itx:lid itx:psu itx:fans
 psu:chassis psu:lid psu:fans
+serial:chassis serial:lid serial:itx serial:psu shelf:serial
 fans:chassis fans:lid lid:chassis
 sweep0:chassis sweep1:chassis sweep2:chassis sweep3:chassis
 shelf:chassis shelf:lid shelf:door shelf:door_entry shelf:sleds shelf:hdds
