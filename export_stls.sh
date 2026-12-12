@@ -31,6 +31,17 @@ echo "Exporting dovetail_test_females_0.10-0.05.stl..."
   -o "${OUT_DIR}/dovetail_test_females_0.10-0.05.stl" \
   "${SCRIPT_DIR}/parts/dovetail_test.scad"
 
+echo "Exporting dovetail_test_0.05.stl..."
+"$OPENSCAD" --backend=Manifold \
+  -D "tols=[0.05]" \
+  -o "${OUT_DIR}/dovetail_test_0.05.stl" \
+  "${SCRIPT_DIR}/parts/dovetail_test.scad"
+
+echo "Exporting lid_rail_test_0.10.stl..."
+"$OPENSCAD" --backend=Manifold \
+  -o "${OUT_DIR}/lid_rail_test_0.10.stl" \
+  "${SCRIPT_DIR}/parts/lid_rail_test.scad"
+
 echo ""
 echo "All STLs exported to ${OUT_DIR}/:"
 ls -lh "${OUT_DIR}"/*.stl

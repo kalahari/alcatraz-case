@@ -92,11 +92,11 @@ X/Z section of the full assembly through the middle of the set-back front-right 
 | :---: | :---: |
 | ![Foot Section](renders/section_xz_fr_foot.png) | ![Cutaway](renders/section_xz_fr_foot_cutaway.png) |
 
-### Front-Removable HDD Sled & Dovetail Tolerance Coupon
+### Front-Removable HDD Sled & Fit Test Coupons
 
-| Tool-less Pinch-Latch Sled | Dovetail Fit Test Coupon |
-| :---: | :---: |
-| ![HDD Sled](renders/preview_sled.png) | ![Dovetail Test Coupon](renders/preview_dovetail_test.png) |
+| Tool-less Pinch-Latch Sled | Dovetail Fit Test Coupon | Lid Rail Fit Test Coupon |
+| :---: | :---: | :---: |
+| ![HDD Sled](renders/preview_sled.png) | ![Dovetail Test Coupon](renders/preview_dovetail_test.png) | ![Lid Rail Test Coupon](renders/preview_lid_rail_test.png) |
 
 ---
 
@@ -118,7 +118,7 @@ To fit the **Bambu Lab X2D** build volume without gluing or metal brackets along
 - **Chassis floor dovetails:** 9 stopped vertical Z-slide dovetails evenly spaced at a `24.0 mm` pitch along the floor seam (`dt_neck = 12 mm`, `dt_tip = 18 mm`, `dt_depth = 10 mm`, `dt_tol = 0.05 mm`). A `2.0 mm` positive Z-stop floor on the right half prevents over-insertion when sliding the left half straight down.
 - **Vertical tongue-and-groove:** At the seam, the front and rear walls are thickened to `6.4 mm` by an inside pad (`X = 210–218.65`, a `1.6 mm` end wall past the groove; the right rear fan frame sits `1.35 mm` beyond it), and a tongue (`3.2 mm` wide × `3.0 mm` deep) on the left half mates into a groove on the right half, giving a `1.6 | 3.2 | 1.6` profile that prints cleanly with a `0.8 mm` nozzle. The rear tongue runs full height; the front pad and tongue start above the ITX I/O cutout (the board edge sits inside the pad footprint below it), with a 45° bevel under the pad. The tongue is open at the top, so it doesn't interfere with the Z-slide assembly. The front upper vent is a single hex-hole field that skips any hole within `2 mm` of the seam pad, leaving a solid strip down the seam.
 - **Lid seam dovetails:** 7 stopped Z-slide dovetails at a `32.0 mm` pitch with a `1.2 mm` top Z-stop cap, contained entirely within the `3.2 mm` lid plate so they never interfere with the wall rails or drop-in motion.
-- **Tolerance test coupon:** `parts/dovetail_test.scad` generates a small calibration print to dial in `dt_tol` for your filament and printer before committing to the full chassis halves.
+- **Tolerance test coupons:** `parts/dovetail_test.scad` generates a small calibration print of the floor seam dovetail to dial in `dt_tol` for your filament and printer before committing to the full chassis halves (`dovetail_test_0.05.stl` is one male and one `0.05 mm` female; `dovetail_test_females_0.10-0.05.stl` is the two females only). `parts/lid_rail_test.scad` is the lid-to-case wall rail at `lid_rail_tol` (`0.10 mm`), cut directly from the right side wall (tenon + 45° brace, on a `3 mm` foot) and the right lid half (skirt + mortise, printed top-down like the lid), so it matches the real parts; slide the lid piece onto the wall piece along the rail.
 
 ### 3. Drop-In Sliding Lid Lock
 The lid locks onto the chassis without screws using **wall-anchored inverted dovetail rails** (`lid_rail_tol = 0.10 mm`) — no inner ledges, and printable without tree supports:
@@ -184,7 +184,8 @@ alcatraz-case/
 │   ├── hdd_cage.scad        # Standalone elevated 4-bay HDD cage
 │   ├── hdd_sled.scad        # Tool-less pinch-latch 3.5" drive sled (print 4x)
 │   ├── hdd_door.scad        # Perforated front drive bay door (stepped side hooks, full-height dovetail handle)
-│   └── dovetail_test.scad   # Tolerance calibration coupon
+│   ├── dovetail_test.scad   # Floor seam dovetail tolerance coupon
+│   └── lid_rail_test.scad   # Lid-to-case wall rail fit coupon (cut from the real parts)
 ├── renders/                 # Generated preview PNGs
 ├── stl/                     # Exported STL files ready for slicing
 ├── rail_xsection.scad       # Wall-rail XZ cross-section helper (used by render.sh)
@@ -213,12 +214,14 @@ Outputs to `stl/`:
 - `hdd_sled.stl` (print 4×)
 - `hdd_door.stl`
 - `dovetail_test_females_0.10-0.05.stl`
+- `dovetail_test_0.05.stl` (male + `0.05 mm` female)
+- `lid_rail_test_0.10.stl` (wall rail + lid socket at `lid_rail_tol`)
 
 ### Regenerate preview renders
 ```bash
 ./render.sh
 ```
-Outputs `preview_front_iso.png`, `preview_interior.png`, `preview_shelf.png`, `preview_dovetails.png`, the wall-rail cross-sections (`preview_rail_male.png`, `preview_rail_female.png`, `preview_rail_profile.png`), and the cage-foot assembly sections (`section_xz_full.png`, `section_xz_fr_foot.png`, `section_xz_fr_foot_cutaway.png`) to `renders/`.
+Outputs `preview_front_iso.png`, `preview_interior.png`, `preview_shelf.png`, `preview_dovetails.png`, the wall-rail cross-sections (`preview_rail_male.png`, `preview_rail_female.png`, `preview_rail_profile.png`), the cage-foot assembly sections (`section_xz_full.png`, `section_xz_fr_foot.png`, `section_xz_fr_foot_cutaway.png`), and the lid rail coupon (`preview_lid_rail_test.png`) to `renders/`.
 
 ### Check for part interference
 ```bash

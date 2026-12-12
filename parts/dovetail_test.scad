@@ -1,7 +1,8 @@
 // =============================================================================
 // Stopped Dovetail Tolerance Test Coupon
 // Matches exact chassis floor seam geometry (7.6mm thick, 2.0mm Z-stop)
-// Prints 1 male tenon + 2 labeled female sockets (0.10, 0.05 mm clearance)
+// Prints 1 male tenon + labeled female sockets (default 0.10, 0.05 mm clearance;
+// override with -D 'tols=[0.05]' for a single set)
 // =============================================================================
 
 include <../config.scad>

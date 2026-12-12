@@ -59,4 +59,9 @@ echo "Rendering 4U compact assembly previews..."
   --camera=216,48,85,70,0,15,760 \
   -D 'mode="cutaway"' -o renders/section_xz_fr_foot_cutaway.png section_xz.scad
 
+# 6. Lid-to-case wall-rail fit coupon (wall piece on its foot, lid piece top-down)
+"$OPENSCAD" --backend=Manifold --render --imgsize=1200,800 \
+  --camera=28,12,6,55,0,25,130 \
+  -o renders/preview_lid_rail_test.png parts/lid_rail_test.scad
+
 echo "Done! Previews saved in renders/"
