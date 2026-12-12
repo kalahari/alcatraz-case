@@ -66,7 +66,7 @@ lid_rail_tip     = 10.0;           // Dovetail tip width at top (wide)
 lid_rail_neck    = 6.0;            // Dovetail neck width at bottom of tenon (narrow)
 lid_rail_d       = 5.2;            // Dovetail tenon vertical depth (= how far side walls are lowered); 5.2 puts the
                                    // side-wall top (161.6) and lid skirt bottom on the 0.4 mm layer grid
-lid_rail_tol     = 0.10;           // Sliding clearance between tenon and mortise
+lid_rail_tol     = 0.20;           // Sliding clearance between tenon and mortise (0.20 from the 0.8 mm nozzle coupons)
 lid_rail_house   = 1.6;            // Lid female inner-jaw thickness (case side of mortise)
 lid_rail_lip     = 1.2;            // Extra female depth below the neck for the catch jaws
 wall_top_z       = lid_seat_z - lid_rail_d; // Side-wall top (= dovetail neck height)
@@ -101,10 +101,10 @@ lid_ctr_back_start = 201.5;        // Chassis rear centre male forward edge
 // (lid_rail_ctr_shell_xz at lid_rail_tol, which runs from the jaw tip up to the plate at z 0.2).
 // Right edge: 1 mm clear of the right centre sockets and chassis centre male tenons (lid_ctr_xr - tip/2).
 lid_seam_rib_h   = 4.0;
-lid_ctr_jaw_z    = lid_rail_d + lid_rail_lip + lid_rail_tol;          // 6.5: capture block depth below the plate
-lid_ctr_jaw_x    = lid_ctr_tip / 2 + lid_rail_house + lid_rail_tol;   // 6.7: jaw tip half-width
+lid_ctr_jaw_z    = lid_rail_d + lid_rail_lip + lid_rail_tol;          // 6.6: capture block depth below the plate
+lid_ctr_jaw_x    = lid_ctr_tip / 2 + lid_rail_house + lid_rail_tol;   // 6.8: jaw tip half-width
 lid_seam_rib_x0  = lid_ctr_xl + lid_ctr_jaw_x
-                   + (lid_ctr_jaw_z - lid_seam_rib_h) * lid_ctr_jaw_z / (lid_ctr_jaw_z + 0.2); // 203.13
+                   + (lid_ctr_jaw_z - lid_seam_rib_h) * lid_ctr_jaw_z / (lid_ctr_jaw_z + 0.2); // 203.32
 lid_seam_rib_x1  = split_x + 14.0; // 228.0
 lid_seam_rib_y0  = wall_t + wall_top_lip + 1; // 10.2: clears the front wall-top lip
 lid_seam_notch_tol = 0.3;
@@ -227,11 +227,11 @@ door_seg_local = [0.0, 50.0, 100.0];                          // Hook segment bo
 door_entry_lift = door_seg_len;                               // Door raised this much for the push-in entry
 door_lug_w     = 3.0;                                         // Lug / notch width in X, at each side of the opening
 door_stem_t    = 1.6;                                         // Hook stem thickness (X), just inside the opening edge
+door_tol       = 0.10;                                        // Door hook sliding clearance (kept at 0.10; the door prints with 0.4 mm)
 door_lug_y1    = 4.7;                                         // Lug front-to-back extent into the case (Y)
-door_head_y0   = door_lug_y1 + lid_rail_tol;                  // Hook head inner face, 0.1 mm clear of the lug
+door_head_y0   = door_lug_y1 + door_tol;                      // Hook head inner face, 0.1 mm clear of the lug
 door_head_y1   = door_head_y0 + 1.7;                          // Hook head outer face (Y)
 door_foot_h    = 2.0;                                         // Door foot height; rests on the sill (Z 10.0)
-door_tol       = lid_rail_tol;                                // Same sliding clearance as the lid rails
 door_handle_neck = 8.0;                                       // Full-height center dovetail handle neck width
 door_handle_tip  = 14.0;                                      // Full-height center dovetail handle tip width
 door_handle_d    = 8.0;                                       // Full-height center dovetail handle protrusion
