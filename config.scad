@@ -112,7 +112,7 @@ lid_seam_notch_tol = 0.3;
 // --- Fasteners & Tolerances ---
 tol         = 0.25;    // General sliding/fit tolerance
 m3_hole_d   = 3.4;     // M3 clearance hole
-m3_insert_d = 4.6;     // M3 heat-set insert hole (Voron/standard)
+m3_insert_d = 4.3;     // M3 heat-set insert hole for 4.5 mm OD x 6 mm inserts (ITX standoffs)
 m3_insert_h = 6.0;     // M3 heat-set insert depth
 m4_hole_d   = 4.4;     // M4 clearance hole (shelf & fan mounting)
 
@@ -198,7 +198,8 @@ function shelf_slot_cy(r) = shelf_y0 + shelf_slot_y0[r] + shelf_slot_l / 2;
 // Inserts are pressed in from inside the case, so screw tension pulls them against the boss, not out of it.
 cage_slide_d = 40.0;  // How far right of its seat the HDD cage is lowered before sliding left into its floor pockets
                       // (its feet and base plate are swept over this by check_interference.sh's cage_slide check)
-shelf_insert_d     = 5.6;   // M4 heat-set insert hole (for 8 mm long M4 inserts; adjust to your insert's spec)
+shelf_insert_d     = 5.3;   // M4 heat-set insert hole for 5.5 mm OD x 8 mm inserts (adjust to your insert's spec);
+                            // 10 mm inserts would need shelf_insert_h = 10, which raises the bosses 2 mm
 shelf_insert_h     = 8.0;   // Insert length
 shelf_insert_boss_d = 11.0; // Boss diameter
 shelf_insert_boss_z = shelf_insert_h + 2.0;  // Boss top above the case bottom (10 mm; 6.4 mm above the floor)
@@ -300,24 +301,29 @@ pwr_led_dz = 23.0;     // 3 mm status LED sits this far below the power button c
 // (GND / UART2_TX / UART2_RX, 3.3 V, 1500000 8N1) is wired to an FT232H (D0 = TX, D1 = RX, GND) whose USB-C
 // port faces a front-wall opening just right of the ITX I/O cutout. The board stands on edge (PCB in the YZ
 // plane, components facing +X) on a floor-standing plate in the gap between the ITX board edge and the
-// front-right intake vent, held by 4 M2.5 self-tapping screws into two vertical standoff ribs.
+// front-right intake vent, held by 4 M2 screws into M2 heat-set inserts in two vertical standoff ribs. The inserts
+// go in from the back (plate) face, before the ITX board is fitted, so screw tension pulls each one against the
+// web in front of it instead of out of its pocket.
 // Board dimensions and holes are from Adafruit's EAGLE file (rev D).
 ser_pcb_l     = 38.1;    // Along Y (USB-C on the front short edge)
 ser_pcb_w     = 22.86;   // Along Z
 ser_pcb_t     = 1.6;
 ser_hole_dy   = [2.54, 35.56];  // Mounting hole centres back from the USB edge
 ser_hole_dz   = [2.54, 20.32];  // Mounting hole centres up from the PCB bottom edge
-ser_pilot_d   = 2.2;     // M2.5 self-tapping pilot (through the ribs and plate)
+ser_insert_d  = 2.8;     // M2 heat-set insert hole for 3.0 mm OD inserts (adjust to your insert's recommended hole)
+ser_insert_l  = 4.0;     // Insert length (3.0 mm OD x 4 mm M2 inserts); pocket is 0.3 mm deeper
+ser_screw_d   = 2.4;     // M2 clearance through the web in front of the insert
 ser_usb_w     = 8.94;    // Receptacle body width (Z)
 ser_usb_h     = 3.26;    // Receptacle height above the PCB face (X); not in Adafruit's files, measure and adjust
 ser_usb_l     = 7.35;    // Receptacle body length (Y)
 ser_usb_overhang = 0.635; // Receptacle face past the PCB edge
 ser_plate_t   = 2.4;     // Mounting plate thickness (3 x 0.8 mm lines)
-ser_standoff  = 3.0;     // Rib height off the plate: clearance for solder joints on the PCB back
-ser_rib_w     = 6.0;     // Standoff rib width (Y)
+ser_standoff  = 3.5;     // Rib height off the plate: clears solder joints on the PCB back and leaves a 1.6 mm web
+                         // (2 x 0.8 mm lines) in front of the insert pocket
+ser_rib_w     = 7.0;     // Standoff rib width (Y): 2.1 mm walls beside the insert pocket
 ser_plate_x0  = itx_x + itx_w + 2.0;                        // 334.6: 2 mm clear of the ITX board edge
-ser_pcb_x0    = ser_plate_x0 + ser_plate_t + ser_standoff;  // 340.0: PCB back face
-ser_usb_cx    = ser_pcb_x0 + ser_pcb_t + ser_usb_h / 2;     // 343.2: receptacle centre (X)
+ser_pcb_x0    = ser_plate_x0 + ser_plate_t + ser_standoff;  // 340.5: PCB back face
+ser_usb_cx    = ser_pcb_x0 + ser_pcb_t + ser_usb_h / 2;     // 343.7: receptacle centre (X)
 ser_usb_cz    = 35.0;                                       // Receptacle centre (Z), mid-height of the ITX I/O
 ser_pcb_y0    = wall_t + 0.2 + ser_usb_overhang;            // Receptacle face 0.2 mm behind the front wall
 ser_pcb_z0    = ser_usb_cz - ser_pcb_w / 2;
@@ -327,4 +333,5 @@ ser_port_w    = 7.6;     // X
 ser_port_h    = 13.0;    // Z
 assert(ser_usb_cx + ser_port_w / 2 <= 350.85 - 2.0, "serial port opening must clear the front-right vent holes");
 assert(ser_usb_cz - ser_port_h / 2 >= shelf_lip_h + 1.0, "serial port opening must clear the rack shelf lip");
+assert(ser_plate_t + ser_standoff - ser_insert_l - 0.3 >= 1.6, "serial insert pocket must leave a 1.6 mm web");
 assert(ser_pcb_y0 + ser_pcb_l + 2 < psu_y - 3.2, "serial mount must stay in front of the PSU front stop");

@@ -315,11 +315,13 @@ module chassis_body() {
             rotate([90, 0, 0])
                 rbox(ser_port_w, ser_port_h, wall_t + 4, r = ser_port_w / 2 - 0.01, center = true);
 
-        // Serial adapter M2.5 pilot holes through the standoff ribs and plate
+        // Serial adapter M2 heat-set insert pockets from the back (plate) face, M2 clearance through the front web
         for (hy = ser_hole_dy, hz = ser_hole_dz)
             translate([ser_plate_x0 - 1, ser_pcb_y0 + hy, ser_pcb_z0 + hz])
-                rotate([0, 90, 0])
-                    cylinder(h = ser_plate_t + ser_standoff + 2, d = ser_pilot_d);
+                rotate([0, 90, 0]) {
+                    cylinder(h = ser_insert_l + 0.3 + 1, d = ser_insert_d);
+                    cylinder(h = ser_plate_t + ser_standoff + 2, d = ser_screw_d);
+                }
         // Relief in the front rib behind the USB-C receptacle for its shell tabs' solder joints
         translate([ser_pcb_x0 - 1.2, ser_pcb_y0 - ser_rib_w, ser_usb_cz - ser_usb_w / 2 - 1])
             cube([1.2 + 0.01, 2 * ser_rib_w, ser_usb_w + 2]);
