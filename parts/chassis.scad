@@ -18,6 +18,9 @@ rear_fan2_cz = rear_fan_cz - rear_fan2_drop; // Right fan lowered to clear the r
 io_cut_z0          = floor_t + itx_standoff_h + itx_pcb_t - 2.0;
 seam_front_pad_z0  = io_cut_z0 + io_cutout_h + 1.0;          // bevel foot on the wall
 seam_front_tg_z0   = seam_front_pad_z0 + seam_pad_t;         // tongue/groove bottom in the front wall
+// Rear tongue/groove starts one layer above the bottom-edge chamfer, which would otherwise thin the groove's
+// outer skin to 0.35 mm on the first layer.
+seam_rear_tg_z0    = edge_chamfer + 0.4;                     // 2.4
 
 // Front-wall zip-tie anchor rows (anchor centre Z) and each anchor's Z extent on the wall relative to its centre
 // (see front_zip_tie_anchor: 45-deg bevel below the tunnel, solid cap above it)
@@ -290,7 +293,7 @@ module chassis_body() {
         // Centred between the zip-tie anchor rows (holes span Z ~80.6-125.6, ~2.3 mm clear of both rows)
         translate([front_vent_xc, wall_t + 2, zip_gap_mid(zip_ctr_z)])
             rotate([90, 0, 0])
-                hex_vents(front_vent_x1 - front_vent_x0, 46, wall_t + 4,
+                hex_vents(front_vent_x1 - front_vent_x0, 46, wall_t + 4, hole_d = case_vent_hole_d,
                           skip_x = [[seam_pad_x0 - 2 - front_vent_xc,
                                      seam_pad_x1 + 2 - front_vent_xc]]);
 
@@ -308,18 +311,18 @@ module chassis_body() {
         // Centred between the zip-tie anchor rows (holes span Z ~26.2-136.0, ~2.9 mm clear of both rows)
         translate([psu_x + psu_w / 2, wall_t + 2, zip_gap_mid(zip_right_z)])
             rotate([90, 0, 0])
-                hex_vents(68, 110, wall_t + 4);
+                hex_vents(68, 110, wall_t + 4, hole_d = case_vent_hole_d);
 
         // --- REAR PANEL CUTOUTS (Y = case_d) ---
         // 1. Rear-Left 120mm Exhaust Fan (behind HDDs)
         translate([rear_fan1_cx, case_d - wall_t / 2, rear_fan_cz])
             rotate([90, 0, 0])
-                fan_cutout(depth = wall_t + 4);
+                fan_cutout(depth = wall_t + 4, hole_d = case_vent_hole_d);
 
         // 2. Rear-Center 120mm Exhaust Fan (behind ITX)
         translate([rear_fan2_cx, case_d - wall_t / 2, rear_fan2_cz])
             rotate([90, 0, 0])
-                fan_cutout(depth = wall_t + 4);
+                fan_cutout(depth = wall_t + 4, hole_d = case_vent_hole_d);
 
         // 3. Rear-Right Vertical ATX PSU Exhaust, AC Inlet & Mounting Holes.
         //    The PSU is rotated 180 deg about Y (fan facing into the case), so the cutout is too.
@@ -421,12 +424,12 @@ module front_zip_tie_anchor(xc, zc) {
 }
 
 // Vertical seam tongue (expand = 0, left half) or groove (expand = dt_tol, right half), centred in the
-// seam_wall_t pads. Rear: full height. Front: from where the pad reaches full thickness (above the ITX I/O
+// seam_wall_t pads. Rear: from just above the bottom-edge chamfer. Front: from where the pad reaches full thickness (above the ITX I/O
 // cutout) to the top. Open at the top so Z-slide mating never interferes.
 module seam_tongue_all(expand = 0) {
     x0 = split_x - split_clearance / 2;
     x1 = split_x + seam_tongue_d;
-    for (t = [[seam_wall_t / 2, seam_front_tg_z0], [case_d - seam_wall_t / 2, -5]]) {
+    for (t = [[seam_wall_t / 2, seam_front_tg_z0], [case_d - seam_wall_t / 2, seam_rear_tg_z0]]) {
         yc = t[0]; z0 = t[1];
         translate([x0, yc - seam_tongue_w / 2 - expand, z0])
             cube([x1 + expand - x0, seam_tongue_w + 2 * expand, case_h + 10 - z0]);

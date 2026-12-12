@@ -64,7 +64,8 @@ lid_dt_y_pos = [for (i = [0 : lid_dt_count - 1]) case_d / 2 + (i - (lid_dt_count
 lid_seat_z       = case_h - lid_t; // Underside of lid plate when seated (166.8)
 lid_rail_tip     = 10.0;           // Dovetail tip width at top (wide)
 lid_rail_neck    = 6.0;            // Dovetail neck width at bottom of tenon (narrow)
-lid_rail_d       = 5.0;            // Dovetail tenon vertical depth (= how far side walls are lowered)
+lid_rail_d       = 5.2;            // Dovetail tenon vertical depth (= how far side walls are lowered); 5.2 puts the
+                                   // side-wall top (161.6) and lid skirt bottom on the 0.4 mm layer grid
 lid_rail_tol     = 0.10;           // Sliding clearance between tenon and mortise
 lid_rail_house   = 1.6;            // Lid female inner-jaw thickness (case side of mortise)
 lid_rail_lip     = 1.2;            // Extra female depth below the neck for the catch jaws
@@ -100,10 +101,10 @@ lid_ctr_back_start = 201.5;        // Chassis rear centre male forward edge
 // (lid_rail_ctr_shell_xz at lid_rail_tol, which runs from the jaw tip up to the plate at z 0.2).
 // Right edge: 1 mm clear of the right centre sockets and chassis centre male tenons (lid_ctr_xr - tip/2).
 lid_seam_rib_h   = 4.0;
-lid_ctr_jaw_z    = lid_rail_d + lid_rail_lip + lid_rail_tol;          // 6.3: capture block depth below the plate
+lid_ctr_jaw_z    = lid_rail_d + lid_rail_lip + lid_rail_tol;          // 6.5: capture block depth below the plate
 lid_ctr_jaw_x    = lid_ctr_tip / 2 + lid_rail_house + lid_rail_tol;   // 6.7: jaw tip half-width
 lid_seam_rib_x0  = lid_ctr_xl + lid_ctr_jaw_x
-                   + (lid_ctr_jaw_z - lid_seam_rib_h) * lid_ctr_jaw_z / (lid_ctr_jaw_z + 0.2); // 202.93
+                   + (lid_ctr_jaw_z - lid_seam_rib_h) * lid_ctr_jaw_z / (lid_ctr_jaw_z + 0.2); // 203.13
 lid_seam_rib_x1  = split_x + 14.0; // 228.0
 lid_seam_rib_y0  = wall_t + wall_top_lip + 1; // 10.2: clears the front wall-top lip
 lid_seam_notch_tol = 0.3;
@@ -148,7 +149,7 @@ cage_cap_rib_in = 6.0;                               // Left/right lid capture r
 cage_pad_gap = 0.3;                                   // Clearance between pad bottoms and the cage capture plate
 cage_cap_top = lid_seat_z - cage_pad_h - cage_pad_gap - floor_t; // Cage capture plate top (local)
 cage_stay_gap = 0.2;                                  // Clearance between the wall stays and the cage ends
-cage_stay_t   = 2.2;                                  // Stay thickness (Y)
+cage_stay_t   = 2.4;                                  // Stay thickness (Y; 3 × 0.8 mm lines)
 cage_stay_x1  = cage_x + 4.5;                         // Stays run from the left wall to this X (overlap cage top)
 // Stay bottom bevel meets the wall here: low enough that the 45° bevel passes cage_stay_gap above the
 // front-left top corner of the cage's top catch bar (X = cage_x, Z = top of the drive bays)
@@ -213,13 +214,13 @@ sled_open_x0   = cage_x + cage_wall - 0.5;                    // Sled opening le
 sled_open_x1   = sled_open_x0 + (cage_w - 2 * cage_wall + 1.0); // Sled opening right edge (world X, 153.9)
 sled_open_z0   = 10.0;                                        // Sled opening bottom (world Z); door clears the shelf lip
 assert(sled_open_z0 >= shelf_lip_h + 1.0, "door bottom must clear the rack shelf front lip");
-sled_open_z1   = lid_seat_z - lid_rail_hang;                  // Sled opening top (world Z); clears wall-rail brace (153.8)
+sled_open_z1   = lid_seat_z - lid_rail_hang;                  // Sled opening top (world Z); clears wall-rail brace (153.6)
 
 door_x0        = cage_x + cage_wall - 4.0;                    // Door left edge (world X, 9.4)
 door_w         = cage_w - 2 * cage_wall + 8.0;                // 148.0 mm
 door_t         = 3.2;                                         // Door panel thickness (outside the front wall)
 door_z0        = sled_open_z0;                                // Door bottom (world Z, 10.0; 1.37 mm above the shelf lip)
-door_h         = sled_open_z1 - sled_open_z0;                 // Door height = sled opening height (143.8)
+door_h         = sled_open_z1 - sled_open_z0;                 // Door height = sled opening height (143.6)
 door_seg_len   = 25.0;                                        // Hook segment length (Z); 3 sets per edge
 door_seg_local = [0.0, 50.0, 100.0];                          // Hook segment bottoms, local Z, when locked (25 mm pitch 50);
                                                               // top entry notch ends at Z 160.0, below the wall-top lip (160.8)
@@ -281,6 +282,7 @@ psu_y = case_d - wall_t - psu_d;       // Flush with REAR wall!
 // --- Cooling Fans (2x 120mm Rear Exhaust) ---
 fan_size         = 120.0;
 fan_hole_spacing = 105.0;
+case_vent_hole_d = 5.9;    // Chassis vents & fan grilles: 5.9 mm holes on the 7.5 mm hex lattice leave 1.6 mm webs (2 × 0.8 mm lines)
 fan_thickness    = 25.0;
 fan_bore_d       = 116.0;
 rear_fan2_cx     = 280.0;  // Right rear fan: frame x 220..340, 1.35 mm clear of the rear seam pad, 0.8 mm clear of the PSU

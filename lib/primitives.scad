@@ -63,10 +63,10 @@ module m3_standoff(h = 10, od = 8.0) {
 }
 
 // Fan cutout (bore + 4x M4 mounting holes), oriented along Z axis (extrude through wall)
-module fan_cutout(size = fan_size, spacing = fan_hole_spacing, bore_d = fan_bore_d, depth = 10) {
+module fan_cutout(size = fan_size, spacing = fan_hole_spacing, bore_d = fan_bore_d, depth = 10, hole_d = 6.0) {
     // Center airflow bore: 6 mm hex lattice (same as the drive sleds & cage), whole holes only inside the bore
     translate([0, 0, -depth / 2])
-        hex_vents(bore_d, bore_d, depth, clip_r = bore_d / 2);
+        hex_vents(bore_d, bore_d, depth, hole_d = hole_d, clip_r = bore_d / 2);
     // 4 mounting holes
     for (sx = [-1, 1], sy = [-1, 1]) {
         translate([sx * spacing / 2, sy * spacing / 2, 0])

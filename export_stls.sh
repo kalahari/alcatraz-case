@@ -25,22 +25,22 @@ export_part "sled"  "hdd_sled.stl"
 export_part "door"  "hdd_door.stl"
 export_part "cage"  "hdd_cage.stl"
 
-echo "Exporting dovetail_test_females_0.10-0.05.stl..."
-"$OPENSCAD" --backend=Manifold \
-  -D "show_male=false" \
-  -o "${OUT_DIR}/dovetail_test_females_0.10-0.05.stl" \
-  "${SCRIPT_DIR}/parts/dovetail_test.scad"
+# Test coupons: one STL per part. The males don't depend on the clearance, so each has one file.
+export_coupon() {
+  local scad="$1" out_file="$2"; shift 2
+  echo "Exporting ${out_file}..."
+  "$OPENSCAD" --backend=Manifold "$@" -o "${OUT_DIR}/${out_file}" "${SCRIPT_DIR}/parts/${scad}"
+}
 
-echo "Exporting dovetail_test_0.05.stl..."
-"$OPENSCAD" --backend=Manifold \
-  -D "tols=[0.05]" \
-  -o "${OUT_DIR}/dovetail_test_0.05.stl" \
-  "${SCRIPT_DIR}/parts/dovetail_test.scad"
+export_coupon dovetail_test.scad "dovetail_test_male.stl" -D 'show="male"'
+for t in 0.10 0.05; do
+  export_coupon dovetail_test.scad "dovetail_test_female_${t}.stl" -D 'show="female"' -D "tols=[${t}]"
+done
 
-echo "Exporting lid_rail_test_0.10.stl..."
-"$OPENSCAD" --backend=Manifold \
-  -o "${OUT_DIR}/lid_rail_test_0.10.stl" \
-  "${SCRIPT_DIR}/parts/lid_rail_test.scad"
+export_coupon lid_rail_test.scad "lid_rail_test_male.stl" -D 'show="male"'
+for t in 0.10 0.15 0.20; do
+  export_coupon lid_rail_test.scad "lid_rail_test_female_${t}.stl" -D 'show="female"' -D "lid_rail_tol=${t}"
+done
 
 echo ""
 echo "All STLs exported to ${OUT_DIR}/:"
