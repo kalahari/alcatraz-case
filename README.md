@@ -232,7 +232,12 @@ Intersects every relevant pair of assembled part groups (chassis, lid, cage, sle
 ```bash
 ./check_frozen.sh
 ```
-The HDD cage and drive sleds are **frozen**: they were already being printed as of commit `a9ea4b1`, so the rest of the design has to fit them as they are. This re-exports each frozen part from the current source and compares it byte-for-byte with its STL at `FROZEN_REF` (default `a9ea4b1`). It exits non-zero if either would change, including changes that only reach them through shared `config.scad` values (for example the lid thickness, which sets the cage height). `export_stls.sh` runs it at the end and prints a warning on failure. If a frozen part is deliberately changed and reprinted, set the new baseline with `FROZEN_REF`, or update the default in the script.
+These parts are **frozen** because they have already been printed, so the rest of the design has to fit them as they are:
+
+- HDD cage and drive sleds: printed since 2026-12-07, baseline commit `a9ea4b1`
+- Lid halves (`lid_left.stl`, `lid_right.stl`): printed since 2026-12-12, baseline commit `715824f`
+
+The script re-exports each frozen part from the current source and compares it byte-for-byte with its STL at that part's baseline commit. It exits non-zero if any of them would change, including changes that only reach them through shared `config.scad` values (for example the lid thickness, which sets the cage height, or the lid rail and seam dovetail values, which shape the lid). `export_stls.sh` runs it at the end and prints a warning on failure. If a frozen part is deliberately changed and reprinted, update its baseline in the `FROZEN` list in the script. Setting `FROZEN_REF` compares every part against that one commit instead.
 
 ### Custom section views
 `section_xz.scad` cuts the full assembly on an X/Z plane. `mode="slab"` draws a flat, per-part-colored profile; `mode="cutaway"` removes everything in front of the plane. Override the cut with `-D 'cut_y=<mm>'` and aim the camera at the same Y:
