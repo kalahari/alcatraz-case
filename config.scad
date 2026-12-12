@@ -262,10 +262,30 @@ itx_holes = [
 // clearance) while the cage slides in from the right
 cage_fr_dy = (itx_y + itx_holes[0][1] + 4.5 + 0.5) - cage_y;
 
-// Standard ATX/Mini-ITX Rear I/O Shield Cutout
-io_cutout_w = 158.75;
-io_cutout_h = 44.45;
-io_cutout_x_offset = 5.6;
+// Standard ATX/Mini-ITX rear I/O aperture, placed per ATX Specification 2.03 Figures 3 and 4 so a standard
+// I/O shield clips in. The spec dimensions the aperture from "Datum 0,0", the ATX mounting hole 0.400" from the
+// I/O edge; Mini-ITX hole F (itx_holes[1]) sits 4.9" from it on that row, hole C (itx_holes[0]) at (11.1", 0.9").
+//   - Aperture edges 5.196" and 5.196 + 6.25" from the datum (it overhangs the hole-C board edge by 2.44 mm)
+//   - Aperture bottom 0.088" below the board's underside (0.150" below the top of a 0.062" board)
+//   - Inside face of the back panel 0.483" from the datum toward the I/O edge; panel 0.037-0.052" thick
+//   - 0.1" keepout around the aperture on both faces (the shield's clip points)
+atx_in      = 25.4;
+io_cutout_w = 6.25 * atx_in;    // 158.75
+io_cutout_h = 1.75 * atx_in;    // 44.45
+io_cutout_x_offset = itx_holes[0][0] + 11.1 * atx_in - (5.196 + 6.25) * atx_in; // -2.44: aperture start (board X)
+io_cut_z0   = floor_t + itx_standoff_h - 0.088 * atx_in;                         // 11.36: aperture bottom (world Z)
+// The front wall is thinned to a shield-clip panel around the aperture: a recess in the outside face and a
+// shallow pocket in the inside face leave an io_panel_t skin whose inside face is at the spec distance from the
+// board (the board itself can't move: itx_y also sets the frozen HDD cage's cage_fr_dy).
+io_panel_t     = 1.2;                                              // Skin thickness (spec 0.94-1.32 mm)
+io_panel_y1    = itx_y + itx_holes[1][1] - 0.483 * atx_in;          // 2.59: skin inside face (wall inside face is 3.2)
+io_panel_y0    = io_panel_y1 - io_panel_t;                          // 1.39: skin outside face
+io_keepout     = 0.1 * atx_in;                                     // 2.54: flat skin beyond the aperture edge (spec)
+io_out_margin  = io_keepout;                                       // Outside recess beyond the aperture edge
+io_in_margin   = 3.0;                                              // Inside pocket beyond the aperture edge (shield flange)
+assert(itx_x + io_cutout_x_offset - io_out_margin >= door_x0 + door_w, "I/O outside recess must clear the HDD door");
+assert(itx_x + io_cutout_x_offset - io_in_margin >= sled_open_x1 + door_lug_w, "I/O inside pocket must clear the door lugs");
+assert(io_cut_z0 - io_out_margin >= shelf_lip_h, "I/O recess must stay above the rack shelf lip");
 
 // --- ASRock Challenger CL-550B ATX PSU (Vertical, Rear-Facing!) ---
 // Standing vertically on its 86mm side at Rear-Right:

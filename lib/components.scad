@@ -11,10 +11,11 @@ module mock_rock5_itx() {
     color("#1b5e20", 0.9)
     cube([itx_w, itx_d, itx_pcb_t]);
 
-    // Rear I/O block (facing FRONT, Y=0)
+    // Rear I/O block (facing FRONT): connector faces 0.445" from the ATX datum, 1.14 mm past the board edge,
+    // within the aperture and the board's width
     color("#b0bec5", 0.9)
-    translate([io_cutout_x_offset + 2, 0, itx_pcb_t])
-        cube([io_cutout_w - 4, 24, 38]);
+    translate([max(io_cutout_x_offset + 2, 0), itx_holes[1][1] - 0.445 * atx_in, itx_pcb_t])
+        cube([min(io_cutout_x_offset + io_cutout_w - 2, itx_w) - max(io_cutout_x_offset + 2, 0), 24, 38]);
 
     // RK3588 CPU + Active Heatsink
     color("#37474f", 0.9)

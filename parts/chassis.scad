@@ -15,8 +15,7 @@ rear_fan2_cz = rear_fan_cz - rear_fan2_drop; // Right fan lowered to clear the r
 
 // Front seam pad starts above the ITX I/O cutout (the board's front edge sits inside the pad's footprint below it).
 // Its underside is a 45° bevel; the tongue/groove starts once the pad reaches full thickness.
-io_cut_z0          = floor_t + itx_standoff_h + itx_pcb_t - 2.0;
-seam_front_pad_z0  = io_cut_z0 + io_cutout_h + 1.0;          // bevel foot on the wall
+seam_front_pad_z0  = io_cut_z0 + io_cutout_h + io_in_margin + 1.0;  // bevel foot on the wall, above the I/O pocket
 seam_front_tg_z0   = seam_front_pad_z0 + seam_pad_t;         // tongue/groove bottom in the front wall
 // Rear tongue/groove starts one layer above the bottom-edge chamfer, which would otherwise thin the groove's
 // outer skin to 0.35 mm on the first layer.
@@ -284,8 +283,15 @@ module chassis_body() {
             cube([cage_w - 2 * cage_wall + 1.0, wall_t + 4, sled_open_z1 - sled_open_z0]);
 
         // 2. Radxa ROCK 5 ITX Rear I/O Shield Cutout (facing FRONT)
-        translate([itx_x + io_cutout_x_offset, -1, floor_t + itx_standoff_h + itx_pcb_t - 2.0])
+        //    ATX-spec aperture through a io_panel_t skin so a standard I/O shield clips in (see config.scad).
+        //    The recess and pocket roofs slope at 45° so they print without supports.
+        translate([itx_x + io_cutout_x_offset, -1, io_cut_z0])
             cube([io_cutout_w, wall_t + 4, io_cutout_h]);
+        io_recess_yz(io_out_margin, -1, io_panel_y0, deep_side = io_panel_y0);
+        io_recess_yz(io_in_margin, io_panel_y1, wall_t + 1, deep_side = io_panel_y1);
+        // Wall-to-recess edge check: the pocket top must stay below the zip-tie anchors above the aperture
+        assert(io_cut_z0 + io_cutout_h + io_in_margin + (wall_t + 1 - io_panel_y1) < zip_ctr_z[0] - zip_z_lo,
+               "I/O inside pocket must stay below the front zip-tie anchors");
 
         // 3. Front-Center Upper Intake Vent + 16mm Power Button + 3mm LED (above ITX I/O)
         // 6 mm hex lattice (same as the drive sleds & cage). Holes that would touch the vertical seam
@@ -405,6 +411,22 @@ module chassis_body() {
         lid_rail_ctr_gusset_y(rx, lid_ctr_back_y - 1.5, case_d - wall_t, tie_d = 6.0, through = wall_t);
     }
     } // union (shell + males)
+}
+
+// Recess around the I/O aperture between y0 and y1, margin beyond the aperture edges. Its roof is flat at the
+// deep face (deep_side) and rises at 45° toward the open face so it prints support-free.
+module io_recess_yz(margin, y0, y1, deep_side) {
+    x0 = itx_x + io_cutout_x_offset - margin;
+    z0 = io_cut_z0 - margin;
+    z1 = io_cut_z0 + io_cutout_h + margin;
+    open_side = deep_side == y1 ? y0 : y1;
+    translate([x0, 0, 0])
+        rotate([90, 0, 90])
+            linear_extrude(height = io_cutout_w + 2 * margin)
+                polygon([
+                    [deep_side, z0], [open_side, z0],
+                    [open_side, z1 + abs(open_side - deep_side)], [deep_side, z1]
+                ]);
 }
 
 // FT232H serial adapter mount: a floor-standing plate joined to the front wall, with two full-height

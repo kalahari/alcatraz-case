@@ -10,7 +10,7 @@ A 3D-printable, fully enclosed **4U compact-depth rack-server case** designed in
 
 | Component | Model / Spec | Placement & Orientation |
 | :--- | :--- | :--- |
-| **Motherboard** | Radxa ROCK 5 ITX (Mini-ITX, 170 × 170 mm) | Front-center on 10 mm M3 standoffs; I/O shield flush with the front wall |
+| **Motherboard** | Radxa ROCK 5 ITX (Mini-ITX, 170 × 170 mm) | Front-center on 10 mm M3 standoffs; its standard I/O shield clips into an ATX-spec aperture in the front wall |
 | **Power Supply** | ASRock Challenger CL-550B (ATX, 86 × 140 × 150 mm) | Rear-right, standing vertically on a `1 mm` cradle; AC inlet on the rear, cables exit forward, 120 mm intake faces the right-wall vent |
 | **Storage** | 4 × 3.5" SATA HDDs | Front-left in a standalone elevated cage with tool-less front-removable pinch-latch sleds behind a sliding perforated door |
 | **Cooling** | 2 × 120 mm × 25 mm fans | Rear exhaust (M4 mounting holes + outer zip-tie holes) |
@@ -27,7 +27,7 @@ The printed case, lid, cage, sleds, and door assemble **without fasteners**. The
 ### Target electronics
 | Qty | Item | Notes |
 | ---: | :--- | :--- |
-| 1 | Radxa ROCK 5 ITX (Mini-ITX) | Mounts on 4× M3 standoffs; I/O faces front |
+| 1 | Radxa ROCK 5 ITX (Mini-ITX) | Mounts on 4× M3 standoffs; I/O faces front. Fit its I/O shield from inside the case before the board |
 | 1 | ASRock Challenger CL-550B ATX PSU (or equivalent 86 × 140 × 150 mm ATX) | Vertical, rear-facing AC inlet, fan facing into the case (left) |
 | 4 | 3.5" SATA HDDs | Side-mount in the sleds (snap-in capture tabs; screws optional) |
 | 4 | SATA data cables | Board has 4× SATA |
@@ -114,6 +114,7 @@ X/Z section of the full assembly through the middle of the set-back front-right 
 - **Wall & floor thickness:** `3.2 mm` walls (8 × 0.4 mm or 4 × 0.8 mm perimeters) and `3.6 mm` floor for rigidity under drive and PSU weight. The chassis and lid halves are meant to print with a `0.8 mm` nozzle (the other parts with `0.4 mm`); the walls and the seam tongue/groove are whole multiples of `0.8 mm`.
 - **Floor ribs & corner gussets:** `3 mm` floor stiffening ribs stop `1 mm` short of the PSU (which sits on a `1 mm` cradle), and the rear-right inner corner gusset is omitted because the PSU fills that corner.
 - **Front-first access:** Motherboard I/O, power button, serial console, and all four 3.5" drive bays face the front. Only the PSU AC inlet/switch and the two 120 mm exhaust fans are on the rear.
+- **ATX I/O shield aperture:** The `158.75 × 44.45 mm` aperture is placed per ATX Specification 2.03 (Figures 3 and 4), which dimensions it from the ATX "Datum 0,0" mounting hole. Mini-ITX hole F sits `4.9"` from that datum and hole C at `(11.1", 0.9")`, so the aperture spans board `X = -2.44 … 156.31 mm` (world `X = 160.16–318.91 mm`; it overhangs the hole-C board edge by `2.44 mm`), and its bottom edge is `0.088"` (`2.24 mm`) below the board's underside (world `Z = 11.36 mm`). A standard shield clips into a `0.94–1.32 mm` steel panel whose inside face is `0.483"` from the datum, `2.11 mm` in front of the board edge. The board can't move to suit the `3.2 mm` wall (`itx_y` also sets the frozen HDD cage's front-right foot offset), so the wall is thinned around the aperture to a `1.2 mm` skin (`io_panel_t`) at the spec position: a `1.39 mm` recess in the outside face reaching the spec's `2.54 mm` clip keepout beyond the aperture, and a `0.61 mm` pocket in the inside face reaching `3 mm` beyond it for the shield flange. Both have 45° sloped tops so they print without supports, and they stay clear of the HDD door and its hook lugs, the zip-tie anchors and the front seam pad, which now starts above the pocket.
 
 ### 2. Two-Half Split & Hardwareless Joinery
 To fit the **Bambu Lab X2D** build volume without gluing or metal brackets along the center seam, the chassis and lid are each split `2 mm` left of centre at `X = 214.0 mm` (`214` / `218 × 235 × 170 mm` halves), so the rear seam pad clears the right rear fan:
