@@ -25,14 +25,23 @@ module lid_body() {
         // Solid main lid plate (front-to-back rack airflow; another device may sit directly above)
         cbox(case_w, case_d, lid_t, edge_chamfer);
 
+        // Seam rib (lid_seam_rib_* in config.scad): thickens the plate under the seam so the lid dovetails
+        // run through it (tenons 5.95 mm tall instead of 1.95), like the chassis floor seam rib.
+        // Runs out to the rear edge; the chassis rear wall has a matching entry notch for the slide-on.
+        seam_rib_x0 = lid_seam_rib_x0;
+        seam_rib_x1 = lid_seam_rib_x1;
+        translate([seam_rib_x0, lid_seam_rib_y0, -lid_seam_rib_h])
+            cube([seam_rib_x1 - seam_rib_x0, case_d - lid_seam_rib_y0, lid_seam_rib_h]);
+
         // Underside structural waffle ribbing
-        // Left-half ribs start at the left HDD cage capture rib's centre line so they join it.
+        // Left-half ribs start at the left HDD cage capture rib's centre line so they join it;
+        // both sets run into the seam rib.
         lat_x0 = cage_x + cage_cap_rib_in;
         for (ry = [70, 118, 166]) {
             translate([lat_x0, ry - rib_w / 2, -rib_h])
-                cube([split_x - 14 - lat_x0, rib_w, rib_h]);
-            translate([split_x + dt_depth + 8, ry - rib_w / 2, -rib_h])
-                cube([case_w - rail_clear - (split_x + dt_depth + 8), rib_w, rib_h]);
+                cube([seam_rib_x0 + 0.01 - lat_x0, rib_w, rib_h]);
+            translate([seam_rib_x1 - 0.01, ry - rib_w / 2, -rib_h])
+                cube([case_w - rail_clear - (seam_rib_x1 - 0.01), rib_w, rib_h]);
         }
         // Transverse ribs on the right lid half (left half is stiffened by the HDD cage capture ribs);
         // end before the rear wall lip so the lid can be lowered at the +32 mm drop offset

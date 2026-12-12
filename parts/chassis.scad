@@ -346,6 +346,10 @@ module chassis_body() {
         lid_rail_wall_entry_notch_y("right", rear_notch_y0, case_d + 1);
         for (rx = [lid_ctr_xl, lid_ctr_xr])
             lid_rail_ctr_entry_notch_y(rx, rear_notch_y0, case_d + 1);
+        // Lid seam rib entry notch through the rear lip, seam pad and rear wall (cuts the top of the rear tongue/groove)
+        translate([lid_seam_rib_x0 - lid_seam_notch_tol, rear_notch_y0, lid_seat_z - lid_seam_rib_h - lid_seam_notch_tol])
+            cube([lid_seam_rib_x1 - lid_seam_rib_x0 + 2 * lid_seam_notch_tol, case_d + 1 - rear_notch_y0,
+                  lid_seam_rib_h + lid_seam_notch_tol + 1]);
 
         // --- FRONT WALL-TOP LIP RELIEFS ---
         // The seated lid's front centre sockets and front side-rail sockets reach into the front

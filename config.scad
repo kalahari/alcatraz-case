@@ -94,6 +94,19 @@ lid_ctr_back_y   = case_d - wall_t - lid_ctr_back_len; // 205.8
 lid_ctr_front_end = 36.0;          // Chassis front centre male end (sockets drop over open air behind it)
 lid_ctr_back_start = 201.5;        // Chassis rear centre male forward edge
 
+// Lid seam rib: 4 mm rib under the lid seam, front lip clearance to the rear edge. The chassis rear wall gets
+// an entry notch (lid_seam_notch_tol clearance) so the rib can pass while the lid slides on from +32 mm.
+// Left edge: the rib's bottom edge lands on the 45° outer face of the left centre capture block
+// (lid_rail_ctr_shell_xz at lid_rail_tol, which runs from the jaw tip up to the plate at z 0.2).
+// Right edge: 1 mm clear of the right centre sockets and chassis centre male tenons (lid_ctr_xr - tip/2).
+lid_seam_rib_h   = 4.0;
+lid_ctr_jaw_z    = lid_rail_d + lid_rail_lip + lid_rail_tol;          // 6.3: capture block depth below the plate
+lid_ctr_jaw_x    = lid_ctr_tip / 2 + lid_rail_house + lid_rail_tol;   // 6.7: jaw tip half-width
+lid_seam_rib_x0  = lid_ctr_xl + lid_ctr_jaw_x
+                   + (lid_ctr_jaw_z - lid_seam_rib_h) * lid_ctr_jaw_z / (lid_ctr_jaw_z + 0.2); // 202.93
+lid_seam_rib_x1  = split_x + 14.0; // 228.0
+lid_seam_rib_y0  = wall_t + wall_top_lip + 1; // 10.2: clears the front wall-top lip
+lid_seam_notch_tol = 0.3;
 
 // --- Fasteners & Tolerances ---
 tol         = 0.25;    // General sliding/fit tolerance
