@@ -26,7 +26,7 @@ module lid_body() {
         cbox(case_w, case_d, lid_t, edge_chamfer);
 
         // Seam rib (lid_seam_rib_* in config.scad): thickens the plate under the seam so the lid dovetails
-        // run through it (tenons 5.95 mm tall instead of 1.95), like the chassis floor seam rib.
+        // run through it (tenons 5.55 mm tall instead of 1.55, after dt_stop_trim), like the chassis floor seam rib.
         // Runs out to the rear edge; the chassis rear wall has a matching entry notch for the slide-on.
         seam_rib_x0 = lid_seam_rib_x0;
         seam_rib_x1 = lid_seam_rib_x1;
@@ -126,7 +126,7 @@ module lid_half(side = "left") {
     if (side == "left") {
         intersection() {
             lid_solid();
-            dovetail_left_mask(z_min = -25, z_max = lid_t + 5, dt_z_min = -5, dt_z_max = lid_t - lid_stop_h - dt_tol, expand = 0, y_list = lid_dt_y_pos);
+            dovetail_left_mask(z_min = -25, z_max = lid_t + 5, dt_z_min = -5, dt_z_max = lid_t - lid_stop_h - dt_tol - dt_stop_trim, expand = 0, y_list = lid_dt_y_pos);
         }
     } else {
         difference() {

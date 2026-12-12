@@ -44,6 +44,9 @@ dt_depth   = 10.0;     // Protrusion depth (+X into right half)
 dt_tol     = 0.05;     // Seam dovetail & tongue/groove clearance between left & right halves
 seam_pad_x1   = split_x + seam_tongue_d + dt_tol + 1.6; // 218.65: 1.6 mm end wall (rear seam pad right edge) past the groove
 dt_stop_h  = 2.0;      // Positive Z-stop floor thickness on chassis right half
+dt_stop_trim = 0.4;    // Left-half seam tenons stop one 0.4 mm layer short of the right half's Z-stop (chassis floor and
+                       // lid cap), so the halves seat on their outer faces, not the tenon ends (from the printed lid's fit).
+                       // Chassis tenons start at z 2.45 (was 2.05); lid tenons end at 1.55 (was 1.95).
 lid_stop_h = 1.2;      // Positive Z-stop cap thickness on lid top surface
 // Chassis seam tenons (floor-to-top, along the whole chassis split): 9 evenly spaced at a 24 mm pitch,
 // centred on the seam. Outer tips sit ~9 mm clear of the front and rear inner walls.

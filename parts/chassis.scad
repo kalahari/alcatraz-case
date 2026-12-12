@@ -470,13 +470,14 @@ module seam_tongue_all(expand = 0) {
 }
 
 // Extract one of the 2 printable halves: "left" or "right" with stopped hardwareless dovetails
-// Left half slides DOWN into Right half and bottoms out flush on the 2.0mm Z-stop floor!
+// Left half slides DOWN into Right half; its tenons stop one layer (dt_stop_trim) short of the 2.0 mm pocket floor
+// so the halves seat flush on their bottom faces
 module chassis_half(side = "left") {
     if (side == "left") {
         intersection() {
             chassis_solid();
             union() {
-                dovetail_left_mask(dt_z_min = dt_stop_h + dt_tol, dt_z_max = case_h + 10, expand = 0);
+                dovetail_left_mask(dt_z_min = dt_stop_h + dt_tol + dt_stop_trim, dt_z_max = case_h + 10, expand = 0);
                 seam_tongue_all(expand = 0);
             }
         }
