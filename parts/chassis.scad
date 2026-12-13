@@ -66,11 +66,31 @@ module chassis_body() {
             stay_w = cage_stay_x1 - wall_t;
             stay_front_y = cage_y - cage_stay_gap - cage_stay_t;   // front stay's front face
             stay_rear_y  = cage_y + cage_d + cage_stay_gap;        // rear stay's front face
-            for (sy = [stay_front_y, stay_rear_y]) {
-                translate([wall_t, sy + cage_stay_t, 0])
-                    rotate([90, 0, 0])
-                        linear_extrude(height = cage_stay_t)
-                            cage_stay_xz(stay_w);
+            // Each stay and its gusset are one solid: the stay profile carried along Y, cut to the stay + gusset
+            // plan outline. (Unioning them separately left coplanar tops that meshed with a degenerate,
+            // non-manifold seam at the stay face.)
+            for (g = [[stay_front_y, -1], [stay_rear_y + cage_stay_t, 1]]) {
+                gy = g[0];                      // stay face the gusset grows from
+                s  = g[1];                      // direction away from the stay along Y
+                y_far  = gy + s * stay_w;       // gusset tip at the wall
+                y_back = gy - s * cage_stay_t;  // stay's other face
+                ylo = min(y_far, y_back) - 0.01;
+                yhi = max(y_far, y_back) + 0.01;
+                intersection() {
+                    translate([wall_t, yhi, 0])
+                        rotate([90, 0, 0])
+                            linear_extrude(height = yhi - ylo)
+                                cage_stay_xz(stay_w);
+                    translate([0, 0, cage_stay_z0 - 1])
+                        linear_extrude(height = cage_stay_z1 - cage_stay_z0 + 2)
+                            polygon([
+                                [wall_t - 0.5,    y_far],
+                                [wall_t,          y_far],
+                                [wall_t + stay_w, gy],
+                                [wall_t + stay_w, y_back],
+                                [wall_t - 0.5,    y_back]
+                            ]);
+                }
             }
             // Anti-tilt rib between the stays: stands off the left wall to cage_stay_gap from the cage's left face,
             // level with the cage's top catch bar, so the top of the cage cannot lean left. 45° underside to the wall.
@@ -87,27 +107,6 @@ module chassis_body() {
                             [tilt_w, tilt_z1],
                             [-0.5,   tilt_z1]
                         ]);
-            for (g = [[stay_front_y, -1], [stay_rear_y + cage_stay_t, 1]]) {
-                gy = g[0];   // stay face the gusset grows from
-                s  = g[1];   // direction away from the stay along Y
-                intersection() {
-                    // Stay profile carried along Y over the gusset's run
-                    translate([wall_t, gy + (s > 0 ? stay_w + 0.01 : 0.01), 0])
-                        rotate([90, 0, 0])
-                            linear_extrude(height = stay_w + 0.02)
-                                cage_stay_xz(stay_w);
-                    // 45° triangle in plan: full stay width at the stay face, tapering to the wall
-                    translate([0, 0, cage_stay_z0 - 1])
-                        linear_extrude(height = cage_stay_z1 - cage_stay_z0 + 2)
-                            polygon([
-                                [wall_t - 0.5,    gy],
-                                [wall_t + stay_w, gy],
-                                [wall_t,          gy + s * stay_w],
-                                [wall_t - 0.5,    gy + s * stay_w]
-                            ]);
-                }
-            }
-
             // Raised locating pockets on the floor for the 4 HDD cage feet (12x12 mm feet, 0.3 mm clearance)
             // Front pockets are open on the +Y side to clear the 45-deg rear bevel; rear pockets wrap all 4 sides.
             // All pockets are open on the +X (right) side so the cage can slide in from the right; the -X walls stop it.
