@@ -140,6 +140,159 @@ module dovetail_2d(neck = dt_neck, tip = dt_tip, depth = dt_depth, expand = 0) {
     ]);
 }
 
+// =============================================================================
+// Keystoned dovetail (live joint). No positive stop.
+//
+// Local frame, before dt_frame():
+//   origin  = seated neck centre (wide section, the mouth plane)
+//   +X      = protrusion, neck at x=0, tip at x=depth  (same as dovetail_2d)
+//   Y       = width, centred
+//   +Z      = insertion direction. z=0 is the seated/wide end (attached to the
+//             parent). z=length is the leading tip, narrower by `keystone` on
+//             each side. The male travels in +Z as it seats: the narrow tip
+//             enters the wide mouth and finishes in the narrow end of the pocket.
+//
+// `axis` sends local +Z to that world direction. `protrude` sends local +X to
+// the tenon direction. The two must be perpendicular principal axes
+// ("+x"/"-x"/"+y"/"-y"/"+z"/"-z"; a leading "+" is optional on +x/+y/+z).
+// expand=0 is the male. expand>0 grows neck, tip and depth for the female.
+// dt_stop_h / lid_stop_h / dt_stop_trim are not read.
+//
+// Placement (base / wall / lid agents):
+//   * Tile grid, base-to-base and lid-to-lid. +X and +Y edges carry males
+//     (dt_male_tab). The neighbour's -X / -Y edge gets dt_female_pocket.
+//     Column seams (grid_seam_xs): protrude="+x". Row seams (grid_seam_ys):
+//     protrude="+y". Insertion is along Z: axis="-z" presses down, "+z" up.
+//   * Corner females protrude from the side-wall front and rear edges
+//     (dt_female_post). Front/rear wall ends carry the male. Insertion along
+//     Y (axis="+y" or "-y"), protrusion along X.
+//   * Every wall bottom has males. The base perimeter has females. Build the
+//     wall frame first, then press it into the base with axis="-z".
+// =============================================================================
+
+function dt_axis_vec(axis) =
+    axis == "+x" || axis == "x" ? [ 1, 0, 0] :
+    axis == "-x"                 ? [-1, 0, 0] :
+    axis == "+y" || axis == "y" ? [ 0, 1, 0] :
+    axis == "-y"                 ? [ 0,-1, 0] :
+    axis == "+z" || axis == "z" ? [ 0, 0, 1] :
+    axis == "-z"                 ? [ 0, 0,-1] :
+    [0, 0, 0];
+
+function dt_cross(a, b) = [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0]
+];
+
+// Full width of the leading section. keystone comes off each side, and the
+// tip is kept wider than the neck.
+function dt_entry_neck(neck, keystone) = max(0.4, neck - 2 * keystone);
+function dt_entry_tip(neck, tip, keystone) =
+    max(dt_entry_neck(neck, keystone) + 0.4, tip - 2 * keystone);
+
+// Rotate children so local +Z aligns with `axis` and local +X with `protrude`.
+module dt_frame(axis = "+z", protrude = "+x") {
+    az = dt_axis_vec(axis);
+    ax = dt_axis_vec(protrude);
+    ay = dt_cross(az, ax);
+    assert(ax * ax > 0.5 && az * az > 0.5,
+        "dt_frame: axis and protrude must be +x/-x/+y/-y/+z/-z");
+    assert(abs(ax * az) < 1e-6,
+        "dt_frame: protrude must be perpendicular to axis");
+    multmatrix([
+        [ax[0], ay[0], az[0], 0],
+        [ax[1], ay[1], az[1], 0],
+        [ax[2], ay[2], az[2], 0],
+        [0,     0,     0,     1]
+    ])
+        children();
+}
+
+// Unoriented keystone solid (local frame above). Hull of the seated dovetail_2d
+// at z=0 and the leading dovetail_2d at z=length.
+module dovetail_keystone_local(length, neck = dt_neck, tip = dt_tip, depth = dt_depth,
+                               keystone = dt_keystone, expand = 0) {
+    eps = 0.02;
+    if (length <= eps * 2)
+        linear_extrude(height = max(length, eps))
+            dovetail_2d(neck, tip, depth, expand);
+    else
+        hull() {
+            linear_extrude(height = eps)
+                dovetail_2d(neck, tip, depth, expand);
+            translate([0, 0, length - eps])
+                linear_extrude(height = eps)
+                    dovetail_2d(dt_entry_neck(neck, keystone), dt_entry_tip(neck, tip, keystone),
+                                depth, expand);
+        }
+}
+
+// Oriented keystone solid. expand=0 male section; expand>0 matching female section
+// (no mouth breakout -- use dt_female_pocket for the cutter).
+module dovetail_keystone(length, neck = dt_neck, tip = dt_tip, depth = dt_depth,
+                         keystone = dt_keystone, expand = 0,
+                         axis = "+z", protrude = "+x") {
+    dt_frame(axis, protrude)
+        dovetail_keystone_local(length, neck, tip, depth, keystone, expand);
+}
+
+// Male tab. Origin = seated neck centre. Narrow tip lies `length` along `axis`.
+module dt_male_tab(length = dt_tab_len, neck = dt_neck, tip = dt_tip, depth = dt_depth,
+                   keystone = dt_keystone, axis = "+z", protrude = "+x") {
+    dovetail_keystone(length, neck, tip, depth, keystone, expand = 0,
+                      axis = axis, protrude = protrude);
+}
+
+// Female cutter in the local frame. Wide mouth opened by `through` (opposite the
+// insertion axis). Narrow end extended by `end_clear` so the tenon does not bottom.
+module dt_female_pocket_local(length, neck = dt_neck, tip = dt_tip, depth = dt_depth,
+                              keystone = dt_keystone, expand = dt_tol,
+                              through = 0.4, end_clear = dt_end_clear) {
+    union() {
+        if (through > 0)
+            translate([0, 0, -through])
+                linear_extrude(height = through + 0.02)
+                    dovetail_2d(neck, tip, depth, expand);
+        dovetail_keystone_local(length, neck, tip, depth, keystone, expand);
+        if (end_clear > 0)
+            translate([0, 0, length - 0.02])
+                linear_extrude(height = end_clear + 0.02)
+                    dovetail_2d(dt_entry_neck(neck, keystone), dt_entry_tip(neck, tip, keystone),
+                                depth, expand);
+    }
+}
+
+// Female pocket cutter. Same origin, axis and protrude as the male it receives.
+// Subtract from the female part. The neck face stays open (dovetail_2d cuts through x=0).
+module dt_female_pocket(length = dt_tab_len, neck = dt_neck, tip = dt_tip, depth = dt_depth,
+                        keystone = dt_keystone, expand = dt_tol,
+                        through = 0.4, end_clear = dt_end_clear,
+                        axis = "+z", protrude = "+x") {
+    dt_frame(axis, protrude)
+        dt_female_pocket_local(length, neck, tip, depth, keystone, expand, through, end_clear);
+}
+
+// Protruding female post: a bar from the neck plane past the tip, with the pocket
+// subtracted. Both the wide mouth and the narrow end are open (no stop). The neck
+// face is the open slot the male's parent passes through. Union onto a side-wall
+// front/rear edge; the mouth (origin) faces the arriving front/rear wall.
+module dt_female_post(length = dt_post_len, neck = dt_neck, tip = dt_tip, depth = dt_depth,
+                      keystone = dt_keystone, expand = dt_tol,
+                      skin = dt_post_skin, back = dt_post_back,
+                      end_clear = dt_end_clear, axis = "+z", protrude = "+x") {
+    y0 = -(tip / 2 + expand + skin);
+    yw = tip + 2 * (expand + skin);
+    xd = depth + expand + back;
+    dt_frame(axis, protrude)
+        difference() {
+            translate([0, y0, 0])
+                cube([xd, yw, length]);
+            dt_female_pocket_local(length, neck, tip, depth, keystone, expand,
+                                   through = 0.4, end_clear = end_clear);
+        }
+}
+
 // Dovetail profile in the XZ plane: u = X offset from centre, v = Z.
 // Neck at v = 0 widening to the tip at v = -depth. Extends to v = +1 for overlap.
 module dovetail_profile_xz(neck = 8, tip = 14, depth = 8, expand = 0) {
@@ -432,4 +585,44 @@ module dovetail_left_mask(z_min = -5, z_max = case_h + 10, dt_z_min = dt_stop_h,
             }
         }
     }
+}
+
+// =============================================================================
+// Lid skirt bead / wall outer-face groove (stubs).
+// The lid agent extrudes segments; this is the profile only. Drop the beads
+// through the gaps, then slide lid_seg_slide so they enter the grooves.
+//
+// 2D profile is in the XY plane: x = 0 at the wall outer face, +x toward the
+// skirt, y = up (centred). The groove cuts into the wall (negative x).
+// expand=0 is the male bead (roots 0.4 mm into the skirt). expand>0 is the
+// groove cutter (same bulb, grown, opened through the outer face).
+// lid_bead_segment / lid_groove_segment extrude it along Y from y0 to y1
+// (y1 > y0), centreline at world Z = z. Same rotate as dovetail_run_y.
+// =============================================================================
+
+module lid_bead_xz(expand = 0) {
+    n = lid_bead_neck / 2 + expand;
+    t = lid_bead_tip / 2 + expand;
+    d = lid_bead_depth + expand;
+    polygon([
+        [ 0.4, -n],
+        [-d,   -t],
+        [-d,    t],
+        [ 0.4,  n]
+    ]);
+}
+
+module lid_groove_xz(tol = lid_bead_tol) {
+    lid_bead_xz(expand = tol);
+}
+
+module lid_bead_segment(y0, y1, z = 0, expand = 0) {
+    translate([0, y1, z])
+        rotate([90, 0, 0])
+            linear_extrude(height = y1 - y0)
+                lid_bead_xz(expand);
+}
+
+module lid_groove_segment(y0, y1, z = 0, tol = lid_bead_tol) {
+    lid_bead_segment(y0, y1, z = z, expand = tol);
 }

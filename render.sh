@@ -6,16 +6,16 @@ mkdir -p renders stl
 
 echo "Rendering 4U compact assembly previews..."
 
-# 1. Front 3/4 Isometric (closed lid, HDD door swung open 115 deg, drive 0 pulled partway out)
+# 1. Front 3/4 Isometric (closed lid, door raised to entry, drive 0 pulled partway out)
 "$OPENSCAD" --backend=Manifold --render --imgsize=1400,900 \
   --camera=216,118,85,62,0,30,740 \
-  -D 'part="assembly"' -D 'show_lid=true' -D 'show_components=true' -D 'door_open_angle=115' -D 'pull_sled_0=30' \
+  -D 'part="assembly"' -D 'show_lid=true' -D 'show_components=true' -D 'door_lift=25' -D 'pull_sled_0=30' \
   -o renders/preview_front_iso.png assembly.scad
 
-# 2. Open-lid Interior Top-Front Isometric (door closed, shows recessed sleds + cable bay)
+# 2. Open-lid Interior Top-Front Isometric (door locked, shows recessed sleds + cable bay)
 "$OPENSCAD" --backend=Manifold --render --imgsize=1400,900 \
   --camera=216,118,85,46,0,26,720 \
-  -D 'part="assembly"' -D 'show_lid=false' -D 'show_components=true' -D 'door_open_angle=0' -D 'pull_sled_0=0' \
+  -D 'part="assembly"' -D 'show_lid=false' -D 'show_components=true' -D 'door_lift=0' -D 'pull_sled_0=0' \
   -o renders/preview_interior.png assembly.scad
 
 # 2b. Case seated on the VEVOR rack shelf reference model (front 3/4, shows lip, ears and side walls)
@@ -24,7 +24,7 @@ echo "Rendering 4U compact assembly previews..."
   -D 'part="assembly"' -D 'show_shelf=true' -D 'show_components=true' \
   -o renders/preview_shelf.png assembly.scad
 
-# 3. Exploded Dovetail Seam View (shows hardwareless dovetails on chassis + lid)
+# 3. Exploded grid joinery (walls step out, lid lifts; shows keystoned seams + bead lock)
 "$OPENSCAD" --backend=Manifold --render --imgsize=1400,900 \
   --camera=216,118,200,65,0,25,780 \
   -D 'part="assembly"' -D 'show_lid=true' -D 'show_components=false' -D 'show_sleds=false' -D 'show_cage=false' -D 'show_door=false' -D 'explode=28' \
@@ -36,15 +36,15 @@ echo "Rendering 4U compact assembly previews..."
   -D 'part="sled"' \
   -o renders/preview_sled.png assembly.scad
 
-# 4. Wall-rail XZ cross-sections (male / female / mated)
+# 4. Lid bead / wall groove XZ cross-sections (male / female / mated)
 "$OPENSCAD" --backend=Manifold --render --imgsize=1100,850 \
-  --camera=4,22,164,90,0,0,20 --projection=ortho \
-  -D 'which="chassis"' -o renders/preview_rail_male.png rail_xsection.scad
+  --camera=0,118,164,90,0,0,28 --projection=ortho \
+  -D 'which="lid"' -o renders/preview_rail_male.png rail_xsection.scad
 "$OPENSCAD" --backend=Manifold --render --imgsize=1100,850 \
-  --camera=4,22,164,90,0,0,20 --projection=ortho \
-  -D 'which="lid"' -o renders/preview_rail_female.png rail_xsection.scad
+  --camera=0,118,164,90,0,0,28 --projection=ortho \
+  -D 'which="wall"' -o renders/preview_rail_female.png rail_xsection.scad
 "$OPENSCAD" --backend=Manifold --render --imgsize=1200,900 \
-  --camera=4,22,164,90,0,0,20 --projection=ortho \
+  --camera=0,118,164,90,0,0,28 --projection=ortho \
   -D 'which="both"' -o renders/preview_rail_profile.png rail_xsection.scad
 
 # 5. Full-assembly XZ section through the HDD cage front-right foot
@@ -59,9 +59,9 @@ echo "Rendering 4U compact assembly previews..."
   --camera=216,48,85,70,0,15,760 \
   -D 'mode="cutaway"' -o renders/section_xz_fr_foot_cutaway.png section_xz.scad
 
-# 6. Lid-to-case wall-rail fit coupon (wall piece on its foot, lid piece top-down)
+# 6. Keystone dovetail fit coupon
 "$OPENSCAD" --backend=Manifold --render --imgsize=1200,800 \
-  --camera=33,12,6,55,0,25,140 \
-  -o renders/preview_lid_rail_test.png parts/lid_rail_test.scad
+  --camera=40,20,8,55,0,25,160 \
+  -o renders/preview_dovetail_test.png parts/dovetail_test.scad
 
 echo "Done! Previews saved in renders/"

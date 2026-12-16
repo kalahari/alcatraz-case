@@ -1,22 +1,33 @@
 // =============================================================================
 // Alcatraz Case - Master Assembly & Part Export Entrypoint (4U Compact)
 //
-// CLI Export examples:
-//   openscad -D 'part="left"'  -o stl/chassis_left.stl assembly.scad
-//   openscad -D 'part="right"' -o stl/chassis_right.stl assembly.scad
-//   openscad -D 'part="sled"'  -o stl/hdd_sled.stl assembly.scad
+// The live case is the 2×4 grid: base tiles, twelve wall panels, lid tiles.
+// parts/chassis.scad is the previous two-half body and is not on this path
+// (it shares module names with parts/wall.scad).
+//
+// CLI export examples:
+//   openscad -D 'part="base_c0_r0"'    -o stl/base_c0_r0.stl assembly.scad
+//   openscad -D 'part="wall_front_0"'  -o stl/wall_front_0.stl assembly.scad
+//   openscad -D 'part="lid_c0_r0"'     -o stl/lid_c0_r0.stl assembly.scad
+//   openscad -D 'part="sled"'          -o stl/hdd_sled.stl assembly.scad
 // =============================================================================
 
 include <config.scad>
 use <lib/components.scad>
-use <parts/chassis.scad>
+use <parts/base.scad>
+use <parts/wall.scad>
 use <parts/hdd_sled.scad>
 use <parts/hdd_door.scad>
 use <parts/lid.scad>
 use <parts/hdd_cage.scad>
 
 // --- Selector ---
-// "assembly", "left", "right", "sled", "door", "lid_l", "lid_r", "cage"
+// "assembly"
+// "base_c0_r0" .. "base_c3_r1"
+// "wall_front_0" .. "wall_front_3", "wall_rear_0" .. "wall_rear_3"
+// "wall_left_0", "wall_left_1", "wall_right_0", "wall_right_1"
+// "lid_c0_r0" .. "lid_c3_r1", plus legacy "lid_l" / "lid_r" (lid_half)
+// "sled", "door", "cage"
 part = "assembly";
 
 // --- Assembly Display Toggles ---
@@ -27,31 +38,47 @@ show_door       = true;
 show_cage       = true;
 door_lift       = 0;    // Raise front door N mm (0 = locked, door_entry_lift = pushed-in entry position)
 pull_sled_0     = 0;    // Pull out drive bay 0 by N mm to show removability
-explode         = 0;    // Explode distance (mm)
+explode         = 0;    // Explode distance (mm). Walls step out; lid lifts.
 show_shelf      = false; // Show the VEVOR rack shelf reference model
 
-// only = "all" or one group: "chassis_l", "chassis_r", "sleds", "hdds", "itx", "psu", "serial", "fans",
-//        "cage", "door", "lid_l", "lid_r", "shelf" (used by section_xz.scad to color each part's cut profile)
+// only = "all" or one group: "base", "walls", "sleds", "hdds", "itx", "psu", "serial", "fans",
+//        "cage", "door", "lid_l", "lid_r", "shelf"
+// "chassis" is not a group; interference.scad draws base + walls for that name.
 // sled_i = -1 for all bays, or a bay index to emit only that sled / drive (used by interference.scad)
 module full_assembly(only = "all", sled_i = -1) {
     function want(g) = only == "all" || only == g;
-    // 2 Chassis Halves (Left + Right)
-    if (want("chassis_l"))
+
+    if (want("base"))
     color("#424242")
-    translate([-explode, 0, 0])
-        chassis_half("left");
+        base_all();
 
-    if (want("chassis_r"))
-    color("#4a4a4a")
-    translate([explode, 0, 0])
-        chassis_half("right");
+    if (want("walls")) {
+        for (i = [0 : 3]) {
+            color(["#5f7f90", "#7494a6", "#89a9bb", "#9ebed0"][i])
+            translate([0, -explode, 0])
+                if (i == 1) wall_front_1_print();
+                else if (i == 2) wall_front_2_print();
+                else wall_front(i);
+            color(["#6a6248", "#7c7356", "#8e8464", "#a09572"][i])
+            translate([0, explode, 0])
+                wall_rear(i);
+        }
+        for (r = [0 : 1]) {
+            color(["#4d6b4d", "#6a8a6a"][r])
+            translate([-explode, 0, 0])
+                wall_left(r);
+            color(["#6b4d4d", "#8a6a6a"][r])
+            translate([explode, 0, 0])
+                wall_right(r);
+        }
+    }
 
-    // 4 Front-Removable 3.5" HDD Sleds + Mock Drives (live in the left half → follow left explode)
+    // 4 Front-Removable 3.5" HDD Sleds + Mock Drives
     if (show_sleds) {
         for (i = [0 : hdd_count - 1]) if (sled_i < 0 || sled_i == i) {
             pull = (i == 0) ? pull_sled_0 : 0;
             bx = cage_x + cage_wall + i * sled_pitch + (sled_pitch - (hdd_w + 2*sled_gap + 2*sled_wall)) / 2;
-            translate([-explode + bx, cage_y - pull, floor_t + cage_base_z]) {
+            translate([bx, cage_y - pull, floor_t + cage_base_z]) {
                 if (want("sleds"))
                 color("#1976d2")
                     hdd_sled();
@@ -65,34 +92,30 @@ module full_assembly(only = "all", sled_i = -1) {
 
     // Mock Internal Components
     if (show_components) {
-        // Radxa ROCK 5 ITX (straddles the seam; keep world-fixed during explode)
         if (want("itx"))
         translate([itx_x, itx_y, floor_t + itx_standoff_h])
             mock_rock5_itx();
 
-        // ASRock CL-550B ATX PSU (Vertical, Front-Right → follow right explode)
         if (want("psu"))
-        translate([explode + psu_x, psu_y, floor_t + psu_pad_h])
+        translate([psu_x, psu_y, floor_t + psu_pad_h])
             mock_asrock_cl550b();
 
-        // Adafruit FT232H serial console adapter on its front-right mount (right half)
         if (want("serial"))
-        translate([explode + ser_pcb_x0, ser_pcb_y0, ser_pcb_z0])
+        translate([ser_pcb_x0, ser_pcb_y0, ser_pcb_z0])
             mock_ft232h();
 
-        // 2x Rear 120mm Exhaust Fans (left fan with left half, right fan with right half)
         if (want("fans")) {
-        translate([-explode + cage_x + cage_w / 2, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])
+        translate([cage_x + cage_w / 2, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])
             mock_fan_120();
-        translate([explode + rear_fan2_cx, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2 - rear_fan2_drop])
+        translate([rear_fan2_cx, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2 - rear_fan2_drop])
             mock_fan_120();
         }
     }
 
-    // Separate 4-Bay HDD cage (lives in the left half → follow left explode)
+    // Separate 4-Bay HDD cage
     if (show_cage && want("cage")) {
         color("#5d4037")
-        translate([-explode + cage_x, cage_y, floor_t])
+        translate([cage_x, cage_y, floor_t])
             hdd_cage();
     }
 
@@ -104,32 +127,53 @@ module full_assembly(only = "all", sled_i = -1) {
     // Front Drive Bay Door (stepped hooks behind the front wall lugs)
     if (show_door && want("door")) {
         color("#37474f")
-        translate([door_x0 - explode, 0, door_z0 + door_lift])
+        translate([door_x0, 0, door_z0 + door_lift])
             hdd_door();
     }
 
-    // Removable Top Lid (small Z lift when exploded so inverted lid rails stay readable)
+    // Removable lid tiles. Plate underside is z=0 in the lid file; seat it on lid_seat_z.
+    // lid_l / lid_r keep the old left/right grouping (seam now at X=216) for section views.
     if (show_lid) {
-        translate([0, 0, case_h - lid_t + (explode > 0 ? 12 : 0)]) {
-            if (want("lid_l"))
-            color("#616161")
-            translate([-explode, 0, 0])
-                lid_half("left");
-            if (want("lid_r"))
-            color("#686868")
-            translate([explode, 0, 0])
-                lid_half("right");
+        translate([0, 0, lid_seat_z + (explode > 0 ? 12 : 0)]) {
+            for (c = [0 : grid_nx - 1], r = [0 : grid_ny - 1]) {
+                half = (c < 2) ? "lid_l" : "lid_r";
+                if (want(half))
+                color(["#616161", "#686868", "#707070", "#787878"][c])
+                translate([c < 2 ? -explode : explode, 0, 0])
+                    lid_tile(c, r);
+            }
         }
+    }
+}
+
+// One grid part by its export name. Unknown names emit nothing.
+module grid_part() {
+    for (c = [0 : grid_nx - 1], r = [0 : grid_ny - 1]) {
+        if (part == str("base_c", c, "_r", r))
+            base_tile(c, r);
+        if (part == str("lid_c", c, "_r", r))
+            lid_tile(c, r);
+    }
+    for (i = [0 : 3]) {
+        if (part == str("wall_front_", i)) {
+            if (i == 1) wall_front_1_print();
+            else if (i == 2) wall_front_2_print();
+            else wall_front(i);
+        }
+        if (part == str("wall_rear_", i))
+            wall_rear(i);
+    }
+    for (r = [0 : 1]) {
+        if (part == str("wall_left_", r))
+            wall_left(r);
+        if (part == str("wall_right_", r))
+            wall_right(r);
     }
 }
 
 // --- Dispatch ---
 if (part == "assembly") {
     full_assembly();
-} else if (part == "left") {
-    chassis_half("left");
-} else if (part == "right") {
-    chassis_half("right");
 } else if (part == "sled") {
     hdd_sled();
 } else if (part == "door") {
@@ -140,4 +184,6 @@ if (part == "assembly") {
     lid_half("right");
 } else if (part == "cage") {
     hdd_cage();
+} else {
+    grid_part();
 }

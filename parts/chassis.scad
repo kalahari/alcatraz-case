@@ -509,6 +509,46 @@ module chassis_half(side = "left") {
     }
 }
 
+// Exported half: the chassis half plus its print-only braces (see io_brace_* in config.scad).
+module chassis_print_half(side = "left") {
+    chassis_half(side);
+    io_flap_braces(side);
+}
+
+// Breakaway fins under the free span of the skin above the I/O aperture: one flush with the free end at the seam,
+// the rest evenly spaced so no run of the skin's bottom edge is longer than io_brace_span. Each fin stands on the
+// floor io_brace_y0 behind the wall (clear of the sill), widening to io_brace_y1_base at the floor for stiffness in
+// Y, and its nose reaches forward at 45° through the aperture
+// to the skin underside at io_cut_z0 + io_cutout_h. The skin is the only thing above the nose; the 45° recess and
+// pocket roofs and the seam pad bevel sit higher, so the fins bond to the skin's bottom face alone.
+module io_flap_braces(side = "left") {
+    ap0 = itx_x + io_cutout_x_offset;
+    ap1 = ap0 + io_cutout_w;
+    // anchored edge a, free end e (at the seam face); fins run from e back toward a
+    a = side == "left" ? ap0 : ap1;
+    e = side == "left" ? split_x - split_clearance / 2 : split_x + split_clearance / 2;
+    n = ceil(abs(e - a) / io_brace_span);
+    z_top = io_cut_z0 + io_cutout_h;
+    z_nose = z_top - (io_brace_y0 - io_brace_tie_y);
+    for (k = [0 : n - 1]) {
+        xe = e + (a - e) * k / n;   // fin edge on the free-end side
+        x0 = side == "left" ? xe - io_brace_t : xe;
+        // The right half's floor dovetail sockets run dt_depth into it from the seam; a fin over one stays shallow
+        over_socket = side == "right" && x0 < split_x + dt_depth + 1;
+        yb = over_socket ? io_brace_y1 : io_brace_y1_base;
+        translate([x0, 0, 0])
+            rotate([90, 0, 90])
+                linear_extrude(height = io_brace_t)
+                    polygon([
+                        [io_brace_y0, floor_t - 0.01],
+                        [yb,          floor_t - 0.01],
+                        [io_brace_y1, z_top],
+                        [io_brace_tie_y, z_top],
+                        [io_brace_y0, z_nose]
+                    ]);
+    }
+}
+
 // Left-wall cage stay profile in local XZ (x = 0 at the inner wall face, z absolute):
 // 45° bottom bevel from the wall at cage_stay_z0 out to stay_w, then up to just above cage_stay_z1.
 module cage_stay_xz(stay_w) {

@@ -21,10 +21,24 @@ inner_w = case_w - 2 * wall_t;      // 425.6 mm
 inner_d = case_d - 2 * wall_t;      // 228.6 mm
 inner_h = case_h - floor_t - lid_t; // 163.2 mm
 
-// --- Print Split Coordinate (Only 2 Halves: 214 / 218 x 235 x 170 mm for Bambu Lab X2D) ---
+// --- Print Split Coordinate (FROZEN legacy half-split) ---
+// Not the live seam system. Kept so the current lid, cage and chassis-half math
+// stay put until those parts move onto the grid below. New joints use grid_seam_*.
 split_x = case_w / 2 - 2.0;  // 214.0 mm: 2 mm left of centre so the rear seam pad clears the right rear fan
                               // (halves are 214 and 218 mm wide; both stay under the 235 mm case depth)
 split_clearance = 0.2; // Fit tolerance between Left & Right halves
+
+// --- Panel grid (LIVE seam system): 4 columns × 2 rows on the 432 × 235 envelope ---
+// Tile (ix, iy) covers x = [ix, ix+1] * grid_pitch_x, y = [iy, iy+1] * grid_pitch_y
+// with ix = 0..grid_nx-1 and iy = 0..grid_ny-1.
+// Column seams at X = 108, 216, 324. Row seam at Y = 117.5.
+// +X and +Y edges of a tile carry the male tabs; the neighbour's -X / -Y edge is female.
+grid_nx = 4;
+grid_ny = 2;
+grid_pitch_x = case_w / grid_nx; // 108
+grid_pitch_y = case_d / grid_ny; // 117.5
+grid_seam_xs = [for (i = [1 : grid_nx - 1]) i * grid_pitch_x]; // [108, 216, 324]
+grid_seam_ys = [for (j = [1 : grid_ny - 1]) j * grid_pitch_y]; // [117.5]
 
 // Vertical seam tongue & groove (left half = tongue, right half = groove), set in the middle of each wall.
 // Spans the full vertical height of the case so the left half slides straight down into the right half
@@ -37,17 +51,29 @@ seam_pad_t    = 3.2; // Pad thickness added to the inside of the front/rear wall
 seam_wall_t   = wall_t + seam_pad_t;      // 6.4 mm wall at the seam
 seam_pad_x0   = split_x - 4.0;            // 210.0
 
-// --- Hardwareless Dovetail Joint Parameters (stopped vertical Z-slide) ---
-dt_neck    = 12.0;     // Narrow neck width at seam
-dt_tip     = 18.0;     // Wide tip width
-dt_depth   = 10.0;     // Protrusion depth (+X into right half)
-dt_tol     = 0.05;     // Seam dovetail & tongue/groove clearance between left & right halves
+// --- Hardwareless dovetail (LIVE: keystoned, no positive stop) ---
+// Seated / trailing section is dt_neck × dt_tip × dt_depth. The leading end is
+// dt_keystone narrower on EACH side (half-width undersize; full-width reduction
+// is 2*dt_keystone). New helpers (dovetail_keystone, dt_male_tab, dt_female_*)
+// do not use a stop.
+dt_neck      = 12.0;   // Seated neck width
+dt_tip       = 18.0;   // Seated tip width
+dt_depth     = 10.0;   // Protrusion from the neck plane to the tip
+dt_tol       = 0.05;   // Female pocket growth (per side, and on depth) over the male
+dt_keystone  = 0.15;   // Leading-end half-width undersize. Coupon sweeps 0.10 / 0.15 / 0.20.
+dt_tab_len   = 8.0;    // Default male length along the insertion axis (floor-rib scale; override per joint)
+dt_post_len  = 8.0;    // Default female post length, mouth (wide) to narrow end
+dt_end_clear = 0.8;    // Female cutter past the narrow tip so the tenon never bottoms
+dt_post_skin = 1.6;    // Post wall outside the seated tip, each side
+dt_post_back = 1.6;    // Post material past the seated tip, depth direction
+dt_post_w    = dt_tip + 2 * dt_post_skin;  // 21.2 seated post width
+dt_post_d    = dt_depth + dt_post_back;    // 11.6 neck plane to post back (before female expand)
 seam_pad_x1   = split_x + seam_tongue_d + dt_tol + 1.6; // 218.65: 1.6 mm end wall (rear seam pad right edge) past the groove
-dt_stop_h  = 2.0;      // Positive Z-stop floor thickness on chassis right half
-dt_stop_trim = 0.4;    // Left-half seam tenons stop one 0.4 mm layer short of the right half's Z-stop (chassis floor and
-                       // lid cap), so the halves seat on their outer faces, not the tenon ends (from the printed lid's fit).
-                       // Chassis tenons start at z 2.45 (was 2.05); lid tenons end at 1.55 (was 1.95).
-lid_stop_h = 1.2;      // Positive Z-stop cap thickness on lid top surface
+// RETIRED for new joints -- do not use these in dovetail_keystone / dt_male_tab / dt_female_*.
+// Left defined so the current chassis and lid (stopped Z-slide) still parse.
+dt_stop_h  = 2.0;      // (retired) Positive Z-stop floor thickness on chassis right half
+dt_stop_trim = 0.4;    // (retired) Left-half seam tenons stop one 0.4 mm layer short of the right half's Z-stop
+lid_stop_h = 1.2;      // (retired) Positive Z-stop cap thickness on lid top surface
 // Chassis seam tenons (floor-to-top, along the whole chassis split): 9 evenly spaced at a 24 mm pitch,
 // centred on the seam. Outer tips sit ~9 mm clear of the front and rear inner walls.
 dt_count = 9;
@@ -81,9 +107,39 @@ lid_rail_clear_x = lid_rail_tip + lid_rail_house + (lid_rail_d + lid_rail_lip) +
 wall_top_lip     = 6.0;            // Triangular stiffening lip along top inside of front/back walls
 lid_seg_start    = 8.0;            // Front stop Y coordinate
 lid_seg_len      = 30.0;           // Length of each of the 3 interior locking rail segments
-lid_seg_slide    = 32.0;           // Slide distance (1 section)
+lid_seg_slide    = 32.0;           // Slide distance (1 section). Live bead/groove keeps this drop+slide.
 lid_seg_count    = 3;              // 3 interior locking sections + 3 drop-in gaps
 lid_rear_lock_y  = 206.0;          // Rear-edge locking rail start Y (slides in from behind rear wall)
+
+// --- Lid skirt bead & wall outer-face groove (LIVE stubs; lid agent places them) ---
+// Frozen lid still uses the wall-top rail above. New lid: male bead on the skirt,
+// female groove in the wall outer face. Drop in, then slide lid_seg_slide (32 mm).
+// Profile frame: x = 0 at the wall outer face, +x toward the skirt, groove cuts −x
+// into the wall. Narrow neck at the face, wider tip inside, so a seated bead cannot lift.
+lid_bead_neck  = 1.6;  // Opening height at the outer face
+lid_bead_tip   = 3.2;  // Bead height at the bottom of the groove
+lid_bead_depth = 1.6;  // Depth into the 3.2 mm wall (leaves a 1.6 mm inner skin)
+lid_bead_land  = 1.6;  // Skirt land above/below the bead (lid local z centre uses this)
+lid_bead_tol   = 0.15; // Groove cutter growth per side and on depth
+lid_bead_seg   = 30.0; // Length of one locking bead / groove segment
+lid_bead_cz    = -(lid_bead_land + lid_bead_tip / 2); // -3.2: bead centreline below lid plate
+// Drop gaps are lid_seg_slide long. Beads sit one slide out of the grooves when
+// dropped, and line up with a lid_bead_seg groove after the slide.
+
+// --- Wall↔base perimeter foot centres (shared; avoid cage pockets / serial plate) ---
+// Packed along each panel edge. Explicit lists so base.scad and wall.scad cannot drift.
+// Left r0 skips the front-left cage socket (Y≈30.5–45); left r1 skips the rear-left
+// socket (Y≈176.5–194); front c3 skips the FT232H plate (X≈334.6–337).
+wall_front_foot_xs = [
+    [22.5, 46.5, 70.5, 94.5],
+    [126, 150, 174, 198],
+    [234, 258, 282, 306],
+    [348, 361.5, 385.5, 409.5]
+];
+wall_side_foot_ys = [
+    [20, 70, 96],
+    [135.75, 159.75, 205]
+];
 
 // --- Short centre locking rails (front & back; dovetail + 45° flanks, no ledge) ---
 lid_ctr_off      = 20.0;           // Centre rail offset from the seam (clears the seam tenon pocket)
@@ -286,6 +342,17 @@ io_in_margin   = 3.0;                                              // Inside poc
 assert(itx_x + io_cutout_x_offset - io_out_margin >= door_x0 + door_w, "I/O outside recess must clear the HDD door");
 assert(itx_x + io_cutout_x_offset - io_in_margin >= sled_open_x1 + door_lug_w, "I/O inside pocket must clear the door lugs");
 assert(io_cut_z0 - io_out_margin >= shelf_lip_h, "I/O recess must stay above the rack shelf lip");
+// Print-only breakaway lateral braces for the wall above the I/O aperture. The aperture straddles the seam, so in
+// each half that wall is held only along its far aperture edge (left: 54 mm, right: 105 mm free span) and wobbles
+// front to back while printing, even with tree supports under it. Fins standing on the floor behind the wall bond
+// to the skin's underside and pin its bottom edge in Y; snap them off after printing. They're added to the exported
+// STLs only (chassis_print_half), never to the assembly.
+io_brace_t    = 2.4;   // Fin thickness along X (3 lines at 0.8 mm)
+io_brace_span = 20.0;  // Max unbraced run of the skin's bottom edge along X
+io_brace_y0   = wall_t + 0.4;  // Fin back from the wall's inside face (clear of the sill below the aperture)
+io_brace_y1   = 13.0;  // Fin rear face at the top (and the whole rear face of a fin over a floor dovetail socket)
+io_brace_y1_base = 40.0;  // Fin rear face at the floor: the fin tapers from here to io_brace_y1 for Y stiffness
+io_brace_tie_y = io_panel_y0 + 0.1;  // Fin nose under the skin: bonds to its underside only, not to its outside face
 
 // --- ASRock Challenger CL-550B ATX PSU (Vertical, Rear-Facing!) ---
 // Standing vertically on its 86mm side at Rear-Right:

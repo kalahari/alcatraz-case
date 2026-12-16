@@ -17,10 +17,20 @@ export_part() {
     "${SCRIPT_DIR}/assembly.scad"
 }
 
-export_part "left"  "chassis_left.stl"
-export_part "right" "chassis_right.stl"
-export_part "lid_l" "lid_left.stl"
-export_part "lid_r" "lid_right.stl"
+for c in 0 1 2 3; do
+  for r in 0 1; do
+    export_part "base_c${c}_r${r}" "base_c${c}_r${r}.stl"
+    export_part "lid_c${c}_r${r}"  "lid_c${c}_r${r}.stl"
+  done
+done
+for i in 0 1 2 3; do
+  export_part "wall_front_${i}" "wall_front_${i}.stl"
+  export_part "wall_rear_${i}"  "wall_rear_${i}.stl"
+done
+for r in 0 1; do
+  export_part "wall_left_${r}"  "wall_left_${r}.stl"
+  export_part "wall_right_${r}" "wall_right_${r}.stl"
+done
 export_part "sled"  "hdd_sled.stl"
 export_part "door"  "hdd_door.stl"
 export_part "cage"  "hdd_cage.stl"

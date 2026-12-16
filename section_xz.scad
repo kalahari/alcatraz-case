@@ -10,8 +10,8 @@ cut_y = cage_y + cage_fr_dy + foot / 2;   // Mid-depth of the front-right foot (
 
 // [group, slab color] (groups match full_assembly(only = ...))
 groups = [
-    ["chassis_l", "#9e9e9e"],
-    ["chassis_r", "#bdbdbd"],
+    ["base",      "#9e9e9e"],
+    ["walls",     "#bdbdbd"],
     ["lid_l",     "#757575"],
     ["lid_r",     "#8a8a8a"],
     ["cage",      "#d84315"],

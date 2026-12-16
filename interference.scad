@@ -1,5 +1,5 @@
 // Interference helper: intersection of two assembly part groups (used by check_interference.sh).
-// a / b: any full_assembly(only = ...) group, or "chassis" / "lid" for both halves.
+// a / b: any full_assembly(only = ...) group, or "chassis" (base + walls) / "lid" (both lid halves).
 // "sweep0".."sweep3": the volume swept by that bay's sled + drive as it is pulled straight out along -Y.
 // "door_entry": the door raised to its push-in entry position (hooks through the wall notches).
 // "cage_slide": the volume swept by the HDD cage's feet (with the front feet's 45° rear bevels) and base plate as
@@ -16,7 +16,7 @@ b = "chassis";
 lid_dy = 0;
 
 module grp(n) {
-    if (n == "chassis") { full_assembly("chassis_l"); full_assembly("chassis_r"); }
+    if (n == "chassis") { full_assembly("base"); full_assembly("walls"); }
     else if (n == "lid") translate([0, lid_dy, 0]) { full_assembly("lid_l"); full_assembly("lid_r"); }
     else if (n == "door_entry") translate([0, 0, door_entry_lift]) full_assembly("door");
     else if (n == "bosses") insert_bosses();
