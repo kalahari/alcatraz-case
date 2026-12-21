@@ -12,18 +12,36 @@ Origin for every joint module = seated neck centre (wide mouth). Narrow tip lies
 |---|---|
 | `dovetail_keystone(length, neck, tip, depth, keystone, expand, axis, protrude)` | Keystoned solid |
 | `dt_male_tab(length=dt_tab_len, ..., keystone=dt_keystone, axis, protrude)` | Male (`expand`=0) |
-| `dt_female_pocket(length, ..., expand=dt_tol, through=0.4, end_clear=dt_end_clear, axis, protrude)` | Female cutter |
+| `dt_female_pocket(length, ..., expand=dt_tol, through=0.4, end_clear=dt_end_clear, axis, protrude)` | Female cutter. `end_clear` is optional; `0` or `false` leaves the pocket at `length` |
 | `dt_female_post(length=dt_post_len, ..., expand, skin=dt_post_skin, back=dt_post_back, end_clear, axis, protrude)` | Post with pocket; neck face = open slot |
 | `dt_frame(axis, protrude)` | Orientation helper |
 
 Placement:
 - Tile grids: `+X`/`+Y` edges → `dt_male_tab`; neighbour `-X`/`-Y` → `dt_female_pocket`. Column seams `protrude="+x"`; row seams `protrude="+y"`. Press `axis="-z"` or `"+z"`.
-- Wall mid-seams (front/rear/side splits): male on the **higher index** panel, `protrude` toward the lower index. Left mid-seam uses a compact section to clear the cage; right mid-seam only has a tab above the PSU.
-- Side-wall front/rear edges → `dt_female_post`. Front/rear wall ends → `dt_male_tab`. Insertion along Y.
-- Every wall bottom has males; base perimeter has females (`wall_front_foot_xs` / `wall_side_foot_ys` in config). Assemble wall frame, then press `axis="-z"` into base.
-- Lid beads only on the **side** skirts (Y-slide lock). Front/rear walls have no grooves.
+- Lid side lock is reset: no skirts, beads, or wall grooves. Helpers below remain for the coupon.
 
-Lid stubs (XY: `x=0` wall outer face, `+x` toward skirt, `y` up):
+### Wall joints (implemented — see also `SEAM_CONTRACT.md`)
+
+Ground truth: `parts/wall.scad` header, `wall_mid_joint`, corner joints, feet; matching base pockets in `parts/base.scad`. Walls print **outer-face-down**; seated bottoms hang into the base. Frozen: cage/sled @ `a9ea4b1`, `cage_x = 10.2` unchanged.
+
+**1) Flat mid-seams** (`front_0|1` … `front_2|3`, rear same X splits, `left_0|1`, `right_0|1`):
+- Insertion `axis` = **wall normal** through the plate (`length = wall_mid_len = wall_t`): front `"+y"` from `Y=0`, rear `"-y"` from `Y=case_d`, left `"+x"` from `X=0`, right `"-x"` from `X=case_w`.
+- `protrude` = **across the seam** toward the lower-index panel (e.g. front `protrude="-x"`), with `depth = wall_mid_depth` (`wall_t − 2×wall_mid_skin`). Do **not** set both `axis` and `protrude` to the wall normal.
+- Male on the **higher-index** panel. Z-band lists `front_seam_tabs` / `rear_seam_tabs` / `side_left_seam_tabs` / `side_right_seam_tabs` unchanged.
+- Through-thickness only — **no** inward pads. Left clears frozen `cage_x = 10.2`. Right mid-seam remains only above the PSU.
+
+**2) Corners** (front/rear × left/right) — side males into front/rear sockets:
+- `dt_male_tab` on each side-panel front/rear end; `dt_female_pocket` in the matching front/rear end.
+- Left `axis="+x"` from `X=0`; right `axis="-x"` from `X=case_w` (press toward centre). `protrude` through the front/rear thickness toward the outer face (`"-y"` front / `"+y"` rear). `depth = wall_t`; `length = wall_t`. Corner sockets use `end_clear = 0`, so the pocket stops at the side-wall thickness.
+- Side plates stop at the front/rear inner faces. Z centres: `corner_tab_zs`. Door-lug clearance at front-left; PSU clearance at rear-right.
+- Vertical outside corners stay square.
+
+**3) Wall → base feet:**
+- `dt_male_tab`, `axis="-z"`, `length=floor_t`, `depth=wall_foot_depth` (**≤ `wall_t`**). Neck on the **outer** face; tip at/near the inner face — no interior-floor bite past the inner wall face.
+- Press the assembled wall frame into the base on **`axis="-z"`**. Centres: `wall_front_foot_xs` / `wall_side_foot_ys`.
+- Base perimeter females (`wall_pocket`) match `wall_foot_depth` exactly.
+
+Lid bead helpers (coupon / previous lock; XY: `x=0` wall outer face, `+x` toward skirt, `y` up):
 - `lid_bead_xz` / `lid_groove_xz(tol=lid_bead_tol)`
 - `lid_bead_segment(y0,y1,...)` / `lid_groove_segment(y0,y1,...)`
 - Gaps `lid_seg_slide` (32); lock length `lid_bead_seg` (30).

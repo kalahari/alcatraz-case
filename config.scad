@@ -15,7 +15,7 @@ case_h = 170.0;        // Under 4U (177.8mm)
 wall_t   = 3.2;        // Side/front/rear wall thickness (8x 0.4mm perimeters)
 floor_t  = 3.6;        // Bottom plate thickness
 lid_t    = 3.2;        // Top lid thickness
-edge_chamfer = 2.0;    // 45-deg chamfer (leg length) on the 4 vertical corners, chassis bottom edges and lid top edges
+edge_chamfer = 2.0;    // 45-deg chamfer (leg length) on chassis bottom edges and lid top edges
 
 inner_w = case_w - 2 * wall_t;      // 425.6 mm
 inner_d = case_d - 2 * wall_t;      // 228.6 mm
@@ -63,7 +63,7 @@ dt_tol       = 0.05;   // Female pocket growth (per side, and on depth) over the
 dt_keystone  = 0.15;   // Leading-end half-width undersize. Coupon sweeps 0.10 / 0.15 / 0.20.
 dt_tab_len   = 8.0;    // Default male length along the insertion axis (floor-rib scale; override per joint)
 dt_post_len  = 8.0;    // Default female post length, mouth (wide) to narrow end
-dt_end_clear = 0.8;    // Female cutter past the narrow tip so the tenon never bottoms
+dt_end_clear = 0.8;    // Default female cutter past the narrow tip; joints may pass 0 to omit it
 dt_post_skin = 1.6;    // Post wall outside the seated tip, each side
 dt_post_back = 1.6;    // Post material past the seated tip, depth direction
 dt_post_w    = dt_tip + 2 * dt_post_skin;  // 21.2 seated post width
@@ -126,7 +126,11 @@ lid_bead_cz    = -(lid_bead_land + lid_bead_tip / 2); // -3.2: bead centreline b
 // Drop gaps are lid_seg_slide long. Beads sit one slide out of the grooves when
 // dropped, and line up with a lid_bead_seg groove after the slide.
 
-// --- Wall↔base perimeter foot centres (shared; avoid cage pockets / serial plate) ---
+// --- Wall↔base perimeter feet (shared; avoid cage pockets / serial plate) ---
+// Tab depth from the OUTER face; tip stays under the wall (≤ wall_t), not the old
+// dt_depth=10 reach into the floor plate. Wall males and base females both use this.
+wall_foot_depth = wall_t; // 3.2
+assert(wall_foot_depth <= wall_t, "wall foot tip must not enter the interior floor");
 // Packed along each panel edge. Explicit lists so base.scad and wall.scad cannot drift.
 // Left r0 skips the front-left cage socket (Y≈30.5–45); left r1 skips the rear-left
 // socket (Y≈176.5–194); front c3 skips the FT232H plate (X≈334.6–337).

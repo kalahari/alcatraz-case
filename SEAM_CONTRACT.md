@@ -1,0 +1,106 @@
+# Wall seam geometry contract
+
+**Status:** mid-seams, corner joints, and wall→base feet implemented in `parts/wall.scad` / matching `parts/base.scad`.  
+**Frozen:** `hdd_cage` / `hdd_sled` at `a9ea4b1`; do not change cage/sled geometry or `cage_x` (`10.2`).  
+**Print:** walls print **outer-face-down**; bottom males still hang into the base when seated.
+
+Shared section params remain `dt_neck` / `dt_tip` / `dt_depth` / `dt_keystone` / `dt_tol`. Wall thickness `wall_t = 3.2`. Vertical outside corners stay square.
+
+---
+
+## 1. Flat mid-seams
+
+Seams: front `0|1`, `1|2`, `2|3` at `X = grid_seam_xs`; rear same; left `0|1` and right `0|1` at `Y = grid_seam_ys[0]` (`117.5`).
+
+| | **Before (legacy)** | **After (current)** |
+|---|---|---|
+| **Mating / insertion** | Vertical press `axis="-z"` | **Wall normal** through `wall_t` (`length = wall_mid_len = wall_t`) |
+| **Front mid-seam** | Local pad inward (+Y); dovetail `axis="-z"`, `protrude` along seam | `axis="+y"` from `Y=0`; `protrude="-x"` across seam toward lower-index; `depth = wall_mid_depth` |
+| **Rear mid-seam** | Same pattern, mirrored at `Y = case_d` | `axis="-y"` from `Y=case_d`; `protrude` across seam toward lower-index; same depth |
+| **Left mid-seam** | Pad inward (+X); compact section; `axis="-z"` | `axis="+x"` from `X=0`; `protrude` across seam toward lower-index (−Y); no inward pad |
+| **Right mid-seam** | Pad inward (−X); `axis="-z"` | `axis="-x"` from `X=case_w`; `protrude` across seam toward lower-index (−Y); no inward pad |
+| **Male ownership** | Higher-index panel | **Unchanged** — male on higher-index panel |
+| **Z bands** | `front_seam_tabs`, `rear_seam_tabs`, `side_left_seam_tabs`, `side_right_seam_tabs` | **Same lists**; orientation retargeted only |
+| **Depth / pad** | Inward pad `wall_pad_reach() ≈ 21.3` (default); left compact ≈ `8.5` | Through-thickness: `wall_mid_depth = wall_t − 2×wall_mid_skin` (1.6). **No** inward pads |
+| **Through-thickness** | Tip wider than `wall_t` → pad into interior | Depth ≤ `wall_t` minus ~0.8 mm skins on each face |
+| **Left clearance** | Compact section; pad ≤ `cage_x − 0.3` | Through-thickness mid-seam leaves interior free of `cage_x = 10.2` |
+| **Right clearance** | Only tab above PSU (`side_right_seam_tabs`) | **Unchanged** — tab(s) only above PSU |
+
+### After: axis / protrude (mid-seam)
+
+Convention: origin = seated neck centre on the seam at the **outer** face; `axis` = insertion (wall normal into the plate); `protrude` = neck→tip **across the seam** toward the lower-index panel (not the wall normal). `length = wall_t` (through thickness); `depth = wall_mid_depth`.
+
+Local helper (`wall_mid_joint`): `axis="+y"`, `protrude="-x"`, then mapped to world per wall.
+
+| Seam | Male panel | Female panel | `axis` (insertion = wall normal) | `protrude` (across seam → lower-index) | Depth |
+|---|---|---|---|---|---|
+| Front `i\|i+1` | `front_{i+1}` | `front_i` | `"+y"` from `Y=0` | `"-x"` | `wall_mid_depth` |
+| Rear `i\|i+1` | `rear_{i+1}` | `rear_i` | `"-y"` from `Y=case_d` | across seam toward lower-index | same |
+| Left `0\|1` | `left_1` | `left_0` | `"+x"` from `X=0` | across seam toward lower-index (−Y) | same; clear `cage_x` |
+| Right `0\|1` | `right_1` | `right_0` | `"-x"` from `X=case_w` | across seam toward lower-index (−Y) | same; Z only above PSU |
+
+Do **not** treat both `axis` and `protrude` as the wall normal: insertion is the normal; bite depth across the seam is `protrude`.
+
+Assembly motion for mid-seams: after each wall’s own mid-panels are joined along the wall normal, the closed wall frame is still pressed into the base on `axis="-z"` (see §3).
+
+---
+
+## 2. Corners (front/rear × left/right)
+
+Side walls carry the males. Front/rear walls carry the sockets. Each side wall seats by pressing in from the outside toward the case centre.
+
+| | **Previous (reset)** | **Now** |
+|---|---|---|
+| **Male** | None | `dt_male_tab` on each side-panel front/rear end |
+| **Female** | None | `dt_female_pocket` in the front/rear end of `front_0`/`3` and `rear_0`/`3`, with `end_clear = 0` |
+| **Reach** | Plain plates | Male extends through the front/rear thickness (`depth = wall_t`); `length = wall_t` fills the side-wall thickness. Pocket length matches `wall_t` |
+| **Insertion** | Unjoined | Left `axis="+x"`; right `axis="-x"` (press toward centre) |
+| **Plates** | Both plates ran to the outer corner | Side plates stop at the front/rear inner faces; front/rear own the corner square |
+| **Chamfer** | Full-height on both meeting panels | None; vertical outside corners stay square |
+
+### Corner axis / protrude
+
+Origin = seated neck centre on the front/rear **inner** face at the outer side. `axis` = insertion toward centre. `protrude` = neck→tip through the front/rear thickness toward the outer face. Width (`dt_neck` / `dt_tip`) is along Z. Centres: `corner_tab_zs`.
+
+| Corner | Male | Female | Origin (neck) | `axis` | `protrude` |
+|---|---|---|---|---|---|
+| Front-left | `left_0` | `front_0` | `(0, wall_t, zc)` | `"+x"` | `"-y"` |
+| Front-right | `right_0` | `front_3` | `(case_w, wall_t, zc)` | `"-x"` | `"-y"` |
+| Rear-left | `left_1` | `rear_0` | `(0, case_d − wall_t, zc)` | `"+x"` | `"+y"` |
+| Rear-right | `right_1` | `rear_3` | `(case_w, case_d − wall_t, zc)` | `"-x"` | `"+y"` |
+
+Front-left sockets stay inside `X≤wall_t`, clear of the door lug. Rear-right sockets stay in the rear-wall thickness, clear of the PSU.
+
+---
+
+## 3. Wall → base feet
+
+| | **Before (legacy)** | **After (current)** |
+|---|---|---|
+| **Press** | Assembled frame → base, `axis="-z"` | **Unchanged** `axis="-z"` |
+| **Neck** | On outer face; `protrude` inward (+y / −y / +x / −x) | **Unchanged** neck on outer face |
+| **Depth** | Full `dt_depth` (10) — tip and heel reach past inner face into floor / outside | `wall_foot_depth` (**≤ `wall_t`**, currently `= wall_t`); tip at/near the inner face |
+| **Interior** | Tabs / heels can extend past the inner wall face into the base interior | **Forbidden** — no strength from protruding into the base interior past the inner wall face |
+| **Centres** | `wall_front_foot_xs` / `wall_side_foot_ys` in `config.scad` | **Unchanged** shared centres |
+| **Base** | `parts/base.scad` `wall_pocket(..., depth = dt_depth)` | Matches: `wall_pocket` / females use `depth = wall_foot_depth` |
+
+### After: foot axis / protrude
+
+| Wall | Origin (neck centre) | `axis` | `protrude` | Max depth |
+|---|---|---|---|---|
+| Front | `(x, 0, floor_t)` | `"-z"` | `"+y"` | `wall_foot_depth` ≤ `wall_t` (3.2) |
+| Rear | `(x, case_d, floor_t)` | `"-z"` | `"-y"` | same |
+| Left | `(0, y, floor_t)` | `"-z"` | `"+x"` | same |
+| Right | `(case_w, y, floor_t)` | `"-z"` | `"-x"` | same |
+
+Base perimeter females in `parts/base.scad` use the same `wall_foot_depth`. Centres stay `wall_front_foot_xs` / `wall_side_foot_ys`.
+
+---
+
+## Implementer checklist
+
+1. [x] Retarget mid-seams to wall-normal insertion; delete inward pad blocks (`wall_pad_reach` / `side_left_pad_reach` pattern).
+2. [x] Side-wall males into front/rear sockets; press toward centre; preserve FL door-lug and RR PSU clearances. Vertical outside corners stay square.
+3. [x] Shorten wall feet to ≤ `wall_t` under the wall; mirror depth in base females.
+4. [x] Do not touch frozen cage/sled or `cage_x`.
+5. [x] Update this file’s “Before” column to legacy; “After” matches current solids.

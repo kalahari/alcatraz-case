@@ -34,21 +34,25 @@ module cbox(w, d, h, c) {
     linear_extrude(height = h) crect(w, d, c);
 }
 
-// Material to remove for a 45-deg chamfer (leg c) along the perimeter edge of a cbox(w, d, ..., c) footprint
-// at height z. up = false chamfers a bottom edge (part above z); up = true a top edge (part below z).
-// Every perimeter face, including the corner chamfers, steps in by c, so all meet as flat 45-deg faces.
-// Anything outside the footprint within c of z goes too.
-module cbox_edge_chamfer_cut(w, d, c, z, up = false) {
+// Material to remove for a 45-deg chamfer (leg c) along the perimeter edge of a
+// w×d footprint at height z. up = false chamfers a bottom edge (part above z);
+// up = true a top edge (part below z). corner is the vertical-corner chamfer
+// leg on that footprint (0 = square corners). Anything outside the footprint
+// within c of z goes too.
+module cbox_edge_chamfer_cut(w, d, c, z, up = false, corner = c) {
     difference() {
         translate([-1, -1, up ? z - c - 0.5 : z - 0.5])
             cube([w + 2, d + 2, c + 1]);
         hull() {
             translate([0, 0, up ? z : z - 1])
                 linear_extrude(height = 1)
-                    offset(delta = -c) crect(w, d, c);
+                    offset(delta = -c)
+                        if (corner > 0) crect(w, d, corner);
+                        else square([w, d]);
             translate([0, 0, up ? z - c - 1 : z + c])
                 linear_extrude(height = 1)
-                    crect(w, d, c);
+                    if (corner > 0) crect(w, d, corner);
+                    else square([w, d]);
         }
     }
 }
@@ -163,11 +167,12 @@ module dovetail_2d(neck = dt_neck, tip = dt_tip, depth = dt_depth, expand = 0) {
 //     (dt_male_tab). The neighbour's -X / -Y edge gets dt_female_pocket.
 //     Column seams (grid_seam_xs): protrude="+x". Row seams (grid_seam_ys):
 //     protrude="+y". Insertion is along Z: axis="-z" presses down, "+z" up.
-//   * Corner females protrude from the side-wall front and rear edges
-//     (dt_female_post). Front/rear wall ends carry the male. Insertion along
-//     Y (axis="+y" or "-y"), protrusion along X.
-//   * Every wall bottom has males. The base perimeter has females. Build the
-//     wall frame first, then press it into the base with axis="-z".
+//   * Wall corners: side-panel males into front/rear sockets; press toward
+//     centre (see SEAM_CONTRACT.md). Mid-seams engage along the wall normal
+//     through wall_t.
+//   * Every wall bottom has males (depth ≤ wall_t). The base perimeter has
+//     matching females. Build the wall frame first, then press into the base
+//     with axis="-z".
 // =============================================================================
 
 function dt_axis_vec(axis) =
@@ -244,20 +249,26 @@ module dt_male_tab(length = dt_tab_len, neck = dt_neck, tip = dt_tip, depth = dt
                       axis = axis, protrude = protrude);
 }
 
+// Optional extra length past the male's narrow end. false / 0 disables it.
+function dt_end_clear_len(end_clear) =
+    (end_clear == false) ? 0 : end_clear;
+
 // Female cutter in the local frame. Wide mouth opened by `through` (opposite the
-// insertion axis). Narrow end extended by `end_clear` so the tenon does not bottom.
+// insertion axis). Optional `end_clear` extends the narrow end so the tenon does
+// not bottom; pass 0 or false to omit that extension.
 module dt_female_pocket_local(length, neck = dt_neck, tip = dt_tip, depth = dt_depth,
                               keystone = dt_keystone, expand = dt_tol,
                               through = 0.4, end_clear = dt_end_clear) {
+    clear = dt_end_clear_len(end_clear);
     union() {
         if (through > 0)
             translate([0, 0, -through])
                 linear_extrude(height = through + 0.02)
                     dovetail_2d(neck, tip, depth, expand);
         dovetail_keystone_local(length, neck, tip, depth, keystone, expand);
-        if (end_clear > 0)
+        if (clear > 0)
             translate([0, 0, length - 0.02])
-                linear_extrude(height = end_clear + 0.02)
+                linear_extrude(height = clear + 0.02)
                     dovetail_2d(dt_entry_neck(neck, keystone), dt_entry_tip(neck, tip, keystone),
                                 depth, expand);
     }
@@ -265,6 +276,7 @@ module dt_female_pocket_local(length, neck = dt_neck, tip = dt_tip, depth = dt_d
 
 // Female pocket cutter. Same origin, axis and protrude as the male it receives.
 // Subtract from the female part. The neck face stays open (dovetail_2d cuts through x=0).
+// end_clear is optional: default dt_end_clear; 0 or false leaves the pocket at `length`.
 module dt_female_pocket(length = dt_tab_len, neck = dt_neck, tip = dt_tip, depth = dt_depth,
                         keystone = dt_keystone, expand = dt_tol,
                         through = 0.4, end_clear = dt_end_clear,

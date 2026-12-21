@@ -18,9 +18,9 @@
 | Keystoned tile dovetails, no Z-stops | Male on **+X / +Y** tile at each internal seam |
 | Wall bottom males (−Z) | All `wall_*_*` |
 | Base perimeter females | Perimeter `base_*_*` |
-| Corner: side female posts; front/rear end males; front −Y / rear +Y | `wall_left_*` / `wall_right_*` posts + `wall_front_*` / `wall_rear_*` males |
+| Corner: side males; front/rear sockets; press toward centre | Males `wall_left_*` / `wall_right_*`; sockets `wall_front_0`/`3`, `wall_rear_0`/`3` |
 | Wall frame then press −Z into base | All walls → base |
-| Lid skirt male beads / wall outer female grooves | Perimeter lid tiles + side (and front/rear as needed) walls |
+| Lid side lock (reset; none currently) | `lid_c0_*` / `lid_c3_*` and `wall_left_*` / `wall_right_*` |
 
 ## Chassis — structure & floor
 
@@ -37,7 +37,6 @@
 | Front/rear wall-top lips | Each `wall_front_*` / `wall_rear_*` | — |
 | Floor stiffening ribs Y=65/130/195 | `base_c1_r0`, `base_c2_r0`, `base_c2_r1` | long X span |
 | Left wall vertical ribs Y=55/118/180 | `wall_left_0` (55,118); `wall_left_1` (180) | — |
-| Corner cubes FL/FR/RL | `wall_left_0`, `wall_right_0`, `wall_left_1` | — |
 | FT232H serial mount + inserts | `base_c3_r0` | mates `wall_front_3` USB |
 
 ## Front wall cutouts
@@ -58,7 +57,7 @@
 | Rear fan #1 (cx≈83.4) | `wall_rear_0` |
 | Rear fan #2 (cx≈280) | `wall_rear_2` |
 | PSU rear cutout | `wall_rear_3` |
-| Side lid grooves (new lock) | `wall_left_*`, `wall_right_*` |
+| Side lid grooves (reset; none currently) | `wall_left_*`, `wall_right_*` |
 
 ## Lid (redesign; unfreeze)
 
@@ -66,7 +65,7 @@
 |---------|----------|
 | Plate tiles | `lid_c0_r0`…`lid_c3_r1` |
 | Cage capture ribs (keep cage-compatible) | `lid_c0_r0`, `lid_c1_r0` |
-| Outer skirts + male beads | `lid_c0_*` (left), `lid_c3_*` (right); front/rear perimeter as needed |
+| Outer skirts + male beads (reset; none currently) | `lid_c0_*` (left), `lid_c3_*` (right) |
 | Underside ribs | per-tile short ribs at seams |
 
 ## Implementer rules

@@ -38,7 +38,7 @@ show_door       = true;
 show_cage       = true;
 door_lift       = 0;    // Raise front door N mm (0 = locked, door_entry_lift = pushed-in entry position)
 pull_sled_0     = 0;    // Pull out drive bay 0 by N mm to show removability
-explode         = 0;    // Explode distance (mm). Walls step out; lid lifts.
+explode         = 0;    // Explode distance (mm). Separates each base/wall/lid tile.
 show_shelf      = false; // Show the VEVOR rack shelf reference model
 
 // only = "all" or one group: "base", "walls", "sleds", "hdds", "itx", "psu", "serial", "fans",
@@ -47,28 +47,36 @@ show_shelf      = false; // Show the VEVOR rack shelf reference model
 // sled_i = -1 for all bays, or a bay index to emit only that sled / drive (used by interference.scad)
 module full_assembly(only = "all", sled_i = -1) {
     function want(g) = only == "all" || only == g;
+    // Per-tile offsets from grid centre so neighbouring seams open when explode > 0.
+    // Wall faces step past the outermost base/lid tile so they stay outside the envelope.
+    function ex_dx(c) = (c - (grid_nx - 1) / 2) * explode;
+    function ex_dy(r) = (r - (grid_ny - 1) / 2) * explode;
+    wall_out_x = ((grid_nx - 1) / 2 + 1) * explode;
+    wall_out_y = ((grid_ny - 1) / 2 + 1) * explode;
 
     if (want("base"))
-    color("#424242")
-        base_all();
+    for (c = [0 : grid_nx - 1], r = [0 : grid_ny - 1])
+        color("#424242")
+        translate([ex_dx(c), ex_dy(r), 0])
+            base_tile(c, r);
 
     if (want("walls")) {
         for (i = [0 : 3]) {
             color(["#5f7f90", "#7494a6", "#89a9bb", "#9ebed0"][i])
-            translate([0, -explode, 0])
+            translate([ex_dx(i), -wall_out_y, 0])
                 if (i == 1) wall_front_1_print();
                 else if (i == 2) wall_front_2_print();
                 else wall_front(i);
             color(["#6a6248", "#7c7356", "#8e8464", "#a09572"][i])
-            translate([0, explode, 0])
+            translate([ex_dx(i), wall_out_y, 0])
                 wall_rear(i);
         }
         for (r = [0 : 1]) {
             color(["#4d6b4d", "#6a8a6a"][r])
-            translate([-explode, 0, 0])
+            translate([-wall_out_x, ex_dy(r), 0])
                 wall_left(r);
             color(["#6b4d4d", "#8a6a6a"][r])
-            translate([explode, 0, 0])
+            translate([wall_out_x, ex_dy(r), 0])
                 wall_right(r);
         }
     }
@@ -134,14 +142,12 @@ module full_assembly(only = "all", sled_i = -1) {
     // Removable lid tiles. Plate underside is z=0 in the lid file; seat it on lid_seat_z.
     // lid_l / lid_r keep the old left/right grouping (seam now at X=216) for section views.
     if (show_lid) {
-        translate([0, 0, lid_seat_z + (explode > 0 ? 12 : 0)]) {
-            for (c = [0 : grid_nx - 1], r = [0 : grid_ny - 1]) {
-                half = (c < 2) ? "lid_l" : "lid_r";
-                if (want(half))
-                color(["#616161", "#686868", "#707070", "#787878"][c])
-                translate([c < 2 ? -explode : explode, 0, 0])
-                    lid_tile(c, r);
-            }
+        for (c = [0 : grid_nx - 1], r = [0 : grid_ny - 1]) {
+            half = (c < 2) ? "lid_l" : "lid_r";
+            if (want(half))
+            color(["#616161", "#686868", "#707070", "#787878"][c])
+            translate([ex_dx(c), ex_dy(r), lid_seat_z + explode])
+                lid_tile(c, r);
         }
     }
 }

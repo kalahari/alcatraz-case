@@ -75,12 +75,12 @@ The case seated on the VEVOR shelf reference model, `0.5 mm` behind the front li
 ![Case on the Rack Shelf](renders/preview_shelf.png)
 
 ### Exploded Grid Joinery
-Walls step out and the lid lifts so the keystoned tile seams, corner posts, and side bead lock are visible.
+Each base tile, wall panel, and lid tile separates so the keystoned seams are visible. Corner locking joints and the side lid lock are currently reset.
 
 ![Exploded Grid Joinery](renders/preview_dovetails.png)
 
 ### Lid Bead / Wall Groove Cross-Section
-Support-friendly side lock: male bead on the lid skirt, female groove in the wall outer face (`lid_bead_*` in `config.scad`). Drop `+32 mm` rear, slide `32 mm` forward.
+Profile coupon for the previous side lock: male bead on the lid skirt, female groove in the wall outer face (`lid_bead_*` in `config.scad`). The live lid now sits on the wall tops with no side skirts or beads.
 
 | Lid Bead | Wall Groove | Mated |
 | :---: | :---: | :---: |
@@ -108,9 +108,9 @@ X/Z section of the full assembly through the middle of the set-back front-right 
 ### 1. Envelope & Rack Constraints
 - **Outer dimensions:** `432.0 mm (W) × 235.0 mm (D) × 170.0 mm (H)` — fits inside the `436.3 mm` inner width of the VEVOR rack shelf (`2.15 mm` per side) and stays under the **4U limit (177.8 mm)**.
 - **Rack shelf fit:** The shelf is modelled from measurements (`mock_vevor_shelf()`, `shelf_*` in `config.scad`): `439 mm` outside / `436.3 mm` inside width, `355 mm` deep, `1.35 mm` sheet, `8.63 mm` tall × `8.75 mm` deep curled front lip, `9.2 mm` rear lip, side walls `88.8 mm` tall for the first `135 mm` then sloping to `40 mm` at the back, and ears flush with the lip reaching `23 mm` out from each side wall (`481 mm` across). The case front wall sits `9.25 mm` behind the ear face, so the door handle stands about `2.45 mm` proud of it. The floor has 8 groups of 9 front-to-back `39 × 7.5 mm` slots at a `20 mm` pitch, `16.3 mm` in from each side wall's outer face, with rows starting `37, 116, 196, 276 mm` back from the lip.
-- **Edge chamfers:** The four vertical outside corners, all four bottom edges of the chassis and all four top edges of the lid carry the same `2 mm` 45° chamfer (`edge_chamfer`), meeting at each corner as flat faces. The bottom chamfers clear the shelf's base-to-side-wall bends (any inside bend radius up to `≈3.4 mm`, even with the case pushed against one side wall), and both print without supports.
+- **Edge chamfers:** All four bottom edges of the chassis and all four top edges of the lid carry the same `2 mm` 45° chamfer (`edge_chamfer`). The four vertical outside corners stay square. The bottom chamfers clear the shelf's base-to-side-wall bends (any inside bend radius up to `≈3.4 mm`, even with the case pushed against one side wall), and both print without supports.
 - **Shelf mounting inserts:** Six `11 mm` bosses on the floor (four corners plus two rear centre, none under the ITX board) take `8 mm` M4 heat-set inserts pressed in from inside, so tightening a screw from under the shelf pulls each insert against its boss rather than out of it. Each boss rises to `10 mm` above the case bottom (`6.4 mm` above the floor) with a `2 mm` flare at its base, and sits over the centre of a shelf slot: about `±1.5 mm` of side-to-side play in the `7.5 mm` slot, with the `39 mm` slot length covering front-to-back. The front-left boss sits `12 mm` behind its slot's middle so the 45° rear bevel on the HDD cage's front-left foot passes `2.1 mm` in front of it as the cage slides in from the right. Its base flare joins the floor rib behind it. Positions are `shelf_inserts` in `config.scad`.
-- **Solid lid:** Another rack device sits directly on top of the case, so each lid tile (`3.2 mm` thick, with short underside ribs) is solid: no top vents and no protruding fasteners. The side tiles carry the bead lock (section 3).
+- **Solid lid:** Another rack device sits directly on top of the case, so each lid tile (`3.2 mm` thick, with short underside ribs) is solid: no top vents and no protruding fasteners. The side lid lock is currently reset (section 3).
 - **Wall & floor thickness:** `3.2 mm` walls and a `3.6 mm` floor. The case is split into tiles and wall panels so each part fits the X2D bed; cage, sleds and the door stay on a `0.4 mm` nozzle.
 - **Floor ribs & corner gussets:** `3 mm` floor stiffening ribs stop `1 mm` short of the PSU (which sits on a `1 mm` cradle), and the rear-right inner corner gusset is omitted because the PSU fills that corner.
 - **Front-first access:** Motherboard I/O, power button, serial console, and all four 3.5" drive bays face the front. Only the PSU AC inlet/switch and the two 120 mm exhaust fans are on the rear.
@@ -124,23 +124,18 @@ The case body is no longer two full-height halves. It is a **2×4 grid** so each
 
 Joints use the keystoned dovetail (`dt_neck = 12`, `dt_tip = 18`, `dt_depth = 10`, `dt_keystone = 0.15` per side at the leading end only, `dt_tol = 0.05`). There is no Z-stop. On every tile seam the **+X / +Y** tile carries the male and the neighbour carries the female. Column seams press along `+X`, the row seam along `+Y`, both with `axis="-z"`.
 
-Wall corners: the side panels carry female posts on their front and rear edges, and the front and rear panels carry the males. The front wall slides in from the front (`axis="+y"`); the rear wall slides in from the rear (`axis="-y"`).
+Wall corners use keystoned dovetails: each side wall carries male tabs that extend through the front/rear thickness, and the front/rear walls carry the matching sockets. The left wall seats by pressing `+X` toward the centre; the right wall seats by pressing `−X`. Side plates stop at the front/rear inner faces. The vertical outside corners stay square.
 
-Every wall bottom has male tabs (`axis="-z"`, length = the `3.6 mm` floor, neck on the **outer** face). The base perimeter has the matching female pockets. Centres are shared in `config.scad` as `wall_front_foot_xs` / `wall_side_foot_ys` (front/rear panel 0 `22.5, 46.5, 70.5, 94.5`; panel 1 `126, 150, 174, 198`; panel 2 `234, 258, 282, 306`; panel 3 `348, 361.5, 385.5, 409.5`; sides row 0 `20, 70, 96`; row 1 `135.75, 159.75, 205`) so they clear the cage foot sockets and the serial mount plate.
+Every wall bottom has male tabs (`axis="-z"`, length = the `3.6 mm` floor, neck on the **outer** face, `depth = wall_foot_depth` ≤ `wall_t`). The base perimeter has matching female pockets at the same depth. Centres are shared in `config.scad` as `wall_front_foot_xs` / `wall_side_foot_ys` (front/rear panel 0 `22.5, 46.5, 70.5, 94.5`; panel 1 `126, 150, 174, 198`; panel 2 `234, 258, 282, 306`; panel 3 `348, 361.5, 385.5, 409.5`; sides row 0 `20, 70, 96`; row 1 `135.75, 159.75, 205`) so they clear the cage foot sockets and the serial mount plate.
 
-Wall mid-seams put the male on the **higher-index** panel. The left mid-seam uses a compact dovetail so the pad clears the frozen cage (`cage_x = 10.2`). The right mid-seam keeps only a short tab above the PSU.
+Wall mid-seams are **through-thickness**: insertion along the wall normal (`length = wall_t`), bite across the seam toward the lower-index panel (`depth = wall_mid_depth`), male on the **higher-index** panel. No inward pads. Left clears the frozen cage (`cage_x = 10.2`); the right mid-seam keeps only a short tab above the PSU.
 
-**Assembly:** join the wall frame first (slide the front and rear panels into the side posts), then press that frame straight down into the base. Base tiles print as modeled, bottom on the bed. Wall panels print **outer face down**, so the bottom tabs lie on the bed. Lid tiles are flipped so the top face is on the bed.
+**Assembly:** join each wall’s mid-panels along the wall normal, press the side walls inward into the front/rear sockets, then press the closed frame straight down into the base. Base tiles print as modeled, bottom on the bed. Wall panels print **outer face down**, so the bottom tabs lie on the bed. Lid tiles are flipped so the top face is on the bed.
 
 `parts/chassis.scad` is the previous two-half body and is not on the assembly or export path. `parts/dovetail_test.scad` is the keystone section coupon. `MODULE_API.md` and `GRID_FEATURE_MAP.md` document the joint helpers and feature→tile assignments.
 
-### 3. Lid bead / groove lock
-The lid locks without screws. Left tiles (`c0`) and right tiles (`c3`) have an outboard skirt with male beads. The left and right walls have matching grooves in the outer face. Front and rear have no beads: the lock slides along Y, and a bead can only enter its groove along its length.
-
-- **Windows** (seated, along Y): `[8,38]`, `[72,102]`, `[136,166]`, `[205,235]`. Each bead is `30 mm` with a `32 mm` gap (`lid_seg_slide`).
-- **Height:** bead centreline is `3.2 mm` below the plate underside (`lid_bead_cz`). The wall groove uses that same Z.
-- **Motion:** hold the lid `32 mm` toward the rear, drop it so the beads pass through the gaps, then slide it `32 mm` forward into the grooves.
-- **Cage:** capture ribs stay on `lid_c0_r0` and `lid_c1_r0`, at the frozen cage's X centres and Y extent. `part=lid_l` / `lid_r` still build the old left/right grouping (columns 0–1 and 2–3) for preview; the exported parts are the eight tiles, and the lid is no longer frozen.
+### 3. Lid seat
+The side lid lock is **reset**. Left and right lid tiles have no outboard skirts or beads, and the side walls have no matching grooves. The lid plate sits on the wall tops. Cage capture ribs stay on `lid_c0_r0` and `lid_c1_r0`, at the frozen cage's X centres and Y extent. `part=lid_l` / `lid_r` still build the old left/right grouping (columns 0–1 and 2–3) for preview; the exported parts are the eight tiles, and the lid is no longer frozen.
 
 ### 4. Standalone Elevated HDD Cage, Sleds & Door
 Printing the 4-bay HDD cage integrated into the left chassis half would have required heavy internal supports and risked a failed full-half print. Instead, the cage is a **separate printable part** (`parts/hdd_cage.scad`):
@@ -175,7 +170,7 @@ Printing the 4-bay HDD cage integrated into the left chassis half would have req
 - **Front-panel serial console:** The ROCK 5 ITX's video console doesn't work on the current kernel, so its 3-pin `DEBUG UART` header (`1500000 8N1`) is brought to the front through an Adafruit FT232H breakout (`ser_*` in `config.scad`). The breakout stands on edge on `base_c3_r0` (PCB vertical, components facing `+X`) in the gap between the ITX board edge and the front-right intake vent. Its flat back sits on two full-height standoff ribs on a `2.4 mm` plate. The USB-C opening is in `wall_front_3` (`9.4 × 15.4 mm`, centre `X ≈ 343.7`, `Z = 35 mm`).
 - **Support-friendly vents, grilles & lid lock:**
   - Every vent and grille (front upper and front-right intakes, both rear fan grilles, and the HDD door) uses the same `7.5 mm` hex lattice as the sleds and cage. Case vents and fan grilles use `5.9 mm` holes (`case_vent_hole_d`), leaving `1.6 mm` webs; the door, sleds and cage keep `6 mm` holes.
-  - Wall panels print outer-face-down. The lid lock is a skirt bead into an outer-face groove (no inverted wall tenon), so the walls stay face-down printable.
+  - Wall panels print outer-face-down. Side-wall outer faces are solid along the top edge while the lid lock is reset.
 
 ---
 
@@ -191,7 +186,7 @@ alcatraz-case/
 ├── parts/
 │   ├── base.scad            # 2×4 floor tiles, keystoned seams, wall-bottom pockets
 │   ├── wall.scad            # 4 front + 4 rear + 2 left + 2 right wall panels
-│   ├── lid.scad             # 2×4 lid tiles, side bead lock, cage capture ribs
+│   ├── lid.scad             # 2×4 lid tiles and cage capture ribs
 │   ├── chassis.scad         # Previous two-half body (not exported)
 │   ├── hdd_cage.scad        # Standalone elevated 4-bay HDD cage
 │   ├── hdd_sled.scad        # Tool-less pinch-latch 3.5" drive sled (print 4x)

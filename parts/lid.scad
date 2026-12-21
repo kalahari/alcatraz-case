@@ -10,18 +10,8 @@
 // protrude="+x", the row seam protrude="+y", both press axis="-z"
 // (wide mouth at the top face, narrow tip down). No Z-stop.
 //
-// Lock: outboard side skirts carry lid_bead_segment males. The wall agent
-// cuts matching lid_groove_segment females in the side-wall outer faces.
-// Drop the lid lid_seg_slide (32 mm) rearward of seated, then slide it
-// forward 32 mm. Front/rear skirts are omitted: a bead can only enter its
-// groove along the bead, and this slide is along Y, so only the side beads
-// engage. The old wall-top inverted tenons and centre-rail sockets are gone.
-//
-// Bead frame (lid_bead_segment): x = 0 at the wall outer face, +x toward the
-// skirt, bulb toward −x (into the wall). Right side uses that frame at
-// x = case_w. Left side is mirrored. Centreline local z = lid_bead_cz
-// (world Z = lid_seat_z + lid_bead_cz when seated). Skirt is lid_skirt_t
-// outboard of the outer face (0.55 mm left to the shelf inner wall).
+// Lock: reset. Side skirts and bead rails are removed; the lid plate sits on
+// the wall tops. Cage capture ribs stay.
 //
 // Cage capture ribs on lid_c0_r0 / lid_c1_r0 keep the frozen cage's X centres,
 // Y extent and drop. They run past the row seam (the cage does). Row-seam
@@ -58,20 +48,6 @@ function lid_capture_x_blocks() = [
     [cage_x + cage_w + cage_pad_gap,         cage_x + cage_w + cage_pad_gap + 4]
 ];
 
-// --- Side lock --------------------------------------------------------------
-// lid_bead_land / lid_bead_cz live in config.scad (shared with wall grooves).
-lid_skirt_t    = 1.6;                                   // outboard of the outer face
-lid_skirt_drop = lid_bead_tip + 2 * lid_bead_land;      // 6.4
-// Seated bead windows. Pitch is 2*lid_seg_slide, so a bead shifted +32 mm
-// sits in the gap (34 mm) between windows. The rear bead, shifted +32 mm,
-// hangs behind the case and slides in from the rear.
-function lid_lock_spans() = concat(
-    [for (i = [0 : lid_seg_count - 1])
-        [lid_seg_start + i * 2 * lid_seg_slide,
-         lid_seg_start + i * 2 * lid_seg_slide + lid_bead_seg]],
-    [[case_d - lid_bead_seg, case_d]]
-);
-
 // --- Underside stiffeners (not the cage ribs) ------------------------------
 lid_rib_h     = 4.0;
 lid_rib_w     = 3.2;
@@ -83,20 +59,9 @@ function lid_stiff_cx(c) =
     c == 2 ? (2 * grid_pitch_x + grid_pitch_x / 2) :
              (3 * grid_pitch_x + grid_pitch_x / 2);
 
-assert((shelf_inner_w - case_w) / 2 - lid_skirt_t >= 0.4, "lid skirt eats the shelf clearance");
 assert(lid_joint_drop > 2, "lid dovetail needs a boss under the plate");
 
 module lid_assert_lock() {
-    spans = lid_lock_spans();
-    for (i = [0 : len(spans) - 1]) {
-        assert(spans[i][1] <= grid_pitch_y + 0.01 || spans[i][0] >= grid_pitch_y - 0.01,
-            str("bead crosses the row seam: ", spans[i]));
-        d0 = spans[i][0] + lid_seg_slide;
-        d1 = spans[i][1] + lid_seg_slide;
-        for (j = [0 : len(spans) - 1])
-            assert(d1 <= spans[j][0] + 0.01 || d0 >= spans[j][1] - 0.01,
-                str("dropped bead overlaps a seated bead: ", spans[i]));
-    }
     for (c = [0 : 1])
         for (dx = lid_row_tab_dx(c)) {
             x = c * grid_pitch_x + dx;
@@ -128,32 +93,6 @@ module lid_joint(x, y, protrude, role) {
             dt_male_tab(length = lid_joint_len, axis = "-z", protrude = protrude);
         else
             dt_female_pocket(length = lid_joint_len, axis = "-z", protrude = protrude);
-}
-
-// Continuous outboard skirt along one side of a tile, overlapped 0.02 mm
-// into the plate and 0.02 mm past each Y end so neighbouring tiles fuse.
-module lid_side_skirt(side, y0, y1) {
-    yb = y0 - 0.02;
-    ys = (y1 - y0) + 0.04;
-    if (side == "left")
-        translate([-lid_skirt_t, yb, -lid_skirt_drop])
-            cube([lid_skirt_t + 0.02, ys, lid_skirt_drop]);
-    else
-        translate([case_w - 0.02, yb, -lid_skirt_drop])
-            cube([lid_skirt_t + 0.02, ys, lid_skirt_drop]);
-}
-
-// Male beads whose seated window lies wholly inside [y0, y1].
-module lid_side_beads(side, y0, y1) {
-    for (span = lid_lock_spans())
-        if (span[0] >= y0 - 0.01 && span[1] <= y1 + 0.01) {
-            if (side == "right")
-                translate([case_w, 0, 0])
-                    lid_bead_segment(span[0], span[1], z = lid_bead_cz);
-            else
-                mirror([1, 0, 0])
-                    lid_bead_segment(span[0], span[1], z = lid_bead_cz);
-        }
 }
 
 // One cage-capture rib. Profile matches the printed lid: 4 mm wide, filleted
@@ -244,19 +183,10 @@ module lid_stiffeners(c, r) {
     }
 }
 
-// Top-edge chamfer of the full lid (only the outer perimeter bites a tile)
-// plus the four vertical corner chamfers, carried out through the skirts.
+// Top-edge chamfer of the full lid (only the outer perimeter bites a tile).
+// Vertical corners stay square.
 module lid_perimeter_cuts() {
-    cbox_edge_chamfer_cut(case_w, case_d, edge_chamfer, lid_t, up = true);
-    c = edge_chamfer;
-    s = lid_skirt_t + 1;
-    z0 = -lid_skirt_drop - 1;
-    for (sx = [0, 1], sy = [0, 1])
-        translate([sx * case_w, sy * case_d, z0])
-            mirror([sx, 0, 0])
-                mirror([0, sy, 0])
-                    linear_extrude(height = lid_t - z0 + 1)
-                        polygon([[-s, -s], [c + s, -s], [-s, c + s]]);
+    cbox_edge_chamfer_cut(case_w, case_d, edge_chamfer, lid_t, up = true, corner = 0);
 }
 
 // Column c, row r. Males on +X / +Y, females on −X / −Y.
@@ -291,14 +221,6 @@ module lid_tile(c, r) {
                 for (dx = lid_row_tab_dx(c))
                     lid_joint_boss(x0 + dx, y0, "+y", "female");
 
-            if (c == 0) {
-                lid_side_skirt("left", y0, y1);
-                lid_side_beads("left", y0, y1);
-            }
-            if (c == grid_nx - 1) {
-                lid_side_skirt("right", y0, y1);
-                lid_side_beads("right", y0, y1);
-            }
             if (r == 0 && (c == 0 || c == 1))
                 lid_cage_capture(c);
 

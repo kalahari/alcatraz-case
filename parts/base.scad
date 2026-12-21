@@ -19,9 +19,8 @@
 // Wide mouth at the top of the plate, narrow tip on the bed (Z=0). The female
 // is open through the bottom (end_clear) and 0.4 mm above the plate (through),
 // so the tenon never bottoms and both parts print on the bed. dt_tab_len (8)
-// does not fit a 3.6 mm floor, so length is floor_t. Section is dt_neck /
-// dt_tip / dt_depth / dt_keystone. A full-depth right-wall pocket still clears
-// the PSU rail: the tip ends at X = case_w - dt_depth (422), the rail at 418.8.
+// does not fit a 3.6 mm floor, so length is floor_t. Tile-seam section is
+// dt_neck / dt_tip / dt_depth / dt_keystone.
 //
 // Tile seams (male on the +X / +Y tile, female on the neighbour):
 //   column seams X = 108, 216, 324, protrude="+x"
@@ -30,13 +29,15 @@
 // Internal edges of the plate are pulled back base_seam_gap; the neck stays
 // on the grid line. The male's 1 mm heel bridges that gap into its plate.
 //
-// Wall-bottom males drop in on axis="-z". Neck on the wall OUTER face
-// (same as parts/wall.scad feet — face-down print puts the neck on the bed):
+// Wall→base feet (shallow; tip under the wall, not into the interior floor):
+// Wall-bottom males press axis="-z", length=floor_t. Neck on the wall OUTER
+// face; depth = wall_foot_depth (≤ wall_t = 3.2), NOT the old dt_depth=10.
+// Origins on the outer perimeter, protrude inward but tip ends under wall_t:
 //   front  wall_front_{c}  origin (x, 0, floor_t)                  protrude="+y"
 //   rear   wall_rear_{c}   origin (x, case_d, floor_t)              protrude="-y"
 //   left   wall_left_{r}   origin (0, y, floor_t)                  protrude="+x"
 //   right  wall_right_{r}  origin (case_w, y, floor_t)             protrude="-x"
-//   centres: same wall_foot_centers packing as parts/wall.scad
+//   centres: config wall_front_foot_xs / wall_side_foot_ys (shared with wall)
 // The pocket is open at that outer face. The 1 mm heel lies outside the case;
 // the bottom chamfer is notched where a tab seats.
 // =============================================================================
@@ -80,10 +81,10 @@ function overlaps_tile(c, r, x0, y0, x1, y1) =
 
 // -----------------------------------------------------------------------------
 // Tab centres. Insets keep a column tab out of a row tab (each protrudes
-// dt_depth and is dt_tip wide) and out of the wall pockets. The X=324 seam
-// and the right / left walls pick different centres so the pockets miss the
-// serial plate, ITX standoffs F and J, the Y=65/130/195 ribs, the cage foot
-// walls, and the PSU rails.
+// dt_depth and is dt_tip wide) and out of the shallow wall pockets. The X=324
+// seam and the right / left walls pick different centres so the pockets miss
+// the serial plate, ITX standoffs F and J, the Y=65/130/195 ribs, the cage
+// foot walls, and the PSU rails.
 // -----------------------------------------------------------------------------
 
 function col_seam_ys(c, r) =
@@ -110,15 +111,14 @@ assert(wall_rear_xs(3) == wall_front_xs(3));
 assert(wall_right_ys(1) == wall_left_ys(1));
 
 // -----------------------------------------------------------------------------
-// Plate. Vertical corner chamfers (crect) and the bottom-edge chamfer are the
-// same cuts as chassis_solid, sliced to this tile.
+// Plate. Square vertical corners; the bottom-edge chamfer still runs the
+// outer perimeter and is sliced to this tile.
 // -----------------------------------------------------------------------------
 
 module case_floor() {
     difference() {
-        linear_extrude(height = floor_t)
-            crect(case_w, case_d, edge_chamfer);
-        cbox_edge_chamfer_cut(case_w, case_d, edge_chamfer, 0);
+        cube([case_w, case_d, floor_t]);
+        cbox_edge_chamfer_cut(case_w, case_d, edge_chamfer, 0, corner = 0);
     }
 }
 
@@ -169,31 +169,34 @@ module base_seam_females(c, r) {
 }
 
 // -----------------------------------------------------------------------------
-// Wall-frame sockets. The keep-box crosses the outer face so the neck is open.
+// Wall-frame sockets. Shallow keep: tip under wall_t, no deep interior cut.
+// Wall males use depth=wall_foot_depth (parts/wall.scad); pockets match.
 // -----------------------------------------------------------------------------
 
 module wall_pocket_keep(protrude) {
     // Mouth open at the outer face (the wall tab's neck). The 1 mm heel is
     // outside the case; `mouth` lets the cutter cross that face so the neck
     // is actually removed, including through the bottom chamfer.
+    // Reach stops just past the shallow tip — no keep-out for a 10 mm tab.
     z0 = -2;
     zh = floor_t + 8;
     mouth = 0.2;
+    reach = wall_foot_depth + dt_tol + 0.5;
     if (protrude == "+x")
         translate([-mouth, -10, z0])
-            cube([case_w + mouth, case_d + 20, zh]);
+            cube([reach + mouth, case_d + 20, zh]);
     else if (protrude == "-x")
-        translate([-10, -10, z0])
-            cube([case_w + mouth + 10, case_d + 20, zh]);
+        translate([case_w - reach, -10, z0])
+            cube([reach + mouth, case_d + 20, zh]);
     else if (protrude == "+y")
         translate([-10, -mouth, z0])
-            cube([case_w + 20, case_d + mouth, zh]);
+            cube([case_w + 20, reach + mouth, zh]);
     else
-        translate([-10, -10, z0])
-            cube([case_w + 20, case_d + mouth + 10, zh]);
+        translate([-10, case_d - reach, z0])
+            cube([case_w + 20, reach + mouth, zh]);
 }
 
-module wall_pocket(x, y, protrude, depth = dt_depth) {
+module wall_pocket(x, y, protrude, depth = wall_foot_depth) {
     intersection() {
         translate([x, y, base_dt_z])
             dt_female_pocket(length = base_dt_len, depth = depth, axis = "-z",
@@ -406,6 +409,9 @@ module serial_mount(c, r) {
 // -----------------------------------------------------------------------------
 
 module floor_ribs(c, r) {
+    // Ribs start just past the shallow wall-foot tip (under wall_t). Old
+    // wall_t+6 clearance was for the retired 10 mm tip into the plate.
+    rib_wall_clear = wall_foot_depth + 1.0;
     x0 = tile_bounds(c, r)[0];
     y0 = tile_bounds(c, r)[1];
     x1 = tile_bounds(c, r)[2];
@@ -415,8 +421,8 @@ module floor_ribs(c, r) {
         ryb1 = ry + 1.6;
         if (ryb1 > tile_y0(r) && ryb0 < tile_y1(r)) {
             under_psu = ry + 1.6 > psu_y && ry - 1.6 < psu_y + psu_d;
-            rx0 = wall_t + 6;
-            rx1 = under_psu ? psu_x - 1.0 : wall_t + inner_w - 6;
+            rx0 = rib_wall_clear;
+            rx1 = under_psu ? psu_x - 1.0 : case_w - rib_wall_clear;
             cx0 = max(rx0, x0);
             cx1 = min(rx1, x1);
             cy0 = max(ryb0, y0);

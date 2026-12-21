@@ -24,10 +24,10 @@ echo "Rendering 4U compact assembly previews..."
   -D 'part="assembly"' -D 'show_shelf=true' -D 'show_components=true' \
   -o renders/preview_shelf.png assembly.scad
 
-# 3. Exploded grid joinery (walls step out, lid lifts; shows keystoned seams + bead lock)
+# 3. Exploded grid joinery (each base/wall/lid tile separates; shows keystoned seams + bead lock)
 "$OPENSCAD" --backend=Manifold --render --imgsize=1400,900 \
-  --camera=216,118,200,65,0,25,780 \
-  -D 'part="assembly"' -D 'show_lid=true' -D 'show_components=false' -D 'show_sleds=false' -D 'show_cage=false' -D 'show_door=false' -D 'explode=28' \
+  --camera=216,118,220,68,0,28,1050 \
+  -D 'part="assembly"' -D 'show_lid=true' -D 'show_components=false' -D 'show_sleds=false' -D 'show_cage=false' -D 'show_door=false' -D 'explode=45' \
   -o renders/preview_dovetails.png assembly.scad
 
 # 3b. Single HDD sled (right-face 3/4 view, shows the drive screw holes in the flanges)
