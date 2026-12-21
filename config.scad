@@ -132,8 +132,8 @@ lid_bead_cz    = -(lid_bead_land + lid_bead_tip / 2); // -3.2: bead centreline b
 wall_foot_depth = wall_t; // 3.2
 assert(wall_foot_depth <= wall_t, "wall foot tip must not enter the interior floor");
 // Packed along each panel edge. Explicit lists so base.scad and wall.scad cannot drift.
-// Left r0 skips the front-left cage socket (Y≈30.5–45); left r1 skips the rear-left
-// socket (Y≈176.5–194); front c3 skips the FT232H plate (X≈334.6–337).
+// Front c3 skips the FT232H plate (X≈334.6–337). Side feet stay under wall_t, so
+// each half can take four tabs on a 24 mm pitch, mirrored about Y = 117.5.
 wall_front_foot_xs = [
     [22.5, 46.5, 70.5, 94.5],
     [126, 150, 174, 198],
@@ -141,8 +141,8 @@ wall_front_foot_xs = [
     [348, 361.5, 385.5, 409.5]
 ];
 wall_side_foot_ys = [
-    [20, 70, 96],
-    [135.75, 159.75, 205]
+    [24, 48, 72, 96],
+    [139, 163, 187, 211]
 ];
 
 // --- Short centre locking rails (front & back; dovetail + 45° flanks, no ledge) ---

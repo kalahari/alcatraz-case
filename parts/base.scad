@@ -105,8 +105,8 @@ function wall_right_ys(r) = wall_side_foot_ys[r];
 
 assert(wall_front_xs(0) == [22.5, 46.5, 70.5, 94.5]);
 assert(wall_front_xs(3) == [348, 361.5, 385.5, 409.5]);
-assert(wall_left_ys(0) == [20, 70, 96]);
-assert(wall_left_ys(1) == [135.75, 159.75, 205]);
+assert(wall_left_ys(0) == [24, 48, 72, 96]);
+assert(wall_left_ys(1) == [139, 163, 187, 211]);
 assert(wall_rear_xs(3) == wall_front_xs(3));
 assert(wall_right_ys(1) == wall_left_ys(1));
 

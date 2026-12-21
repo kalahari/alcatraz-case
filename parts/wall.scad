@@ -16,8 +16,8 @@
 // the outer face through wall_t; left/right axis="+x"/"-x". protrude across
 // the seam (±X front/rear, ±Y sides) with depth = wall_mid_depth (≤ wall_t
 // minus skins). Male on higher-index panel. Z bands: front_seam_tabs /
-// rear_seam_tabs / side_*_seam_tabs. No inward pads. Left clears cage_x;
-// right only above PSU.
+// rear_seam_tabs / side_*_seam_tabs. No inward pads. Both side mid-seams
+// stay in the plate and can run the full wall height.
 //
 // Corners: side walls carry male tabs; front/rear walls carry matching
 // sockets. Males extend ±Y through the front/rear thickness (depth = wall_t)
@@ -57,8 +57,6 @@ wall_mid_skin  = 0.8;
 wall_mid_depth = wall_t - 2 * wall_mid_skin; // 1.6
 wall_mid_len   = wall_t;                     // through-thickness engagement
 assert(wall_mid_depth > 0.6, "mid-seam depth too shallow to print");
-
-psu_top_z = floor_t + psu_pad_h + psu_h;
 
 // --- Corner joints: side males into front/rear sockets, press toward centre --
 corner_tab_tip  = dt_tip;
@@ -114,13 +112,19 @@ rear_seam_tabs = [
     [[30, 8], [60, 8], [90, 8], [120, 8], [150, 8]], // X = 216, beside fan 2
     [[16, 8], [28, 8], [128, 8], [148, 8]]  // X = 324, outside fan 2's bore
 ];
-// Left mid seam at Y = 117.5. Stays start near Z = 132, so tabs stay below.
-side_left_seam_tabs = [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8]];
-// Right mid seam: the PSU body fills X≈341–427 up to Z≈154.6, so only a tab
-// above the PSU has room. One short tab between the PSU top and the wall top.
-side_right_seam_tabs = [[psu_top_z + 6.5, 5]];
-assert(side_right_seam_tabs[0][0] - side_right_seam_tabs[0][1] > psu_top_z + 0.5,
-       "right mid-seam tab must sit above the PSU");
+// Side mid seams at Y = 117.5. Through-thickness joints stay in the plate.
+// Left stays sit at the cage ends, not on this seam; the anti-tilt rib is on
+// the inner face, so the left pockets stop at wall_t.
+side_left_seam_tabs  = [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [164, 8]];
+side_right_seam_tabs = [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [164, 8]];
+assert(side_left_seam_tabs[0][0] - side_left_seam_tabs[0][1] >= wall_z0 + 0.5,
+       "bottom left mid-seam tab breaks the wall foot");
+assert(side_left_seam_tabs[len(side_left_seam_tabs) - 1][0] <= wall_z1 - 0.5,
+       "top left mid-seam tab breaks the wall top");
+assert(side_right_seam_tabs[0][0] - side_right_seam_tabs[0][1] >= wall_z0 + 0.5,
+       "bottom right mid-seam tab breaks the wall foot");
+assert(side_right_seam_tabs[len(side_right_seam_tabs) - 1][0] <= wall_z1 - 0.5,
+       "top right mid-seam tab breaks the wall top");
 
 // =============================================================================
 // Plates, feet, corners, mid seams
@@ -204,8 +208,10 @@ module wall_feet_along_y(centers, x, protrude) {
         translate([x, yc, wall_z0])
             dt_male_tab(length = floor_t, depth = wall_foot_depth,
                         axis = "-z", protrude = protrude);
+        // Keep the root pad at the floor plane. A taller pad on the left
+        // inner face hits the cage-pocket gusset that reaches the wall.
         translate([x + min(dx, 0), yc - dt_neck / 2, wall_z0 - 0.02])
-            cube([abs(dx), dt_neck, 0.7]);
+            cube([abs(dx), dt_neck, 0.04]);
     }
 }
 
@@ -225,7 +231,7 @@ module clip_outside_case() {
 // Through-thickness mid-seam keystone. `male` = higher-index panel.
 // seam_axis "x": front/rear split at constant X. "y": side split at constant Y.
 // Tab list entry [z_top, tip]: tip = Z-width of the dovetail; neck scales with tip.
-module wall_mid_joint(seam, z_top, tip, male, seam_axis, inward) {
+module wall_mid_joint(seam, z_top, tip, male, seam_axis, inward, end_clear = dt_end_clear) {
     neck = tip * (dt_neck / dt_tip);
     depth = wall_mid_depth;
     zc = z_top - tip / 2;
@@ -239,7 +245,8 @@ module wall_mid_joint(seam, z_top, tip, male, seam_axis, inward) {
         else
             translate([0, 0, zc])
                 dt_female_pocket(length = wall_mid_len, neck = neck, tip = tip,
-                                 depth = depth, axis = "+y", protrude = "-x");
+                                 depth = depth, axis = "+y", protrude = "-x",
+                                 end_clear = end_clear);
     }
     if (seam_axis == "x" && inward == "front")
         translate([seam, 0, 0]) joint_local();
@@ -292,8 +299,10 @@ module side_mid_males(inward) {
 
 module side_mid_females(inward) {
     tabs = (inward == "left") ? side_left_seam_tabs : side_right_seam_tabs;
+    // Left inner face carries the anti-tilt rib across this seam; stop at wall_t.
+    clear = (inward == "left") ? 0 : dt_end_clear;
     for (t = tabs)
-        wall_mid_joint(grid_pitch_y, t[0], t[1], false, "y", inward);
+        wall_mid_joint(grid_pitch_y, t[0], t[1], false, "y", inward, clear);
 }
 
 // =============================================================================

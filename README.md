@@ -75,7 +75,7 @@ The case seated on the VEVOR shelf reference model, `0.5 mm` behind the front li
 ![Case on the Rack Shelf](renders/preview_shelf.png)
 
 ### Exploded Grid Joinery
-Each base tile, wall panel, and lid tile separates so the keystoned seams are visible. Corner locking joints and the side lid lock are currently reset.
+Each base tile, wall panel, and lid tile separates so the keystoned seams, wall corners, and wall-to-base feet are visible. The side lid lock is currently reset.
 
 ![Exploded Grid Joinery](renders/preview_dovetails.png)
 
@@ -126,9 +126,9 @@ Joints use the keystoned dovetail (`dt_neck = 12`, `dt_tip = 18`, `dt_depth = 10
 
 Wall corners use keystoned dovetails: each side wall carries male tabs that extend through the front/rear thickness, and the front/rear walls carry the matching sockets. The left wall seats by pressing `+X` toward the centre; the right wall seats by pressing `−X`. Side plates stop at the front/rear inner faces. The vertical outside corners stay square.
 
-Every wall bottom has male tabs (`axis="-z"`, length = the `3.6 mm` floor, neck on the **outer** face, `depth = wall_foot_depth` ≤ `wall_t`). The base perimeter has matching female pockets at the same depth. Centres are shared in `config.scad` as `wall_front_foot_xs` / `wall_side_foot_ys` (front/rear panel 0 `22.5, 46.5, 70.5, 94.5`; panel 1 `126, 150, 174, 198`; panel 2 `234, 258, 282, 306`; panel 3 `348, 361.5, 385.5, 409.5`; sides row 0 `20, 70, 96`; row 1 `135.75, 159.75, 205`) so they clear the cage foot sockets and the serial mount plate.
+Every wall bottom has male tabs (`axis="-z"`, length = the `3.6 mm` floor, neck on the **outer** face, `depth = wall_foot_depth` ≤ `wall_t`). The base perimeter has matching female pockets at the same depth. Centres are shared in `config.scad` as `wall_front_foot_xs` / `wall_side_foot_ys` (front/rear panel 0 `22.5, 46.5, 70.5, 94.5`; panel 1 `126, 150, 174, 198`; panel 2 `234, 258, 282, 306`; panel 3 `348, 361.5, 385.5, 409.5`; sides row 0 `24, 48, 72, 96`; row 1 `139, 163, 187, 211`). Each side-wall half carries four tabs on a `24 mm` pitch, mirrored about the mid-seam. Front panel 3 stays packed around the serial mount plate.
 
-Wall mid-seams are **through-thickness**: insertion along the wall normal (`length = wall_t`), bite across the seam toward the lower-index panel (`depth = wall_mid_depth`), male on the **higher-index** panel. No inward pads. Left clears the frozen cage (`cage_x = 10.2`); the right mid-seam keeps only a short tab above the PSU.
+Wall mid-seams are **through-thickness**: insertion along the wall normal (`length = wall_t`), bite across the seam toward the lower-index panel (`depth = wall_mid_depth`), male on the **higher-index** panel. No inward pads. Both side mid-seams run a full-height tab row (`24, 48, 72, 96, 120, 144, 164` as `[z_top, tip]`): the joint stays in the wall, clear of the frozen cage on the left (`cage_x = 10.2`) and `2 mm` outboard of the PSU on the right. Left pockets stop at the inner face so they do not cut the anti-tilt rib.
 
 **Assembly:** join each wall’s mid-panels along the wall normal, press the side walls inward into the front/rear sockets, then press the closed frame straight down into the base. Base tiles print as modeled, bottom on the bed. Wall panels print **outer face down**, so the bottom tabs lie on the bed. Lid tiles are flipped so the top face is on the bed.
 

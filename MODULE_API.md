@@ -27,8 +27,8 @@ Ground truth: `parts/wall.scad` header, `wall_mid_joint`, corner joints, feet; m
 **1) Flat mid-seams** (`front_0|1` … `front_2|3`, rear same X splits, `left_0|1`, `right_0|1`):
 - Insertion `axis` = **wall normal** through the plate (`length = wall_mid_len = wall_t`): front `"+y"` from `Y=0`, rear `"-y"` from `Y=case_d`, left `"+x"` from `X=0`, right `"-x"` from `X=case_w`.
 - `protrude` = **across the seam** toward the lower-index panel (e.g. front `protrude="-x"`), with `depth = wall_mid_depth` (`wall_t − 2×wall_mid_skin`). Do **not** set both `axis` and `protrude` to the wall normal.
-- Male on the **higher-index** panel. Z-band lists `front_seam_tabs` / `rear_seam_tabs` / `side_left_seam_tabs` / `side_right_seam_tabs` unchanged.
-- Through-thickness only — **no** inward pads. Left clears frozen `cage_x = 10.2`. Right mid-seam remains only above the PSU.
+- Male on the **higher-index** panel. Front/rear Z-band lists unchanged; `side_left_seam_tabs` and `side_right_seam_tabs` now run the full wall height.
+- Through-thickness only — **no** inward pads. Left clears frozen `cage_x = 10.2`; left mid-seam pockets use `end_clear = 0` so they stop at the inner face. Right mid-seam stays in the plate, clear of the PSU.
 
 **2) Corners** (front/rear × left/right) — side males into front/rear sockets:
 - `dt_male_tab` on each side-panel front/rear end; `dt_female_pocket` in the matching front/rear end.
@@ -38,7 +38,7 @@ Ground truth: `parts/wall.scad` header, `wall_mid_joint`, corner joints, feet; m
 
 **3) Wall → base feet:**
 - `dt_male_tab`, `axis="-z"`, `length=floor_t`, `depth=wall_foot_depth` (**≤ `wall_t`**). Neck on the **outer** face; tip at/near the inner face — no interior-floor bite past the inner wall face.
-- Press the assembled wall frame into the base on **`axis="-z"`**. Centres: `wall_front_foot_xs` / `wall_side_foot_ys`.
+- Press the assembled wall frame into the base on **`axis="-z"`**. Centres: `wall_front_foot_xs` / `wall_side_foot_ys`. Each side half uses four centres on a `24 mm` pitch.
 - Base perimeter females (`wall_pocket`) match `wall_foot_depth` exactly.
 
 Lid bead helpers (coupon / previous lock; XY: `x=0` wall outer face, `+x` toward skirt, `y` up):

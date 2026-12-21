@@ -20,11 +20,11 @@ Seams: front `0|1`, `1|2`, `2|3` at `X = grid_seam_xs`; rear same; left `0|1` an
 | **Left mid-seam** | Pad inward (+X); compact section; `axis="-z"` | `axis="+x"` from `X=0`; `protrude` across seam toward lower-index (−Y); no inward pad |
 | **Right mid-seam** | Pad inward (−X); `axis="-z"` | `axis="-x"` from `X=case_w`; `protrude` across seam toward lower-index (−Y); no inward pad |
 | **Male ownership** | Higher-index panel | **Unchanged** — male on higher-index panel |
-| **Z bands** | `front_seam_tabs`, `rear_seam_tabs`, `side_left_seam_tabs`, `side_right_seam_tabs` | **Same lists**; orientation retargeted only |
+| **Z bands** | `front_seam_tabs`, `rear_seam_tabs`, `side_left_seam_tabs`, `side_right_seam_tabs` | Front/rear lists unchanged; both side lists now run the full wall height |
 | **Depth / pad** | Inward pad `wall_pad_reach() ≈ 21.3` (default); left compact ≈ `8.5` | Through-thickness: `wall_mid_depth = wall_t − 2×wall_mid_skin` (1.6). **No** inward pads |
 | **Through-thickness** | Tip wider than `wall_t` → pad into interior | Depth ≤ `wall_t` minus ~0.8 mm skins on each face |
-| **Left clearance** | Compact section; pad ≤ `cage_x − 0.3` | Through-thickness mid-seam leaves interior free of `cage_x = 10.2` |
-| **Right clearance** | Only tab above PSU (`side_right_seam_tabs`) | **Unchanged** — tab(s) only above PSU |
+| **Left clearance** | Compact section; pad ≤ `cage_x − 0.3` | Through-thickness mid-seam stays in the wall; cage stays sit at the cage ends, so the tab row runs the full height. Left pockets use `end_clear = 0` so they do not cut the anti-tilt rib |
+| **Right clearance** | Only tab above PSU (`side_right_seam_tabs`) | Through-thickness mid-seam stays in the wall; PSU is 2 mm inboard, so the tab row runs the full height |
 
 ### After: axis / protrude (mid-seam)
 
@@ -36,8 +36,8 @@ Local helper (`wall_mid_joint`): `axis="+y"`, `protrude="-x"`, then mapped to wo
 |---|---|---|---|---|---|
 | Front `i\|i+1` | `front_{i+1}` | `front_i` | `"+y"` from `Y=0` | `"-x"` | `wall_mid_depth` |
 | Rear `i\|i+1` | `rear_{i+1}` | `rear_i` | `"-y"` from `Y=case_d` | across seam toward lower-index | same |
-| Left `0\|1` | `left_1` | `left_0` | `"+x"` from `X=0` | across seam toward lower-index (−Y) | same; clear `cage_x` |
-| Right `0\|1` | `right_1` | `right_0` | `"-x"` from `X=case_w` | across seam toward lower-index (−Y) | same; Z only above PSU |
+| Left `0\|1` | `left_1` | `left_0` | `"+x"` from `X=0` | across seam toward lower-index (−Y) | same; full-height tab row; pockets stop at `wall_t` |
+| Right `0\|1` | `right_1` | `right_0` | `"-x"` from `X=case_w` | across seam toward lower-index (−Y) | same; full-height tab row |
 
 Do **not** treat both `axis` and `protrude` as the wall normal: insertion is the normal; bite depth across the seam is `protrude`.
 
@@ -81,7 +81,7 @@ Front-left sockets stay inside `X≤wall_t`, clear of the door lug. Rear-right s
 | **Neck** | On outer face; `protrude` inward (+y / −y / +x / −x) | **Unchanged** neck on outer face |
 | **Depth** | Full `dt_depth` (10) — tip and heel reach past inner face into floor / outside | `wall_foot_depth` (**≤ `wall_t`**, currently `= wall_t`); tip at/near the inner face |
 | **Interior** | Tabs / heels can extend past the inner wall face into the base interior | **Forbidden** — no strength from protruding into the base interior past the inner wall face |
-| **Centres** | `wall_front_foot_xs` / `wall_side_foot_ys` in `config.scad` | **Unchanged** shared centres |
+| **Centres** | `wall_front_foot_xs` / `wall_side_foot_ys` in `config.scad` | Front/rear lists unchanged; each side half now has four tabs on a `24 mm` pitch |
 | **Base** | `parts/base.scad` `wall_pocket(..., depth = dt_depth)` | Matches: `wall_pocket` / females use `depth = wall_foot_depth` |
 
 ### After: foot axis / protrude
