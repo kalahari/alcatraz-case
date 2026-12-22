@@ -4,7 +4,6 @@
 # at that part's baseline commit, so the check still works after export_stls.sh has overwritten stl/.
 # Frozen parts (part:stl:baseline):
 #   HDD cage and drive sleds   printed since 2026-12-07, baseline a9ea4b1
-# The lid was redesigned into 2×4 tiles and is no longer frozen.
 # Set FROZEN_REF to compare every part against one commit instead.
 set -uo pipefail
 

@@ -38,8 +38,7 @@
 //   left   wall_left_{r}   origin (0, y, floor_t)                  protrude="+x"
 //   right  wall_right_{r}  origin (case_w, y, floor_t)             protrude="-x"
 //   centres: config wall_front_foot_xs / wall_side_foot_ys (shared with wall)
-// The pocket is open at that outer face. The 1 mm heel lies outside the case;
-// the bottom chamfer is notched where a tab seats.
+// The pocket is open at that outer face. The 1 mm heel lies outside the case.
 // =============================================================================
 
 include <../config.scad>
@@ -111,15 +110,11 @@ assert(wall_rear_xs(3) == wall_front_xs(3));
 assert(wall_right_ys(1) == wall_left_ys(1));
 
 // -----------------------------------------------------------------------------
-// Plate. Square vertical corners; the bottom-edge chamfer still runs the
-// outer perimeter and is sliced to this tile.
+// Plate. All outer edges and corners are square.
 // -----------------------------------------------------------------------------
 
 module case_floor() {
-    difference() {
-        cube([case_w, case_d, floor_t]);
-        cbox_edge_chamfer_cut(case_w, case_d, edge_chamfer, 0, corner = 0);
-    }
+    cube([case_w, case_d, floor_t]);
 }
 
 module base_plate(c, r) {
@@ -176,7 +171,7 @@ module base_seam_females(c, r) {
 module wall_pocket_keep(protrude) {
     // Mouth open at the outer face (the wall tab's neck). The 1 mm heel is
     // outside the case; `mouth` lets the cutter cross that face so the neck
-    // is actually removed, including through the bottom chamfer.
+    // is actually removed.
     // Reach stops just past the shallow tip — no keep-out for a 10 mm tab.
     z0 = -2;
     zh = floor_t + 8;
@@ -354,7 +349,7 @@ module psu_cradle_world() {
             cube([10.0, psu_d, psu_pad_h]);
     translate([psu_x - 3.2, psu_y + 20, floor_t])
         cube([3.2, 24.0, psu_pad_h + 14.0]);
-    translate([psu_x - 3.2, psu_y + psu_d - 51, floor_t])
+    translate([psu_x - 3.2, psu_y + psu_d - 44, floor_t])
         cube([3.2, 24.0, psu_pad_h + 14.0]);
     translate([psu_x + 20, psu_y - 3.2, floor_t])
         cube([46.0, 3.2, psu_pad_h + 10.0]);
@@ -405,7 +400,7 @@ module serial_mount(c, r) {
 // -----------------------------------------------------------------------------
 // Floor ribs Y = 65 / 130 / 195. The chassis rib runs almost the full inner
 // width and stops 1 mm short of the PSU; each tile keeps the piece inside
-// its footprint. Under-PSU test matches chassis_body.
+// its footprint.
 // -----------------------------------------------------------------------------
 
 module floor_ribs(c, r) {

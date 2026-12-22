@@ -6,8 +6,8 @@
 //   wall_left (0..1)  Y bands [0,117.5) [117.5,235), at X = 0; plate stops at the front/rear inner faces
 //   wall_right(0..1)  same Y bands, at X = case_w; plate stops at the front/rear inner faces
 //
-// Plates run Z = floor_t .. lid_seat_z (full height; no lid_rail_d step).
-// The base owns Z = 0 .. floor_t and the bottom chamfer. Preview is the
+// Plates run Z = floor_t .. lid_seat_z (full height).
+// The base owns Z = 0 .. floor_t. Preview is the
 // seated frame in world coordinates; bottom males hang into the base.
 //
 // --- Mating contract (see SEAM_CONTRACT.md / MODULE_API.md) ---
@@ -30,9 +30,9 @@
 // (≤ wall_t). Neck on OUTER face; tip at/near the inner face. Centers:
 // wall_front_foot_xs / wall_side_foot_ys. Base females must match depth.
 //
-// Lid: side-wall outer faces stay solid; the bead/groove lock is reset.
+// Lid: drops straight down onto the wall tops; outer faces stay solid.
 // show = "frame" | "front0".."front3" | "rear0".."rear3" | "left0"|"left1"
-//      | "right0"|"right1" | "front1print" | "front2print"
+//      | "right0"|"right1"
 // =============================================================================
 
 include <../config.scad>
@@ -87,12 +87,18 @@ assert(wall_t <= sled_open_x0 - door_lug_w,
 // --- Copied chassis feature placement (world frame) ------------------------
 rear_fan1_cx = cage_x + cage_w / 2;
 rear_fan_cz  = floor_t + inner_h / 2;
-rear_fan2_cz = rear_fan_cz - rear_fan2_drop;
 
 zip_ctr_z   = [72, 139];
 zip_right_z = [17, 150];
-zip_z_lo    = 7.5 / 2 + 1.5 + 5.8;
-zip_z_hi    = 7.5 / 2 + 2.5;
+// Half-round tie loops, printed standing on the wall's inner face (tie runs along X).
+zip_arch_w  = 10.0;   // Loop width (X)
+zip_arch_ri = 3.75;   // Opening radius: 7.5 mm wide at the wall, 3.75 mm high
+zip_arch_t  = 2.4;    // Band thickness (3 lines at 0.8 mm)
+// Band kept clear below / above each loop centre. Sets the vent and power-button heights;
+// deeper than the arch needs (6.15) so those stay where they were.
+zip_z_lo    = 11.05;
+zip_z_hi    = 6.25;
+assert(zip_arch_ri + zip_arch_t <= min(zip_z_lo, zip_z_hi), "zip loop leaves its clear band");
 function zip_gap_mid(zz) = ((zz[0] + zip_z_hi) + (zz[1] - zip_z_lo)) / 2;
 
 pwr_btn_x = itx_x + itx_w - 18;
@@ -110,7 +116,7 @@ front_seam_tabs = [
 rear_seam_tabs = [
     [[14, 8], [26, 8], [150, 8], [158, 8]], // X = 108, outside fan 1's bore
     [[30, 8], [60, 8], [90, 8], [120, 8], [150, 8]], // X = 216, beside fan 2
-    [[16, 8], [28, 8], [128, 8], [148, 8]]  // X = 324, outside fan 2's bore
+    [[16, 8], [28, 8], [138, 8], [156, 8]]  // X = 324, outside fan 2's bore
 ];
 // Side mid seams at Y = 117.5. Through-thickness joints stay in the plate.
 // Left stays sit at the cage ends, not on this seam; the anti-tilt rib is on
@@ -306,74 +312,42 @@ module side_mid_females(inward) {
 }
 
 // =============================================================================
-// Front / rear features ported from parts/chassis.scad
+// Front / rear features
 // =============================================================================
 
 module front_zip_tie_anchor(xc, zc) {
-    w   = 10.0;
-    d   = 5.8;
-    gap = 3.2;
-    h   = 7.5;
-    difference() {
-        translate([xc - w / 2, 0, 0])
-            rotate([90, 0, 90])
-                linear_extrude(height = w)
-                    polygon([
-                        [wall_t - 0.5, zc - h / 2 - 1.5 - d],
-                        [wall_t,       zc - h / 2 - 1.5 - d],
-                        [wall_t + d,   zc - h / 2 - 1.5],
-                        [wall_t + d,   zc + h / 2 + 2.5],
-                        [wall_t - 0.5, zc + h / 2 + 2.5]
-                    ]);
-        translate([xc - w / 2 - 1, 0, 0])
-            rotate([90, 0, 90])
-                linear_extrude(height = w + 2)
-                    polygon([
-                        [wall_t,           zc - h / 2],
-                        [wall_t + gap,     zc - h / 2],
-                        [wall_t + gap,     zc + h / 2 - gap / 2],
-                        [wall_t + gap / 2, zc + h / 2],
-                        [wall_t,           zc + h / 2 - gap / 2]
-                    ]);
-    }
+    ro = zip_arch_ri + zip_arch_t;
+    translate([xc - zip_arch_w / 2, wall_t, zc])
+        rotate([90, 0, 90])
+            linear_extrude(height = zip_arch_w)
+                difference() {
+                    union() {
+                        intersection() {
+                            circle(r = ro);
+                            translate([0, -ro]) square([ro, 2 * ro]);
+                        }
+                        translate([-0.5, -ro]) square([0.51, 2 * ro]);   // root in the wall
+                    }
+                    intersection() {
+                        circle(r = zip_arch_ri);
+                        translate([0, -ro]) square([ro, 2 * ro]);
+                    }
+                }
 }
 
 module wall_top_lip_front(x0, x1) {
-    translate([x0, 0, 0])
-        rotate([90, 0, 90])
-            linear_extrude(height = x1 - x0)
-                polygon([
-                    [wall_t - 0.5,          lid_seat_z],
-                    [wall_t + wall_top_lip, lid_seat_z],
-                    [wall_t,                lid_seat_z - wall_top_lip],
-                    [wall_t - 0.5,          lid_seat_z - wall_top_lip]
-                ]);
+    translate([x0, wall_t - 0.5, lid_seat_z - wall_top_lip_t])
+        cube([x1 - x0, wall_top_lip + 0.5, wall_top_lip_t]);
 }
 
 module wall_top_lip_rear(x0, x1) {
-    translate([x0, 0, 0])
-        rotate([90, 0, 90])
-            linear_extrude(height = x1 - x0)
-                polygon([
-                    [case_d - wall_t + 0.5,          lid_seat_z],
-                    [case_d - wall_t - wall_top_lip, lid_seat_z],
-                    [case_d - wall_t,                lid_seat_z - wall_top_lip],
-                    [case_d - wall_t + 0.5,          lid_seat_z - wall_top_lip]
-                ]);
+    translate([x0, case_d - wall_t - wall_top_lip, lid_seat_z - wall_top_lip_t])
+        cube([x1 - x0, wall_top_lip + 0.5, wall_top_lip_t]);
 }
 
-module io_recess_yz(margin, y0, y1, deep_side) {
-    x0 = itx_x + io_cutout_x_offset - margin;
-    z0 = io_cut_z0 - margin;
-    z1 = io_cut_z0 + io_cutout_h + margin;
-    open_side = deep_side == y1 ? y0 : y1;
-    translate([x0, 0, 0])
-        rotate([90, 0, 90])
-            linear_extrude(height = io_cutout_w + 2 * margin)
-                polygon([
-                    [deep_side, z0], [open_side, z0],
-                    [open_side, z1 + abs(open_side - deep_side)], [deep_side, z1]
-                ]);
+module io_pocket(margin, y0, y1) {
+    translate([itx_x + io_cutout_x_offset - margin, y0, io_cut_z0 - margin])
+        cube([io_cutout_w + 2 * margin, y1 - y0, io_cutout_h + 2 * margin]);
 }
 
 module door_lugs() {
@@ -384,8 +358,6 @@ module door_lugs() {
 }
 
 module front_zip_anchors() {
-    // Centre-rail gussets are gone with the old lid lock, so both rows are cut
-    // at 180 and 252 again. The button column keeps its real X (pwr_btn_x).
     for (zx = [180, 252, pwr_btn_x], zz = zip_ctr_z)
         front_zip_tie_anchor(zx, zz);
     for (zx = [366, 398], zz = zip_right_z)
@@ -411,8 +383,7 @@ module front_cuts(i) {
     if (overlaps(ap0 - io_in_margin, ap0 + io_cutout_w + io_in_margin, x0, x1)) {
         translate([ap0, -1, io_cut_z0])
             cube([io_cutout_w, wall_t + 4, io_cutout_h]);
-        io_recess_yz(io_out_margin, -1, io_panel_y0, deep_side = io_panel_y0);
-        io_recess_yz(io_in_margin, io_panel_y1, wall_t + 1, deep_side = io_panel_y1);
+        io_pocket(io_in_margin, io_panel_y1, wall_t + 1);
     }
     front_vent_x0 = itx_x + 7.0;
     front_vent_x1 = itx_x + itx_w / 2 + 30.0;
@@ -450,7 +421,7 @@ module rear_cuts(i) {
             rotate([90, 0, 0])
                 fan_cutout(depth = wall_t + 4, hole_d = case_vent_hole_d);
     if (overlaps(rear_fan2_cx - fan_size / 2, rear_fan2_cx + fan_size / 2, x0, x1))
-        translate([rear_fan2_cx, case_d - wall_t / 2, rear_fan2_cz])
+        translate([rear_fan2_cx, case_d - wall_t / 2, rear_fan_cz])
             rotate([90, 0, 0])
                 fan_cutout(depth = wall_t + 4, hole_d = case_vent_hole_d);
     if (overlaps(psu_x, psu_x + psu_w, x0, x1))
@@ -458,44 +429,6 @@ module rear_cuts(i) {
             rotate([0, 180, 0])
             rotate([90, 90, 0])
                 atx_psu_cutout(depth = wall_t + 4);
-}
-
-// Print-only fins under the I/O skin. The aperture crosses X = 216, so each
-// panel braces its own span; a fin whose centre is on the seam goes to front_2.
-module io_flap_braces(panel) {
-    ap0 = itx_x + io_cutout_x_offset;
-    ap1 = ap0 + io_cutout_w;
-    seam = 2 * grid_pitch_x; // 216
-    z_top = io_cut_z0 + io_cutout_h;
-    z_nose = z_top - (io_brace_y0 - io_brace_tie_y);
-    // [anchored edge, free end, sign] — sign +1 means the fin grows toward +X
-    spans = [[ap0, seam, 1], [ap1, seam, -1]];
-    for (sp = spans) {
-        a = sp[0];
-        e = sp[1];
-        s = sp[2];
-        n = ceil(abs(e - a) / io_brace_span);
-        for (k = [0 : n - 1]) {
-            xe = e + (a - e) * k / n;
-            x0 = s > 0 ? xe - io_brace_t : xe;
-            xc = x0 + io_brace_t / 2;
-            on_panel = (panel == 2 && xc >= seam - 0.2 && xc < wall_x1(2))
-                    || (panel == 1 && xc >= wall_x0(1) && xc < seam - 0.2);
-            if (on_panel) {
-                yb = io_brace_y1_base;
-                translate([x0, 0, 0])
-                    rotate([90, 0, 90])
-                        linear_extrude(height = io_brace_t)
-                            polygon([
-                                [io_brace_y0,     wall_z0],
-                                [yb,              wall_z0],
-                                [io_brace_y1,     z_top],
-                                [io_brace_tie_y,  z_top],
-                                [io_brace_y0,     z_nose]
-                            ]);
-            }
-        }
-    }
 }
 
 // =============================================================================
@@ -507,8 +440,8 @@ module cage_stay_xz(stay_w) {
         [-0.5,   cage_stay_z0],
         [0,      cage_stay_z0],
         [stay_w, cage_stay_z0 + stay_w],
-        [stay_w, cage_stay_z1 + 0.5],
-        [-0.5,   cage_stay_z1 + 0.5]
+        [stay_w, cage_stay_z1],
+        [-0.5,   cage_stay_z1]
     ]);
 }
 
@@ -610,7 +543,6 @@ module wall_front(i) {
         if (i == 0) corner_females("left", false);
         if (i == 3) corner_females("right", false);
         front_cuts(i);
-        // No front/rear lid beads (slide is along Y); leave those faces solid.
         clip_outside_case();
     }
 }
@@ -667,16 +599,6 @@ module wall_right(r) {
     }
 }
 
-// Print helpers: panel plus the breakaway I/O fins that stand on it.
-module wall_front_1_print() {
-    wall_front(1);
-    io_flap_braces(1);
-}
-module wall_front_2_print() {
-    wall_front(2);
-    io_flap_braces(2);
-}
-
 module wall_frame() {
     for (i = [0 : 3]) {
         color(["#5f7f90", "#7494a6", "#89a9bb", "#9ebed0"][i]) wall_front(i);
@@ -712,5 +634,3 @@ else if (show == "left0") wall_left(0);
 else if (show == "left1") wall_left(1);
 else if (show == "right0") wall_right(0);
 else if (show == "right1") wall_right(1);
-else if (show == "front1print") wall_front_1_print();
-else if (show == "front2print") wall_front_2_print();

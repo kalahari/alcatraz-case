@@ -18,7 +18,7 @@ Origin for every joint module = seated neck centre (wide mouth). Narrow tip lies
 
 Placement:
 - Tile grids: `+X`/`+Y` edges → `dt_male_tab`; neighbour `-X`/`-Y` → `dt_female_pocket`. Column seams `protrude="+x"`; row seams `protrude="+y"`. Press `axis="-z"` or `"+z"`.
-- Lid side lock is reset: no skirts, beads, or wall grooves. Helpers below remain for the coupon.
+- Lid drops straight down onto the wall tops: no skirts, rails or wall grooves, and no lock yet.
 
 ### Wall joints (implemented — see also `SEAM_CONTRACT.md`)
 
@@ -40,8 +40,3 @@ Ground truth: `parts/wall.scad` header, `wall_mid_joint`, corner joints, feet; m
 - `dt_male_tab`, `axis="-z"`, `length=floor_t`, `depth=wall_foot_depth` (**≤ `wall_t`**). Neck on the **outer** face; tip at/near the inner face — no interior-floor bite past the inner wall face.
 - Press the assembled wall frame into the base on **`axis="-z"`**. Centres: `wall_front_foot_xs` / `wall_side_foot_ys`. Each side half uses four centres on a `24 mm` pitch.
 - Base perimeter females (`wall_pocket`) match `wall_foot_depth` exactly.
-
-Lid bead helpers (coupon / previous lock; XY: `x=0` wall outer face, `+x` toward skirt, `y` up):
-- `lid_bead_xz` / `lid_groove_xz(tol=lid_bead_tol)`
-- `lid_bead_segment(y0,y1,...)` / `lid_groove_segment(y0,y1,...)`
-- Gaps `lid_seg_slide` (32); lock length `lid_bead_seg` (30).

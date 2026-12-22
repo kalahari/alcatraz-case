@@ -24,7 +24,7 @@ echo "Rendering 4U compact assembly previews..."
   -D 'part="assembly"' -D 'show_shelf=true' -D 'show_components=true' \
   -o renders/preview_shelf.png assembly.scad
 
-# 3. Exploded grid joinery (each base/wall/lid tile separates; shows keystoned seams + bead lock)
+# 3. Exploded grid joinery (each base/wall/lid tile separates; shows keystoned seams)
 "$OPENSCAD" --backend=Manifold --render --imgsize=1400,900 \
   --camera=216,118,220,68,0,28,1050 \
   -D 'part="assembly"' -D 'show_lid=true' -D 'show_components=false' -D 'show_sleds=false' -D 'show_cage=false' -D 'show_door=false' -D 'explode=45' \
@@ -36,18 +36,7 @@ echo "Rendering 4U compact assembly previews..."
   -D 'part="sled"' \
   -o renders/preview_sled.png assembly.scad
 
-# 4. Lid bead / wall groove XZ cross-sections (male / female / mated)
-"$OPENSCAD" --backend=Manifold --render --imgsize=1100,850 \
-  --camera=0,118,164,90,0,0,28 --projection=ortho \
-  -D 'which="lid"' -o renders/preview_rail_male.png rail_xsection.scad
-"$OPENSCAD" --backend=Manifold --render --imgsize=1100,850 \
-  --camera=0,118,164,90,0,0,28 --projection=ortho \
-  -D 'which="wall"' -o renders/preview_rail_female.png rail_xsection.scad
-"$OPENSCAD" --backend=Manifold --render --imgsize=1200,900 \
-  --camera=0,118,164,90,0,0,28 --projection=ortho \
-  -D 'which="both"' -o renders/preview_rail_profile.png rail_xsection.scad
-
-# 5. Full-assembly XZ section through the HDD cage front-right foot
+# 4. Full-assembly XZ section through the HDD cage front-right foot
 #    (full-width profile, foot close-up profile, 3D cutaway)
 "$OPENSCAD" --backend=Manifold --render --imgsize=1600,800 \
   --camera=216,48,85,90,0,0,560 --projection=ortho \
@@ -59,7 +48,7 @@ echo "Rendering 4U compact assembly previews..."
   --camera=216,48,85,70,0,15,760 \
   -D 'mode="cutaway"' -o renders/section_xz_fr_foot_cutaway.png section_xz.scad
 
-# 6. Keystone dovetail fit coupon
+# 5. Keystone dovetail fit coupon
 "$OPENSCAD" --backend=Manifold --render --imgsize=1200,800 \
   --camera=40,20,8,55,0,25,160 \
   -o renders/preview_dovetail_test.png parts/dovetail_test.scad

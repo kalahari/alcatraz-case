@@ -1,7 +1,6 @@
 # Alcatraz grid-panel feature → part map
 
 **Grid:** cols `c0–c3` = X bands [0,108), [108,216), [216,324), [324,432); rows `r0/r1` = Y [0,117.5), [117.5,235).
-**Legacy seam:** old left/right split at X≈214; new vertical mates at **X=216** (`c1|c2`).
 
 ## Frozen parts → tile constraints
 
@@ -9,7 +8,6 @@
 |------------|-------------------------|-------------------|
 | `hdd_cage.stl` | X 10.2–156.6, Y 33.2–191.2, feet on Z=floor_t | `base_c0_r0`, `base_c1_r0` (floor pockets); lid capture on left perimeter lid tiles |
 | `hdd_sled.stl` | bays in cage local space | none on chassis grid |
-| Lid (being redesigned / unfrozen) | — | Cage capture rib YZ must stay compatible with frozen cage |
 
 ## Joinery (locked)
 
@@ -20,13 +18,11 @@
 | Base perimeter females | Perimeter `base_*_*` |
 | Corner: side males; front/rear sockets; press toward centre | Males `wall_left_*` / `wall_right_*`; sockets `wall_front_0`/`3`, `wall_rear_0`/`3` |
 | Wall frame then press −Z into base | All walls → base |
-| Lid side lock (reset; none currently) | `lid_c0_*` / `lid_c3_*` and `wall_left_*` / `wall_right_*` |
 
 ## Chassis — structure & floor
 
 | Feature | New part | Overlap / frozen |
 |---------|----------|------------------|
-| Bottom edge chamfer | All outer `base_*_*` | — |
 | HDD cage floor pockets + gussets | `base_c0_r0` (FL+FR front); `base_c0_r1` / `base_c1_r1` (rear feet at Y≈179–185) | Frozen cage feet |
 | Cage wall stays + gussets | `wall_left_0` | ~85 mm into `wall_left_1` |
 | Cage anti-tilt rib | `wall_left_0` | ~75 mm into `wall_left_1` |
@@ -44,7 +40,7 @@
 | Feature | New part |
 |---------|----------|
 | Door notches / sled opening | `wall_front_0` + `wall_front_1` (opening dominant on `wall_front_1`) |
-| ITX I/O aperture + braces | `wall_front_2` |
+| ITX I/O aperture + inside shield pocket | `wall_front_1` + `wall_front_2` (crosses X=216) |
 | Front-centre vent | `wall_front_2` |
 | Power button + LED | `wall_front_2` (X≈314.6) |
 | Serial USB-C + FR vent | `wall_front_3` |
@@ -57,20 +53,17 @@
 | Rear fan #1 (cx≈83.4) | `wall_rear_0` |
 | Rear fan #2 (cx≈280) | `wall_rear_2` |
 | PSU rear cutout | `wall_rear_3` |
-| Side lid grooves (reset; none currently) | `wall_left_*`, `wall_right_*` |
 
-## Lid (redesign; unfreeze)
+## Lid
 
 | Feature | New part |
 |---------|----------|
 | Plate tiles | `lid_c0_r0`…`lid_c3_r1` |
 | Cage capture ribs (keep cage-compatible) | `lid_c0_r0`, `lid_c1_r0` |
-| Outer skirts + male beads (reset; none currently) | `lid_c0_*` (left), `lid_c3_*` (right) |
 | Underside ribs | per-tile short ribs at seams |
 
 ## Implementer rules
 
 1. One feature → one part name; straddlers assigned to the dominant / +index male tile.
 2. Do not relocate cage feet pockets or capture-rib Y without unfreezing cage.
-3. Unfreeze lid in `check_frozen.sh` when lid tiles land.
-4. `wall_front_2` / `base_c2_*` / `lid_c2_*` own the old ~214 mm centre zone (now seam at 216).
+3. `wall_front_2` / `base_c2_*` / `lid_c2_*` own the centre zone right of the X=216 seam.

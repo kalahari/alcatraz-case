@@ -2,7 +2,7 @@
 // Front Drive Bay Door (Perforated, Stepped Hook Attachment)
 // Covers recessed 4-bay HDD sleds & front SATA data/power connectors.
 // Three 25 mm hook segments on each side edge hook behind matching lugs on the
-// inside of the front wall (see parts/chassis.scad). Raise the door to the entry
+// inside of the front wall (see parts/wall.scad). Raise the door to the entry
 // position, push it in through the wall notches, then lower it so each hook head
 // sits behind its lug. A foot on the bottom edge rests on the sill.
 // =============================================================================
@@ -39,7 +39,7 @@ module hdd_door() {
             }
         }
 
-        // Full-height center dovetail handle on the outer face (matches lid rail dovetail profile)
+        // Full-height center dovetail handle on the outer face
         translate([door_w / 2, -door_t, 0])
             linear_extrude(height = door_h)
                 rotate([0, 0, -90])

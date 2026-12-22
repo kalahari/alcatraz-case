@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Report volumetric overlaps between assembled part groups. Exits 1 if any pair overlaps by more
-# than TOL mm^3 (touching faces give ~0). Lid pairs are also checked at the +32 mm drop-in offset.
+# than TOL mm^3 (touching faces give ~0). Lid pairs are also checked raised by
+# each LID_LIFTS height, stepping along the straight drop-in from above (its ribs hang 17 mm).
 # sweepN:chassis checks that drive sled N (with its drive) can be pulled straight out along -Y
 # through the front wall without hitting it (door removed). door_entry is the door raised to its
 # push-in entry position, hooks passing through the front-wall notches. shelf is the VEVOR rack shelf
@@ -25,15 +26,17 @@ sweep0:chassis sweep1:chassis sweep2:chassis sweep3:chassis
 shelf:chassis shelf:lid shelf:door shelf:door_entry shelf:sleds shelf:hdds
 cage_slide:chassis bosses:cage bosses:itx bosses:psu bosses:fans bosses:sleds bosses:hdds"
 
+LID_LIFTS="0.5 2 5 8 12 16"
+
 fail=0
 for p in $PAIRS; do
   a=${p%%:*}; b=${p##*:}
-  offsets="0"; [[ "$a" == lid || "$b" == lid ]] && offsets="0 32"
-  for dy in $offsets; do
-    out="$TMP/${a}_${b}_${dy}.stl"
-    "$OPENSCAD" --backend=Manifold -D "a=\"$a\"" -D "b=\"$b\"" -D "lid_dy=$dy" \
+  offsets="0"; [[ "$a" == lid || "$b" == lid ]] && offsets="0 $LID_LIFTS"
+  for dz in $offsets; do
+    out="$TMP/${a}_${b}_${dz}.stl"
+    "$OPENSCAD" --backend=Manifold -D "a=\"$a\"" -D "b=\"$b\"" -D "lid_dz=$dz" \
       -o "$out" "$SCRIPT_DIR/interference.scad" >/dev/null 2>&1
-    python3 - "$out" "$a vs $b$([[ $dy != 0 ]] && echo " (lid +$dy)")" "$TOL" <<'PY' || fail=1
+    python3 - "$out" "$a vs $b$([[ $dz != 0 ]] && echo " (lid raised $dz)")" "$TOL" <<'PY' || fail=1
 import sys, os, re
 path, label, tol = sys.argv[1], sys.argv[2], float(sys.argv[3])
 pts = []

@@ -15,18 +15,10 @@ case_h = 170.0;        // Under 4U (177.8mm)
 wall_t   = 3.2;        // Side/front/rear wall thickness (8x 0.4mm perimeters)
 floor_t  = 3.6;        // Bottom plate thickness
 lid_t    = 3.2;        // Top lid thickness
-edge_chamfer = 2.0;    // 45-deg chamfer (leg length) on chassis bottom edges and lid top edges
 
 inner_w = case_w - 2 * wall_t;      // 425.6 mm
 inner_d = case_d - 2 * wall_t;      // 228.6 mm
 inner_h = case_h - floor_t - lid_t; // 163.2 mm
-
-// --- Print Split Coordinate (FROZEN legacy half-split) ---
-// Not the live seam system. Kept so the current lid, cage and chassis-half math
-// stay put until those parts move onto the grid below. New joints use grid_seam_*.
-split_x = case_w / 2 - 2.0;  // 214.0 mm: 2 mm left of centre so the rear seam pad clears the right rear fan
-                              // (halves are 214 and 218 mm wide; both stay under the 235 mm case depth)
-split_clearance = 0.2; // Fit tolerance between Left & Right halves
 
 // --- Panel grid (LIVE seam system): 4 columns × 2 rows on the 432 × 235 envelope ---
 // Tile (ix, iy) covers x = [ix, ix+1] * grid_pitch_x, y = [iy, iy+1] * grid_pitch_y
@@ -40,22 +32,10 @@ grid_pitch_y = case_d / grid_ny; // 117.5
 grid_seam_xs = [for (i = [1 : grid_nx - 1]) i * grid_pitch_x]; // [108, 216, 324]
 grid_seam_ys = [for (j = [1 : grid_ny - 1]) j * grid_pitch_y]; // [117.5]
 
-// Vertical seam tongue & groove (left half = tongue, right half = groove), set in the middle of each wall.
-// Spans the full vertical height of the case so the left half slides straight down into the right half
-// without interference; intersecting with chassis_solid() keeps it clear of front I/O and vent cutouts.
-// The front/rear walls are thickened to seam_wall_t over a pad around the seam so the groove leaves
-// 0.8 mm-nozzle-friendly skins: 1.6 skin | 3.2 tongue | 1.6 skin (skins are 1.55 after dt_tol).
-seam_tongue_w = 3.2; // Tongue width (across the wall thickness)
-seam_tongue_d = 3.0; // Tongue depth past the seam into the right half
-seam_pad_t    = 3.2; // Pad thickness added to the inside of the front/rear walls at the seam
-seam_wall_t   = wall_t + seam_pad_t;      // 6.4 mm wall at the seam
-seam_pad_x0   = split_x - 4.0;            // 210.0
-
 // --- Hardwareless dovetail (LIVE: keystoned, no positive stop) ---
 // Seated / trailing section is dt_neck × dt_tip × dt_depth. The leading end is
 // dt_keystone narrower on EACH side (half-width undersize; full-width reduction
-// is 2*dt_keystone). New helpers (dovetail_keystone, dt_male_tab, dt_female_*)
-// do not use a stop.
+// is 2*dt_keystone).
 dt_neck      = 12.0;   // Seated neck width
 dt_tip       = 18.0;   // Seated tip width
 dt_depth     = 10.0;   // Protrusion from the neck plane to the tip
@@ -68,63 +48,12 @@ dt_post_skin = 1.6;    // Post wall outside the seated tip, each side
 dt_post_back = 1.6;    // Post material past the seated tip, depth direction
 dt_post_w    = dt_tip + 2 * dt_post_skin;  // 21.2 seated post width
 dt_post_d    = dt_depth + dt_post_back;    // 11.6 neck plane to post back (before female expand)
-seam_pad_x1   = split_x + seam_tongue_d + dt_tol + 1.6; // 218.65: 1.6 mm end wall (rear seam pad right edge) past the groove
-// RETIRED for new joints -- do not use these in dovetail_keystone / dt_male_tab / dt_female_*.
-// Left defined so the current chassis and lid (stopped Z-slide) still parse.
-dt_stop_h  = 2.0;      // (retired) Positive Z-stop floor thickness on chassis right half
-dt_stop_trim = 0.4;    // (retired) Left-half seam tenons stop one 0.4 mm layer short of the right half's Z-stop
-lid_stop_h = 1.2;      // (retired) Positive Z-stop cap thickness on lid top surface
-// Chassis seam tenons (floor-to-top, along the whole chassis split): 9 evenly spaced at a 24 mm pitch,
-// centred on the seam. Outer tips sit ~9 mm clear of the front and rear inner walls.
-dt_count = 9;
-dt_pitch = 24.0;
-dt_y_pos = [for (i = [0 : dt_count - 1]) case_d / 2 + (i - (dt_count - 1) / 2) * dt_pitch];
+dt_pitch     = 24.0;   // Default tab spacing along a wall edge
 
-// Lid seam tenons: evenly spaced along the FULL seam (front to back), symmetric about the seam centre.
-// They live inside the 3.2 mm lid plate, so they never interfere with the wall rails or the drop-in.
-lid_dt_count = 7;
-lid_dt_pitch = 32.0;
-lid_dt_y_pos = [for (i = [0 : lid_dt_count - 1]) case_d / 2 + (i - (lid_dt_count - 1) / 2) * lid_dt_pitch];
-
-// --- Lid-to-Case Wall Rails: dovetail tenon + 45° brace to wall (no ledge) ---
-// Side walls stop at the dovetail neck; the lid skirt extends down over them on the outside.
-// Inverted dovetail (wide tip at top) sits in a lid mortise; below the neck a 45° brace is
-// solid-filled into the wall. Drop lid offset +32 mm rear, slide forward 32 mm to lock.
-lid_seat_z       = case_h - lid_t; // Underside of lid plate when seated (166.8)
-lid_rail_tip     = 10.0;           // Dovetail tip width at top (wide)
-lid_rail_neck    = 6.0;            // Dovetail neck width at bottom of tenon (narrow)
-lid_rail_d       = 5.2;            // Dovetail tenon vertical depth (= how far side walls are lowered); 5.2 puts the
-                                   // side-wall top (161.6) and lid skirt bottom on the 0.4 mm layer grid
-lid_rail_tol     = 0.20;           // Sliding clearance between tenon and mortise (0.20 from the 0.8 mm nozzle coupons)
-lid_rail_house   = 1.6;            // Lid female inner-jaw thickness (case side of mortise)
-lid_rail_lip     = 1.2;            // Extra female depth below the neck for the catch jaws
-wall_top_z       = lid_seat_z - lid_rail_d; // Side-wall top (= dovetail neck height)
-// 45° brace from the case-side neck corner down to the wall (setback 0 — solid to the wall)
-lid_rail_brace_x = (lid_rail_tip + lid_rail_neck) / 2; // neck inner X from inner wall face
-lid_rail_hang    = lid_rail_d + lid_rail_brace_x;      // total depth to where brace meets the wall
-// Clearance to the 45° gusset on the lid capture blocks (gusset run = jaw depth)
-lid_rail_clear_x = lid_rail_tip + lid_rail_house + (lid_rail_d + lid_rail_lip) + lid_rail_tol;
-wall_top_lip     = 6.0;            // Triangular stiffening lip along top inside of front/back walls
-lid_seg_start    = 8.0;            // Front stop Y coordinate
-lid_seg_len      = 30.0;           // Length of each of the 3 interior locking rail segments
-lid_seg_slide    = 32.0;           // Slide distance (1 section). Live bead/groove keeps this drop+slide.
-lid_seg_count    = 3;              // 3 interior locking sections + 3 drop-in gaps
-lid_rear_lock_y  = 206.0;          // Rear-edge locking rail start Y (slides in from behind rear wall)
-
-// --- Lid skirt bead & wall outer-face groove (LIVE stubs; lid agent places them) ---
-// Frozen lid still uses the wall-top rail above. New lid: male bead on the skirt,
-// female groove in the wall outer face. Drop in, then slide lid_seg_slide (32 mm).
-// Profile frame: x = 0 at the wall outer face, +x toward the skirt, groove cuts −x
-// into the wall. Narrow neck at the face, wider tip inside, so a seated bead cannot lift.
-lid_bead_neck  = 1.6;  // Opening height at the outer face
-lid_bead_tip   = 3.2;  // Bead height at the bottom of the groove
-lid_bead_depth = 1.6;  // Depth into the 3.2 mm wall (leaves a 1.6 mm inner skin)
-lid_bead_land  = 1.6;  // Skirt land above/below the bead (lid local z centre uses this)
-lid_bead_tol   = 0.15; // Groove cutter growth per side and on depth
-lid_bead_seg   = 30.0; // Length of one locking bead / groove segment
-lid_bead_cz    = -(lid_bead_land + lid_bead_tip / 2); // -3.2: bead centreline below lid plate
-// Drop gaps are lid_seg_slide long. Beads sit one slide out of the grooves when
-// dropped, and line up with a lid_bead_seg groove after the slide.
+// --- Wall top ---
+lid_seat_z   = case_h - lid_t; // Underside of lid plate when seated (166.8)
+wall_top_lip = 6.0;            // Stiffening lip along top inside of front/back walls: reach in from the wall (Y)
+wall_top_lip_t = 3.2;          // Lip thickness (Z); square, since the walls print outer face down
 
 // --- Wall↔base perimeter feet (shared; avoid cage pockets / serial plate) ---
 // Tab depth from the OUTER face; tip stays under the wall (≤ wall_t), not the old
@@ -144,33 +73,6 @@ wall_side_foot_ys = [
     [24, 48, 72, 96],
     [139, 163, 187, 211]
 ];
-
-// --- Short centre locking rails (front & back; dovetail + 45° flanks, no ledge) ---
-lid_ctr_off      = 20.0;           // Centre rail offset from the seam (clears the seam tenon pocket)
-lid_ctr_xl       = split_x - lid_ctr_off;
-lid_ctr_xr       = split_x + lid_ctr_off;
-lid_ctr_tip      = lid_rail_tip;   // Same dovetail tip as the wall rails
-lid_ctr_neck     = lid_rail_neck;
-lid_ctr_len      = 22.0;
-lid_ctr_front_y  = 6.0;
-lid_ctr_back_len = lid_ctr_len + 4.0;
-lid_ctr_back_y   = case_d - wall_t - lid_ctr_back_len; // 205.8
-lid_ctr_front_end = 36.0;          // Chassis front centre male end (sockets drop over open air behind it)
-lid_ctr_back_start = 201.5;        // Chassis rear centre male forward edge
-
-// Lid seam rib: 4 mm rib under the lid seam, front lip clearance to the rear edge. The chassis rear wall gets
-// an entry notch (lid_seam_notch_tol clearance) so the rib can pass while the lid slides on from +32 mm.
-// Left edge: the rib's bottom edge lands on the 45° outer face of the left centre capture block
-// (lid_rail_ctr_shell_xz at lid_rail_tol, which runs from the jaw tip up to the plate at z 0.2).
-// Right edge: 1 mm clear of the right centre sockets and chassis centre male tenons (lid_ctr_xr - tip/2).
-lid_seam_rib_h   = 4.0;
-lid_ctr_jaw_z    = lid_rail_d + lid_rail_lip + lid_rail_tol;          // 6.6: capture block depth below the plate
-lid_ctr_jaw_x    = lid_ctr_tip / 2 + lid_rail_house + lid_rail_tol;   // 6.8: jaw tip half-width
-lid_seam_rib_x0  = lid_ctr_xl + lid_ctr_jaw_x
-                   + (lid_ctr_jaw_z - lid_seam_rib_h) * lid_ctr_jaw_z / (lid_ctr_jaw_z + 0.2); // 203.32
-lid_seam_rib_x1  = split_x + 14.0; // 228.0
-lid_seam_rib_y0  = wall_t + wall_top_lip + 1; // 10.2: clears the front wall-top lip
-lid_seam_notch_tol = 0.3;
 
 // --- Fasteners & Tolerances ---
 tol         = 0.25;    // General sliding/fit tolerance
@@ -203,8 +105,7 @@ cage_w       = hdd_count * sled_pitch + 2 * cage_wall + cage_guide_w; // 146.4 m
 cage_d      = 158.0;   // Depth of HDD cage
 cage_h      = sled_outer_h + sled_clear_z + cage_wall; // 111.6 mm (bay clear height = sled + 0.4 mm, plus top plate)
 side_rib_d  = 6.0;                                    // Left-wall vertical stiffening rib depth (X)
-cage_x      = wall_t + side_rib_d + 1.0;              // 10.2 mm: 1 mm clear of the left-wall ribs. The lid rail jaws only
-                                                      // reach down to Z ~160.6, above the cage capture plate (Z 159.5).
+cage_x      = wall_t + side_rib_d + 1.0;              // 10.2 mm: 1 mm clear of the left-wall ribs
 cage_lift   = 21.0;                                   // Cage base height above the chassis floor: centres the sleds vertically in the door opening (and clears the 10 mm ITX standoffs)
 cage_base_z = cage_lift + cage_wall;                  // Z of the drive-bay floor inside the cage
 cage_pad_h  = 7.0;                                    // Lid capture pads (shortened; raises capture plate / shortens cage stack)
@@ -217,7 +118,7 @@ cage_stay_x1  = cage_x + 4.5;                         // Stays run from the left
 // Stay bottom bevel meets the wall here: low enough that the 45° bevel passes cage_stay_gap above the
 // front-left top corner of the cage's top catch bar (X = cage_x, Z = top of the drive bays)
 cage_stay_z0  = floor_t + cage_base_z + cage_h - (cage_x - wall_t) + cage_stay_gap; // 132.6
-cage_stay_z1  = lid_seat_z - lid_rail_hang;           // Stay top Z (abs; meets below the wall-rail 45° brace)
+cage_stay_z1  = floor_t + cage_cap_top;               // Stay top Z (abs, 159.5): level with the cage capture plate top
 cage_recess = 30.0;    // Recessed behind front door for SATA data + power plugs
 cage_y      = wall_t + cage_recess;                   // 33.2 mm from front wall
 
@@ -278,7 +179,7 @@ sled_open_x0   = cage_x + cage_wall - 0.5;                    // Sled opening le
 sled_open_x1   = sled_open_x0 + (cage_w - 2 * cage_wall + 1.0); // Sled opening right edge (world X, 153.9)
 sled_open_z0   = 10.0;                                        // Sled opening bottom (world Z); door clears the shelf lip
 assert(sled_open_z0 >= shelf_lip_h + 1.0, "door bottom must clear the rack shelf front lip");
-sled_open_z1   = lid_seat_z - lid_rail_hang;                  // Sled opening top (world Z); clears wall-rail brace (153.6)
+sled_open_z1   = 2 * (floor_t + cage_base_z + sled_outer_h / 2) - sled_open_z0; // Sled opening top (world Z, 153.6): centred on the sleds
 
 door_x0        = cage_x + cage_wall - 4.0;                    // Door left edge (world X, 9.4)
 door_w         = cage_w - 2 * cage_wall + 8.0;                // 148.0 mm
@@ -287,7 +188,7 @@ door_z0        = sled_open_z0;                                // Door bottom (wo
 door_h         = sled_open_z1 - sled_open_z0;                 // Door height = sled opening height (143.6)
 door_seg_len   = 25.0;                                        // Hook segment length (Z); 3 sets per edge
 door_seg_local = [0.0, 50.0, 100.0];                          // Hook segment bottoms, local Z, when locked (25 mm pitch 50);
-                                                              // top entry notch ends at Z 160.0, below the wall-top lip (160.8)
+                                                              // top entry notch ends at Z 160.0, below the wall-top lip (163.6)
 door_entry_lift = door_seg_len;                               // Door raised this much for the push-in entry
 door_lug_w     = 3.0;                                         // Lug / notch width in X, at each side of the opening
 door_stem_t    = 1.6;                                         // Hook stem thickness (X), just inside the opening edge
@@ -334,29 +235,14 @@ io_cutout_w = 6.25 * atx_in;    // 158.75
 io_cutout_h = 1.75 * atx_in;    // 44.45
 io_cutout_x_offset = itx_holes[0][0] + 11.1 * atx_in - (5.196 + 6.25) * atx_in; // -2.44: aperture start (board X)
 io_cut_z0   = floor_t + itx_standoff_h - 0.088 * atx_in;                         // 11.36: aperture bottom (world Z)
-// The front wall is thinned to a shield-clip panel around the aperture: a recess in the outside face and a
-// shallow pocket in the inside face leave an io_panel_t skin whose inside face is at the spec distance from the
-// board (the board itself can't move: itx_y also sets the frozen HDD cage's cage_fr_dy).
-io_panel_t     = 1.2;                                              // Skin thickness (spec 0.94-1.32 mm)
-io_panel_y1    = itx_y + itx_holes[1][1] - 0.483 * atx_in;          // 2.59: skin inside face (wall inside face is 3.2)
-io_panel_y0    = io_panel_y1 - io_panel_t;                          // 1.39: skin outside face
-io_keepout     = 0.1 * atx_in;                                     // 2.54: flat skin beyond the aperture edge (spec)
-io_out_margin  = io_keepout;                                       // Outside recess beyond the aperture edge
+// The shield presses in from inside the case. A shallow pocket in the wall's inside face puts the shield flange at
+// the spec distance from the board (the board itself can't move: itx_y also sets the frozen HDD cage's cage_fr_dy).
+// The outside face is flat, so the panel is io_panel_y1 thick at the aperture, over the spec's 0.94-1.32 mm.
+io_panel_y1    = itx_y + itx_holes[1][1] - 0.483 * atx_in;          // 2.59: pocket floor (wall inside face is 3.2)
 io_in_margin   = 3.0;                                              // Inside pocket beyond the aperture edge (shield flange)
-assert(itx_x + io_cutout_x_offset - io_out_margin >= door_x0 + door_w, "I/O outside recess must clear the HDD door");
+assert(itx_x + io_cutout_x_offset >= door_x0 + door_w, "I/O aperture must clear the HDD door");
 assert(itx_x + io_cutout_x_offset - io_in_margin >= sled_open_x1 + door_lug_w, "I/O inside pocket must clear the door lugs");
-assert(io_cut_z0 - io_out_margin >= shelf_lip_h, "I/O recess must stay above the rack shelf lip");
-// Print-only breakaway lateral braces for the wall above the I/O aperture. The aperture straddles the seam, so in
-// each half that wall is held only along its far aperture edge (left: 54 mm, right: 105 mm free span) and wobbles
-// front to back while printing, even with tree supports under it. Fins standing on the floor behind the wall bond
-// to the skin's underside and pin its bottom edge in Y; snap them off after printing. They're added to the exported
-// STLs only (chassis_print_half), never to the assembly.
-io_brace_t    = 2.4;   // Fin thickness along X (3 lines at 0.8 mm)
-io_brace_span = 20.0;  // Max unbraced run of the skin's bottom edge along X
-io_brace_y0   = wall_t + 0.4;  // Fin back from the wall's inside face (clear of the sill below the aperture)
-io_brace_y1   = 13.0;  // Fin rear face at the top (and the whole rear face of a fin over a floor dovetail socket)
-io_brace_y1_base = 40.0;  // Fin rear face at the floor: the fin tapers from here to io_brace_y1 for Y stiffness
-io_brace_tie_y = io_panel_y0 + 0.1;  // Fin nose under the skin: bonds to its underside only, not to its outside face
+assert(io_cut_z0 >= shelf_lip_h, "I/O aperture must stay above the rack shelf lip");
 
 // --- ASRock Challenger CL-550B ATX PSU (Vertical, Rear-Facing!) ---
 // Standing vertically on its 86mm side at Rear-Right:
@@ -369,7 +255,7 @@ io_brace_tie_y = io_panel_y0 + 0.1;  // Fin nose under the skin: bonds to its un
 psu_w = 86.0;          // Along X (vertical orientation)
 psu_d = 140.0;         // Along Y
 psu_h = 150.0;         // Along Z
-psu_pad_h = 1.0;       // Cradle height (lowered 3 mm so PSU clears wall-rail sockets near the right wall)
+psu_pad_h = 4.0;       // Anti-vibration cradle height (PSU top at 157.6)
 
 psu_x = case_w - wall_t - psu_w - 2.0; // Right-aligned (340.8 mm; ~8 mm gap to the ITX board edge)
 psu_y = case_d - wall_t - psu_d;       // Flush with REAR wall!
@@ -380,14 +266,13 @@ fan_hole_spacing = 105.0;
 case_vent_hole_d = 5.9;    // Chassis vents & fan grilles: 5.9 mm holes on the 7.5 mm hex lattice leave 1.6 mm webs (2 × 0.8 mm lines)
 fan_thickness    = 25.0;
 fan_bore_d       = 116.0;
-rear_fan2_cx     = 280.0;  // Right rear fan: frame x 220..340, 1.35 mm clear of the rear seam pad, 0.8 mm clear of the PSU
-rear_fan2_drop   = 12.0;   // Right rear fan sits this far below centre so the rear-right centre-rail 45° gusset clears it
+rear_fan2_cx     = 280.0;  // Right rear fan: frame x 220..340, 0.8 mm clear of the PSU
 fan_zip_off      = 14.0;   // Extra zip-tie holes: 14 mm beyond the top/bottom M4 rows (outside the 120 mm frame edge)
 
 // --- Front Panel Controls ---
 pwr_btn_d = 16.2;      // 16mm momentary power button
 pwr_btn_nut_d = 24.0;  // Clearance circle for the M16 retention nut behind the wall (~20-22 mm A/F hex)
-pwr_btn_nut_clear = 2.0; // Gap between the nut circle and the zip-tie anchor above it
+pwr_btn_nut_clear = 2.0; // Gap between the nut circle and the clear band under the zip-tie arch above it (zip_z_lo)
 pwr_led_dz = 23.0;     // 3 mm status LED sits this far below the power button centre
 
 // --- Front-Panel Serial Console: Adafruit FT232H breakout (#2264, USB-C) ---

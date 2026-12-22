@@ -1,23 +1,23 @@
 // Interference helper: intersection of two assembly part groups (used by check_interference.sh).
-// a / b: any full_assembly(only = ...) group, or "chassis" (base + walls) / "lid" (both lid halves).
+// a / b: any full_assembly(only = ...) group, or "chassis" (base + walls) / "lid" (all lid tiles).
 // "sweep0".."sweep3": the volume swept by that bay's sled + drive as it is pulled straight out along -Y.
 // "door_entry": the door raised to its push-in entry position (hooks through the wall notches).
 // "cage_slide": the volume swept by the HDD cage's feet (with the front feet's 45° rear bevels) and base plate as
 //   the cage slides left from cage_slide_d right of its seat into the floor pockets. Each foot and the base plate
 //   are convex, so hulling them at both ends of the slide gives the exact swept volume. The upper cage is not swept.
 // "bosses": the floor M4 insert bosses (shelf_inserts), base flare included.
-// lid_dy shifts the lid toward the rear (e.g. 32 = drop-in position before the slide-forward lock).
+// lid_dz raises the lid above its seat, to check positions along the straight drop-in from above.
 include <config.scad>
 use <assembly.scad>
 use <parts/hdd_cage.scad>
 
 a = "cage";
 b = "chassis";
-lid_dy = 0;
+lid_dz = 0;
 
 module grp(n) {
     if (n == "chassis") { full_assembly("base"); full_assembly("walls"); }
-    else if (n == "lid") translate([0, lid_dy, 0]) { full_assembly("lid_l"); full_assembly("lid_r"); }
+    else if (n == "lid") translate([0, 0, lid_dz]) { full_assembly("lid_l"); full_assembly("lid_r"); }
     else if (n == "door_entry") translate([0, 0, door_entry_lift]) full_assembly("door");
     else if (n == "bosses") insert_bosses();
     else if (n == "cage_slide") cage_slide_sweep();

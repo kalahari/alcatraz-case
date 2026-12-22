@@ -2,8 +2,6 @@
 // Alcatraz Case - Master Assembly & Part Export Entrypoint (4U Compact)
 //
 // The live case is the 2×4 grid: base tiles, twelve wall panels, lid tiles.
-// parts/chassis.scad is the previous two-half body and is not on this path
-// (it shares module names with parts/wall.scad).
 //
 // CLI export examples:
 //   openscad -D 'part="base_c0_r0"'    -o stl/base_c0_r0.stl assembly.scad
@@ -26,7 +24,7 @@ use <parts/hdd_cage.scad>
 // "base_c0_r0" .. "base_c3_r1"
 // "wall_front_0" .. "wall_front_3", "wall_rear_0" .. "wall_rear_3"
 // "wall_left_0", "wall_left_1", "wall_right_0", "wall_right_1"
-// "lid_c0_r0" .. "lid_c3_r1", plus legacy "lid_l" / "lid_r" (lid_half)
+// "lid_c0_r0" .. "lid_c3_r1", plus "lid_l" / "lid_r" preview groupings (lid_half)
 // "sled", "door", "cage"
 part = "assembly";
 
@@ -64,9 +62,7 @@ module full_assembly(only = "all", sled_i = -1) {
         for (i = [0 : 3]) {
             color(["#5f7f90", "#7494a6", "#89a9bb", "#9ebed0"][i])
             translate([ex_dx(i), -wall_out_y, 0])
-                if (i == 1) wall_front_1_print();
-                else if (i == 2) wall_front_2_print();
-                else wall_front(i);
+                wall_front(i);
             color(["#6a6248", "#7c7356", "#8e8464", "#a09572"][i])
             translate([ex_dx(i), wall_out_y, 0])
                 wall_rear(i);
@@ -115,7 +111,7 @@ module full_assembly(only = "all", sled_i = -1) {
         if (want("fans")) {
         translate([cage_x + cage_w / 2, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])
             mock_fan_120();
-        translate([rear_fan2_cx, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2 - rear_fan2_drop])
+        translate([rear_fan2_cx, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])
             mock_fan_120();
         }
     }
@@ -140,7 +136,7 @@ module full_assembly(only = "all", sled_i = -1) {
     }
 
     // Removable lid tiles. Plate underside is z=0 in the lid file; seat it on lid_seat_z.
-    // lid_l / lid_r keep the old left/right grouping (seam now at X=216) for section views.
+    // lid_l / lid_r group the left / right tiles (split at X=216) for section views.
     if (show_lid) {
         for (c = [0 : grid_nx - 1], r = [0 : grid_ny - 1]) {
             half = (c < 2) ? "lid_l" : "lid_r";
@@ -162,9 +158,7 @@ module grid_part() {
     }
     for (i = [0 : 3]) {
         if (part == str("wall_front_", i)) {
-            if (i == 1) wall_front_1_print();
-            else if (i == 2) wall_front_2_print();
-            else wall_front(i);
+            wall_front(i);
         }
         if (part == str("wall_rear_", i))
             wall_rear(i);

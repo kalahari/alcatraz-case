@@ -47,11 +47,6 @@ for t in 0.10 0.05; do
   export_coupon dovetail_test.scad "dovetail_test_female_${t}.stl" -D 'show="female"' -D "tols=[${t}]"
 done
 
-export_coupon lid_rail_test.scad "lid_rail_test_male.stl" -D 'show="male"'
-for t in 0.10 0.15 0.20; do
-  export_coupon lid_rail_test.scad "lid_rail_test_female_${t}.stl" -D 'show="female"' -D "lid_rail_tol=${t}"
-done
-
 echo ""
 echo "All STLs exported to ${OUT_DIR}/:"
 ls -lh "${OUT_DIR}"/*.stl

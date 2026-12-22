@@ -10,8 +10,8 @@
 // protrude="+x", the row seam protrude="+y", both press axis="-z"
 // (wide mouth at the top face, narrow tip down). No Z-stop.
 //
-// Lock: reset. Side skirts and bead rails are removed; the lid plate sits on
-// the wall tops. Cage capture ribs stay.
+// The lid drops straight down from above and its plate sits on the wall tops.
+// There is no lock yet.
 //
 // Cage capture ribs on lid_c0_r0 / lid_c1_r0 keep the frozen cage's X centres,
 // Y extent and drop. They run past the row seam (the cage does). Row-seam
@@ -61,7 +61,7 @@ function lid_stiff_cx(c) =
 
 assert(lid_joint_drop > 2, "lid dovetail needs a boss under the plate");
 
-module lid_assert_lock() {
+module lid_assert_row_tabs() {
     for (c = [0 : 1])
         for (dx = lid_row_tab_dx(c)) {
             x = c * grid_pitch_x + dx;
@@ -95,21 +95,15 @@ module lid_joint(x, y, protrude, role) {
             dt_female_pocket(length = lid_joint_len, axis = "-z", protrude = protrude);
 }
 
-// One cage-capture rib. Profile matches the printed lid: 4 mm wide, filleted
-// ends, bottom cage_pad_h (or `drop`) below the plate, Y = cage_y .. cage_y+cage_d.
+// One cage-capture rib: 4 mm wide, square ends, bottom cage_pad_h (or `drop`) below the plate, Y = cage_y .. cage_y+cage_d.
 // A 0.04 mm wafer ties it into THIS tile's plate only — the run past y_fuse
 // stays under the next row without biting that tile.
-module lid_fillet_rib(x_left, drop, y_fuse) {
+module lid_capture_rib(x_left, drop, y_fuse) {
     cap_rib_w = 4.0;
-    cap_rib_r = 4.0;
     translate([x_left, cage_y, 0])
         rotate([90, 0, 90])
             linear_extrude(height = cap_rib_w)
-                hull() {
-                    translate([0, -0.5]) square([cage_d, 0.5]);
-                    translate([cap_rib_r, -drop + cap_rib_r]) circle(r = cap_rib_r);
-                    translate([cage_d - cap_rib_r, -drop + cap_rib_r]) circle(r = cap_rib_r);
-                }
+                translate([0, -drop]) square([cage_d, drop]);
     y1 = min(cage_y + cage_d, y_fuse);
     translate([x_left, cage_y, -0.02])
         cube([cap_rib_w, max(y1 - cage_y, 0.01), 0.04]);
@@ -121,13 +115,13 @@ module lid_cage_capture(c) {
     cap_rib_w = 4.0;
     y_fuse = grid_pitch_y; // r0 / r1 seam; both callers are r0
     if (c == 0) {
-        lid_fillet_rib(cage_x + cage_cap_rib_in - cap_rib_w / 2, cage_pad_h, y_fuse);
-        lid_fillet_rib(cage_x + cage_w / 2 - cap_rib_w / 2,       cage_pad_h, y_fuse);
+        lid_capture_rib(cage_x + cage_cap_rib_in - cap_rib_w / 2, cage_pad_h, y_fuse);
+        lid_capture_rib(cage_x + cage_w / 2 - cap_rib_w / 2,       cage_pad_h, y_fuse);
     } else if (c == 1) {
-        lid_fillet_rib(cage_x + cage_w - cage_cap_rib_in - cap_rib_w / 2, cage_pad_h, y_fuse);
+        lid_capture_rib(cage_x + cage_w - cage_cap_rib_in - cap_rib_w / 2, cage_pad_h, y_fuse);
         side_rib_h = cage_pad_h + 10.0;
         side_rib_x = cage_x + cage_w + cage_pad_gap;
-        lid_fillet_rib(side_rib_x, side_rib_h, y_fuse);
+        lid_capture_rib(side_rib_x, side_rib_h, y_fuse);
         gusset_w = 12.0;
         gusset_h = side_rib_h - 2.0;
         rib_w = 3.2;
@@ -183,16 +177,10 @@ module lid_stiffeners(c, r) {
     }
 }
 
-// Top-edge chamfer of the full lid (only the outer perimeter bites a tile).
-// Vertical corners stay square.
-module lid_perimeter_cuts() {
-    cbox_edge_chamfer_cut(case_w, case_d, edge_chamfer, lid_t, up = true, corner = 0);
-}
-
 // Column c, row r. Males on +X / +Y, females on −X / −Y.
 module lid_tile(c, r) {
     assert(c >= 0 && c < grid_nx && r >= 0 && r < grid_ny, "lid_tile index out of range");
-    lid_assert_lock();
+    lid_assert_row_tabs();
     x0 = c * grid_pitch_x;
     y0 = r * grid_pitch_y;
     x1 = x0 + grid_pitch_x;
@@ -233,7 +221,6 @@ module lid_tile(c, r) {
         if (r > 0)
             for (dx = lid_row_tab_dx(c))
                 lid_joint(x0 + dx, y0, "+y", "female");
-        lid_perimeter_cuts();
     }
 }
 
@@ -251,8 +238,7 @@ module lid_all() {
         lid_tile(c, r);
 }
 
-// Tiles covering one old half. Left is c0+c1 (seam now at X=216, was 214).
-// Implicit union, so the current assembly preview still reads as two halves.
+// Preview grouping: left is c0+c1, right is c2+c3.
 module lid_half(side = "left") {
     assert(side == "left" || side == "right", "lid_half side must be left or right");
     c0 = (side == "left") ? 0 : 2;
