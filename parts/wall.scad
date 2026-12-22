@@ -114,7 +114,7 @@ front_seam_tabs = [
     [[87, 6], [103, 7], [155, 8]]           // X = 324, clear of aperture, zip, LED, button
 ];
 rear_seam_tabs = [
-    [[14, 8], [26, 8], [150, 8], [158, 8]], // X = 108, outside fan 1's bore
+    [[14, 8], [26, 8], [148, 8], [160, 8]], // X = 108, outside fan 1's bore
     [[30, 8], [60, 8], [90, 8], [120, 8], [150, 8]], // X = 216, beside fan 2
     [[16, 8], [28, 8], [138, 8], [156, 8]]  // X = 324, outside fan 2's bore
 ];
@@ -345,6 +345,15 @@ module wall_top_lip_rear(x0, x1) {
         cube([x1 - x0, wall_top_lip + 0.5, wall_top_lip_t]);
 }
 
+// Side-wall lips run between the front and rear lips. y0 / y1 are the panel's ends.
+module wall_top_lip_side(side, y0, y1) {
+    end = wall_t + wall_top_lip + wall_top_lip_gap;
+    a = max(end, y0);
+    b = min(case_d - end, y1);
+    translate([side == "left" ? wall_t - 0.5 : case_w - wall_t - wall_top_lip, a, lid_seat_z - wall_top_lip_t])
+        cube([wall_top_lip + 0.5, b - a, wall_top_lip_t]);
+}
+
 module io_pocket(margin, y0, y1) {
     translate([itx_x + io_cutout_x_offset - margin, y0, io_cut_z0 - margin])
         cube([io_cutout_w + 2 * margin, y1 - y0, io_cutout_h + 2 * margin]);
@@ -571,6 +580,7 @@ module wall_left(r) {
     difference() {
         union() {
             wall_plate_left(y0, y1);
+            wall_top_lip_side("left", y0, y1);
             if (r == 1) side_mid_males("left");
             wall_feet_along_y(side_foot_centers(r), 0, "+x");
             clip_y(y0, y1) cage_stays_and_tilt();
@@ -589,6 +599,7 @@ module wall_right(r) {
     difference() {
         union() {
             wall_plate_right(y0, y1);
+            wall_top_lip_side("right", y0, y1);
             if (r == 1) side_mid_males("right");
             wall_feet_along_y(side_foot_centers(r), case_w, "-x");
             if (r == 0) corner_males("right", false);
@@ -598,6 +609,27 @@ module wall_right(r) {
         clip_outside_case();
     }
 }
+
+// Joint footprints in each wall's own plane, [label, u0, u1, z0, z1] with u = X (front / rear) or
+// Y (left / right), for check_dovetails.scad. side = "front" | "rear" | "left" | "right".
+function wall_dt_boxes(side) =
+    let(
+        along_x = side == "front" || side == "rear",
+        u1 = along_x ? case_w : case_d,
+        seams = along_x ? grid_seam_xs : grid_seam_ys,
+        tabs = side == "front" ? front_seam_tabs :
+               side == "rear"  ? rear_seam_tabs :
+               side == "left"  ? [side_left_seam_tabs] : [side_right_seam_tabs],
+        feet = along_x ? wall_front_foot_xs : wall_side_foot_ys
+    )
+    concat(
+        [for (i = [0 : len(seams) - 1], t = tabs[i])
+            [str("mid seam ", seams[i], " tab top Z=", t[0]), seams[i] - wall_mid_depth, seams[i], t[0] - t[1], t[0]]],
+        [for (e = [0, u1 - wall_t], z = corner_tab_zs)
+            [str("corner at ", e == 0 ? 0 : u1, " tab Z=", z), e, e + wall_t, z - corner_tab_tip / 2, z + corner_tab_tip / 2]],
+        [for (panel = feet, u = panel)
+            [str("foot ", u), u - dt_tip / 2, u + dt_tip / 2, 0, floor_t]]
+    );
 
 module wall_frame() {
     for (i = [0 : 3]) {

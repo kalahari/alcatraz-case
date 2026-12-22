@@ -39,6 +39,16 @@ function lid_row_tab_dx(c) =
     c == 1 ? [24, 72] :
              [22, 86];
 
+// Every lid joint's footprint, [label, x0, x1, y0, y1], for check_dovetails.scad.
+function lid_dt_boxes() = concat(
+    [for (c = [0 : grid_nx - 2], r = [0 : grid_ny - 1], dy = lid_col_tab_dy)
+        let(x = (c + 1) * grid_pitch_x, y = r * grid_pitch_y + dy)
+        [str("column seam X=", x, " tab Y=", y), x, x + dt_depth, y - dt_tip / 2, y + dt_tip / 2]],
+    [for (c = [0 : grid_nx - 1], r = [0 : grid_ny - 2], dx = lid_row_tab_dx(c))
+        let(x = c * grid_pitch_x + dx, y = (r + 1) * grid_pitch_y)
+        [str("row seam Y=", y, " tab X=", x), x - dt_tip / 2, x + dt_tip / 2, y, y + dt_depth]]
+);
+
 // Capture-rib X blocks the row-seam tabs must miss (1 mm gap, checked below).
 // Press ribs are 4 mm centred; the side stay runs +X from its inner face.
 function lid_capture_x_blocks() = [

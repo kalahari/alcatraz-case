@@ -7,6 +7,10 @@ OUT_DIR="${SCRIPT_DIR}/stl"
 
 mkdir -p "$OUT_DIR"
 
+echo "Checking dovetail spacing..."
+"${SCRIPT_DIR}/check_dovetails.sh"
+echo ""
+
 export_part() {
   local part_name="$1"
   local out_file="$2"

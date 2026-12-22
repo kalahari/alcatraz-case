@@ -87,7 +87,7 @@ function overlaps_tile(c, r, x0, y0, x1, y1) =
 // -----------------------------------------------------------------------------
 
 function col_seam_ys(c, r) =
-    (r == 0 && c == 2) ? [80, 96] :
+    (r == 0 && c == 2) ? [42, 90] :
     (r == 0)           ? [38, 86] :
     (r == 1 && c == 2) ? [148] :
                          [160, 210];
@@ -103,7 +103,7 @@ function wall_left_ys(r)  = wall_side_foot_ys[r];
 function wall_right_ys(r) = wall_side_foot_ys[r];
 
 assert(wall_front_xs(0) == [22.5, 46.5, 70.5, 94.5]);
-assert(wall_front_xs(3) == [348, 361.5, 385.5, 409.5]);
+assert(wall_front_xs(3) == [348, 370, 392, 414]);
 assert(wall_left_ys(0) == [24, 48, 72, 96]);
 assert(wall_left_ys(1) == [139, 163, 187, 211]);
 assert(wall_rear_xs(3) == wall_front_xs(3));
@@ -134,6 +134,22 @@ module clip_tile(c, r, z0, z1) {
         children();
     }
 }
+
+// Every base joint's footprint, [label, x0, x1, y0, y1] (world), for check_dovetails.scad.
+function base_dt_boxes() = concat(
+    [for (c = [0 : grid_nx - 2], r = [0 : grid_ny - 1], y = col_seam_ys(c, r))
+        [str("column seam X=", tile_x1(c), " tab Y=", y), tile_x1(c), tile_x1(c) + dt_depth, y - dt_tip / 2, y + dt_tip / 2]],
+    [for (c = [0 : grid_nx - 1], r = [0 : grid_ny - 2], x = row_seam_xs(c))
+        [str("row seam Y=", tile_y1(r), " tab X=", x), x - dt_tip / 2, x + dt_tip / 2, tile_y1(r), tile_y1(r) + dt_depth]],
+    [for (c = [0 : grid_nx - 1], x = wall_front_xs(c))
+        [str("front foot X=", x), x - dt_tip / 2, x + dt_tip / 2, 0, wall_foot_depth]],
+    [for (c = [0 : grid_nx - 1], x = wall_rear_xs(c))
+        [str("rear foot X=", x), x - dt_tip / 2, x + dt_tip / 2, case_d - wall_foot_depth, case_d]],
+    [for (r = [0 : grid_ny - 1], y = wall_left_ys(r))
+        [str("left foot Y=", y), 0, wall_foot_depth, y - dt_tip / 2, y + dt_tip / 2]],
+    [for (r = [0 : grid_ny - 1], y = wall_right_ys(r))
+        [str("right foot Y=", y), case_w - wall_foot_depth, case_w, y - dt_tip / 2, y + dt_tip / 2]]
+);
 
 // -----------------------------------------------------------------------------
 // Tile-to-tile dovetails

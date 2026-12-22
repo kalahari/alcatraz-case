@@ -48,12 +48,14 @@ dt_post_skin = 1.6;    // Post wall outside the seated tip, each side
 dt_post_back = 1.6;    // Post material past the seated tip, depth direction
 dt_post_w    = dt_tip + 2 * dt_post_skin;  // 21.2 seated post width
 dt_post_d    = dt_depth + dt_post_back;    // 11.6 neck plane to post back (before female expand)
+dt_min_gap   = 1.6;    // Least material between neighbouring dovetails at their widest (2 lines at 0.8 mm; check_dovetails.sh)
 dt_pitch     = 24.0;   // Default tab spacing along a wall edge
 
 // --- Wall top ---
 lid_seat_z   = case_h - lid_t; // Underside of lid plate when seated (166.8)
-wall_top_lip = 6.0;            // Stiffening lip along top inside of front/back walls: reach in from the wall (Y)
+wall_top_lip = 6.0;            // Stiffening lip along the top inside of all four walls: reach in from the wall
 wall_top_lip_t = 3.2;          // Lip thickness (Z); square, since the walls print outer face down
+wall_top_lip_gap = 0.2;        // Side-wall lips stop this far short of the front / rear lips
 
 // --- Wall↔base perimeter feet (shared; avoid cage pockets / serial plate) ---
 // Tab depth from the OUTER face; tip stays under the wall (≤ wall_t), not the old
@@ -67,7 +69,7 @@ wall_front_foot_xs = [
     [22.5, 46.5, 70.5, 94.5],
     [126, 150, 174, 198],
     [234, 258, 282, 306],
-    [348, 361.5, 385.5, 409.5]
+    [348, 370, 392, 414]
 ];
 wall_side_foot_ys = [
     [24, 48, 72, 96],
@@ -259,6 +261,10 @@ psu_pad_h = 4.0;       // Anti-vibration cradle height (PSU top at 157.6)
 
 psu_x = case_w - wall_t - psu_w - 2.0; // Right-aligned (340.8 mm; ~8 mm gap to the ITX board edge)
 psu_y = case_d - wall_t - psu_d;       // Flush with REAR wall!
+
+assert(cage_x >= wall_t + wall_top_lip + 0.8, "left wall-top lip must clear the HDD cage dropping in from above");
+// The PSU sits under the rear and right wall-top lips, so it goes on the base before the walls are pressed down.
+assert(floor_t + psu_pad_h + psu_h <= lid_seat_z - wall_top_lip_t - 1, "PSU must fit under the wall-top lips");
 
 // --- Cooling Fans (2x 120mm Rear Exhaust) ---
 fan_size         = 120.0;
