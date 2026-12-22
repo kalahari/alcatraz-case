@@ -14,7 +14,7 @@ case_h = 170.0;        // Under 4U (177.8mm)
 
 wall_t   = 3.2;        // Side/front/rear wall thickness (8x 0.4mm perimeters)
 floor_t  = 3.6;        // Bottom plate thickness
-lid_t    = 3.2;        // Top lid thickness
+lid_t    = 3.2;        // Lid thickness at its edge, where it rests on the walls (sets the frozen cage height; see lid_core_drop)
 
 inner_w = case_w - 2 * wall_t;      // 425.6 mm
 inner_d = case_d - 2 * wall_t;      // 228.6 mm
@@ -55,6 +55,9 @@ dt_pitch     = 24.0;   // Default tab spacing along a wall edge
 lid_seat_z   = case_h - lid_t; // Underside of lid plate when seated (166.8)
 wall_top_lip = 6.0;            // Stiffening lip along the top inside of all four walls: reach in from the wall
 wall_top_lip_t = 3.2;          // Lip thickness (Z); square, since the walls print outer face down
+lid_core_drop = 4.0;           // Lid is this much thicker inside the wall-top lips (7.2 mm in all)
+lid_inset_gap = 0.3;           // Clearance between that thicker core and the lips, each side
+lid_inset     = wall_t + wall_top_lip + lid_inset_gap; // 9.5: edge band left at lid_t
 wall_top_lip_gap = 0.2;        // Side-wall lips stop this far short of the front / rear lips
 
 // --- Wall↔base perimeter feet (shared; avoid cage pockets / serial plate) ---
@@ -114,6 +117,11 @@ cage_pad_h  = 7.0;                                    // Lid capture pads (short
 cage_cap_rib_in = 6.0;                               // Left/right lid capture rib centres, in from the cage side edges
 cage_pad_gap = 0.3;                                   // Clearance between pad bottoms and the cage capture plate
 cage_cap_top = lid_seat_z - cage_pad_h - cage_pad_gap - floor_t; // Cage capture plate top (local)
+cage_brace_gap = 0.3;                                 // Lid corner braces to the cage's outer faces (and to the wall stays)
+cage_brace_t   = 3.2;                                 // Brace leg thickness
+cage_brace_l   = 14.0;                                // Brace leg length along each cage face
+cage_brace_lap = 10.0;                                // How far the braces reach down past the cage's top
+cage_brace_lead = 1.5;                                // Lead-in: inner faces flare out this much over the last 3 mm
 cage_stay_gap = 0.2;                                  // Clearance between the wall stays and the cage ends
 cage_stay_t   = 2.4;                                  // Stay thickness (Y; 3 × 0.8 mm lines)
 cage_stay_x1  = cage_x + 4.5;                         // Stays run from the left wall to this X (overlap cage top)

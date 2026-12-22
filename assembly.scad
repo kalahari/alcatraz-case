@@ -135,7 +135,7 @@ module full_assembly(only = "all", sled_i = -1) {
             hdd_door();
     }
 
-    // Removable lid tiles. Plate underside is z=0 in the lid file; seat it on lid_seat_z.
+    // Removable lid tiles. The rim's underside is z=0 in the lid file; seat it on lid_seat_z.
     // lid_l / lid_r group the left / right tiles (split at X=216) for section views.
     if (show_lid) {
         for (c = [0 : grid_nx - 1], r = [0 : grid_ny - 1]) {

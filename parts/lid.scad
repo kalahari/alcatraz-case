@@ -1,7 +1,10 @@
 // =============================================================================
 // Removable lid — 2×4 keystoned tiles (lid_c{0-3}_r{0-1})
 //
-// Plate underside is z = 0 (world Z = lid_seat_z when seated). +Z is up.
+// The rim's underside is z = 0 (world Z = lid_seat_z when seated). +Z is up.
+// Each tile is one solid slab lid_t + lid_core_drop thick. Around the lid's outer
+// perimeter the underside steps up by lid_core_drop, so the rim rests on the wall
+// tops and the thicker core drops inside the wall-top lips and locates the lid.
 // Columns X = [0,108), [108,216), [216,324), [324,432).
 // Rows    Y = [0,117.5), [117.5,235).
 //
@@ -10,11 +13,11 @@
 // protrude="+x", the row seam protrude="+y", both press axis="-z"
 // (wide mouth at the top face, narrow tip down). No Z-stop.
 //
-// The lid drops straight down from above and its plate sits on the wall tops.
-// There is no lock yet.
+// The lid drops straight down from above. There is no lock yet.
 //
-// Cage capture ribs on lid_c0_r0 / lid_c1_r0 keep the frozen cage's X centres,
-// Y extent and drop. They run past the row seam (the cage does). Row-seam
+// Cage capture ribs on lid_c0_* / lid_c1_* keep the frozen cage's X centres,
+// Y extent and drop, and a brace at each corner keeps its top from shifting.
+// Each tile carries its own part of the ribs and one brace. Row-seam
 // tabs on c0/c1 sit in the gaps between those ribs.
 // =============================================================================
 
@@ -22,14 +25,8 @@ include <../config.scad>
 use <../lib/primitives.scad>
 
 // --- Joints -----------------------------------------------------------------
-// Engagement equals dt_tab_len: the 3.2 mm plate plus a short boss under it.
-lid_joint_len  = dt_tab_len;                 // 8.0
-lid_joint_drop = lid_joint_len - lid_t;      // 4.8 under the plate
-lid_boss_w     = dt_tip + 4;                 // 22: ~2 mm skin each side of the tip
-lid_boss_fem   = dt_depth + 6;               // 16: skin past the seated tip
-lid_boss_male  = 8;                          // parent-side anchor for the hanging tab
-// Column-seam tabs, Y offset from the tile's front edge. Inset past the row
-// bosses (lid_boss_fem) plus half a tip, so a row pocket never meets a column pocket.
+lid_joint_len  = lid_t + lid_core_drop;      // 7.2: the full slab
+// Column-seam tabs, Y offset from the tile's front edge, clear of the row-seam pockets.
 lid_col_tab_dy = [28, 58.75, 89.5];
 
 // Row-seam tabs, X offset from the tile's left edge.
@@ -49,27 +46,18 @@ function lid_dt_boxes() = concat(
         [str("row seam Y=", y, " tab X=", x), x - dt_tip / 2, x + dt_tip / 2, y, y + dt_depth]]
 );
 
-// Capture-rib X blocks the row-seam tabs must miss (1 mm gap, checked below).
-// Press ribs are 4 mm centred; the side stay runs +X from its inner face.
+// Capture-rib X blocks the row-seam tabs must miss (1 mm gap, checked below). Ribs are 4 mm, centred.
 function lid_capture_x_blocks() = [
-    [cage_x + cage_cap_rib_in - 2,           cage_x + cage_cap_rib_in + 2],
-    [cage_x + cage_w / 2 - 2,                cage_x + cage_w / 2 + 2],
-    [cage_x + cage_w - cage_cap_rib_in - 2,  cage_x + cage_w - cage_cap_rib_in + 2],
-    [cage_x + cage_w + cage_pad_gap,         cage_x + cage_w + cage_pad_gap + 4]
+    for (x = [cage_x + cage_cap_rib_in, cage_x + cage_w / 2, cage_x + cage_w - cage_cap_rib_in])
+        [x - 2, x + 2]
 ];
 
-// --- Underside stiffeners (not the cage ribs) ------------------------------
-lid_rib_h     = 4.0;
-lid_rib_w     = 3.2;
-lid_rib_inset = 22;   // stops short of the joint bosses
-// X centre of the Y-running rib: between the capture ribs on c0/c1.
-function lid_stiff_cx(c) =
-    c == 0 ? 54 :
-    c == 1 ? 128 :
-    c == 2 ? (2 * grid_pitch_x + grid_pitch_x / 2) :
-             (3 * grid_pitch_x + grid_pitch_x / 2);
-
-assert(lid_joint_drop > 2, "lid dovetail needs a boss under the plate");
+// Every joint must sit in the full-thickness core, not the thin rim.
+module lid_assert_core() {
+    for (b = lid_dt_boxes())
+        assert(b[1] >= lid_inset && b[2] <= case_w - lid_inset && b[3] >= lid_inset && b[4] <= case_d - lid_inset,
+               str("lid ", b[0], " reaches the thin rim"));
+}
 
 module lid_assert_row_tabs() {
     for (c = [0 : 1])
@@ -81,22 +69,6 @@ module lid_assert_row_tabs() {
         }
 }
 
-// Boss under one tab. `role` "male" anchors the parent side of the neck;
-// "female" is the meat the pocket is cut from (protrude side of the neck).
-module lid_joint_boss(x, y, protrude, role) {
-    d = (role == "male") ? lid_boss_male : lid_boss_fem;
-    w = lid_boss_w;
-    if (protrude == "+x") {
-        x0 = (role == "male") ? x - d : x;
-        translate([x0, y - w / 2, -lid_joint_drop])
-            cube([d, w, lid_joint_drop]);
-    } else {
-        y0 = (role == "male") ? y - d : y;
-        translate([x - w / 2, y0, -lid_joint_drop])
-            cube([w, d, lid_joint_drop]);
-    }
-}
-
 module lid_joint(x, y, protrude, role) {
     translate([x, y, lid_t])
         if (role == "male")
@@ -105,92 +77,94 @@ module lid_joint(x, y, protrude, role) {
             dt_female_pocket(length = lid_joint_len, axis = "-z", protrude = protrude);
 }
 
-// One cage-capture rib: 4 mm wide, square ends, bottom cage_pad_h (or `drop`) below the plate, Y = cage_y .. cage_y+cage_d.
-// A 0.04 mm wafer ties it into THIS tile's plate only — the run past y_fuse
-// stays under the next row without biting that tile.
-module lid_capture_rib(x_left, drop, y_fuse) {
-    cap_rib_w = 4.0;
-    translate([x_left, cage_y, 0])
+// One cage-capture rib: 4 mm wide, square ends, bottom `drop` below the rim's underside, Y = cage_y .. cage_y+cage_d.
+module lid_capture_rib(x_left, drop) {
+    translate([x_left, cage_y, -drop])
+        cube([4.0, cage_d, drop]);
+}
+
+// --- Cage corner braces ------------------------------------------------------
+// One per corner of the frozen cage, hanging from the slab past the cage's top. The right corners
+// get an L (right face + front / rear face). On the left the wall is too close for a leg on the
+// cage's side, so those braces hold the front / rear face only, just inboard of the wall stays;
+// the wall's anti-tilt rib and the floor pockets stop leftward movement.
+
+// Leg in local coordinates: runs +X from 0 to len, holding face at Y = 0, body toward -Y.
+module lid_brace_leg(len) {
+    z0 = -(lid_seat_z - floor_t - cage_cap_top + cage_brace_lap);
+    rotate([90, 0, 90])
+        linear_extrude(height = len)
+            polygon([[0, 0], [0, z0 + 3], [-cage_brace_lead, z0], [-cage_brace_t, z0], [-cage_brace_t, 0]]);
+}
+
+// Outside gusset for one leg, centred at local X = xc.
+module lid_brace_gusset(xc) {
+    z0 = -(lid_seat_z - floor_t - cage_cap_top + cage_brace_lap);
+    translate([xc - cage_brace_t / 2, 0, 0])
         rotate([90, 0, 90])
-            linear_extrude(height = cap_rib_w)
-                translate([0, -drop]) square([cage_d, drop]);
-    y1 = min(cage_y + cage_d, y_fuse);
-    translate([x_left, cage_y, -0.02])
-        cube([cap_rib_w, max(y1 - cage_y, 0.01), 0.04]);
+            linear_extrude(height = cage_brace_t)
+                polygon([[-cage_brace_t + 0.5, 0], [-cage_brace_t - 8, 0], [-cage_brace_t - 8, -lid_core_drop],
+                         [-cage_brace_t, z0 + 2], [-cage_brace_t + 0.5, z0 + 2]]);
 }
 
-// Frozen cage interface, split across the two left-front tiles.
-// c0: inboard press ribs. c1: outer press rib, +X stay, and its gussets.
-module lid_cage_capture(c) {
+module lid_cage_brace(c, r) {
+    yf = (r == 0) ? cage_y - cage_brace_gap : cage_y + cage_d + cage_brace_gap;   // front / rear holding face
+    translate([0, yf, 0])
+        mirror([0, r, 0]) {
+            if (c == 0)
+                translate([cage_stay_x1 + cage_brace_gap, 0, 0]) {
+                    lid_brace_leg(cage_brace_l);
+                    lid_brace_gusset(cage_brace_l / 2);
+                }
+            else {
+                xr = cage_x + cage_w + cage_brace_gap;   // right holding face
+                translate([xr - cage_brace_l, 0, 0]) {
+                    lid_brace_leg(cage_brace_l + cage_brace_t);
+                    lid_brace_gusset(cage_brace_l / 2);
+                }
+                translate([xr, -cage_brace_t, 0])   // local +X -> +Y, body toward +X
+                    rotate([0, 0, 90]) {
+                        lid_brace_leg(cage_brace_l + cage_brace_t);
+                        lid_brace_gusset(cage_brace_t + cage_brace_l / 2);
+                    }
+            }
+        }
+}
+
+// Frozen cage interface, cut to this row's tile: press ribs over the cage's top, and a brace at its corner.
+module lid_cage_capture(c, r) {
     cap_rib_w = 4.0;
-    y_fuse = grid_pitch_y; // r0 / r1 seam; both callers are r0
-    if (c == 0) {
-        lid_capture_rib(cage_x + cage_cap_rib_in - cap_rib_w / 2, cage_pad_h, y_fuse);
-        lid_capture_rib(cage_x + cage_w / 2 - cap_rib_w / 2,       cage_pad_h, y_fuse);
-    } else if (c == 1) {
-        lid_capture_rib(cage_x + cage_w - cage_cap_rib_in - cap_rib_w / 2, cage_pad_h, y_fuse);
-        side_rib_h = cage_pad_h + 10.0;
-        side_rib_x = cage_x + cage_w + cage_pad_gap;
-        lid_capture_rib(side_rib_x, side_rib_h, y_fuse);
-        gusset_w = 12.0;
-        gusset_h = side_rib_h - 2.0;
-        rib_w = 3.2;
-        for (gy = [70, 166])
-            translate([side_rib_x + cap_rib_w - 0.5, gy + rib_w / 2, 0])
-                rotate([90, 0, 0])
-                    linear_extrude(height = rib_w)
-                        polygon([
-                            [0, 0],
-                            [gusset_w + 0.5, 0],
-                            [0.5, -gusset_h],
-                            [0, -gusset_h]
-                        ]);
+    intersection() {
+        translate([0, r * grid_pitch_y, -50])
+            cube([case_w, grid_pitch_y, 50 + lid_t]);
+        if (c == 0) {
+            lid_capture_rib(cage_x + cage_cap_rib_in - cap_rib_w / 2, cage_pad_h);
+            lid_capture_rib(cage_x + cage_w / 2 - cap_rib_w / 2,       cage_pad_h);
+        } else if (c == 1)
+            lid_capture_rib(cage_x + cage_w - cage_cap_rib_in - cap_rib_w / 2, cage_pad_h);
     }
+    if (c <= 1) lid_cage_brace(c, r);
 }
 
-// Clearance boxes around the capture ribs / stay / gussets (stiffener cut only).
-module lid_capture_keepout() {
-    // 2.5 mm closes the 4.3 mm gap between the c1 press rib and the side stay
-    // so a stiffener cannot leave a hair sliver between them.
-    m = 2.5;
-    cap_rib_w = 4.0;
-    ys = cage_y - m;
-    yd = cage_d + 2 * m;
-    for (cx = [cage_x + cage_cap_rib_in, cage_x + cage_w / 2,
-               cage_x + cage_w - cage_cap_rib_in])
-        translate([cx - cap_rib_w / 2 - m, ys, -cage_pad_h - m])
-            cube([cap_rib_w + 2 * m, yd, cage_pad_h + m + 0.2]);
-    side_rib_x = cage_x + cage_w + cage_pad_gap;
-    side_h = cage_pad_h + 10.0;
-    translate([side_rib_x - m, ys, -side_h - m])
-        cube([cap_rib_w + 2 * m, yd, side_h + m + 0.2]);
-    for (gy = [70, 166])
-        translate([side_rib_x - m, gy - 1.6 - m, -side_h - m])
-            cube([cap_rib_w + 12.0 + 2 * m, 3.2 + 2 * m, side_h + m + 0.2]);
-}
-
-// One short cross per tile, stopped inside the joint bosses.
-// Keepout splits any run that would cross a capture rib on the other row.
-module lid_stiffeners(c, r) {
+// Tile slab: thin rim over the walls, thicker core inside the lips.
+module lid_slab(c, r) {
     x0 = c * grid_pitch_x;
     y0 = r * grid_pitch_y;
-    dx = grid_pitch_x - 2 * lid_rib_inset;
-    dy = grid_pitch_y - 2 * lid_rib_inset;
-    difference() {
-        union() {
-            translate([lid_stiff_cx(c) - lid_rib_w / 2, y0 + lid_rib_inset, -lid_rib_h])
-                cube([lid_rib_w, dy, lid_rib_h]);
-            translate([x0 + lid_rib_inset, y0 + grid_pitch_y / 2 - lid_rib_w / 2, -lid_rib_h])
-                cube([dx, lid_rib_w, lid_rib_h]);
-        }
-        lid_capture_keepout();
-    }
+    translate([x0, y0, 0])
+        cube([grid_pitch_x, grid_pitch_y, lid_t]);
+    cx0 = max(x0, lid_inset);
+    cy0 = max(y0, lid_inset);
+    cx1 = min(x0 + grid_pitch_x, case_w - lid_inset);
+    cy1 = min(y0 + grid_pitch_y, case_d - lid_inset);
+    translate([cx0, cy0, -lid_core_drop])
+        cube([cx1 - cx0, cy1 - cy0, lid_core_drop + 0.5]);
 }
 
 // Column c, row r. Males on +X / +Y, females on −X / −Y.
 module lid_tile(c, r) {
     assert(c >= 0 && c < grid_nx && r >= 0 && r < grid_ny, "lid_tile index out of range");
     lid_assert_row_tabs();
+    lid_assert_core();
     x0 = c * grid_pitch_x;
     y0 = r * grid_pitch_y;
     x1 = x0 + grid_pitch_x;
@@ -198,31 +172,14 @@ module lid_tile(c, r) {
 
     difference() {
         union() {
-            translate([x0, y0, 0])
-                cube([grid_pitch_x, grid_pitch_y, lid_t]);
-
+            lid_slab(c, r);
             if (c < grid_nx - 1)
-                for (dy = lid_col_tab_dy) {
-                    lid_joint_boss(x1, y0 + dy, "+x", "male");
-                    lid_joint(x1, y0 + dy, "+x", "male");
-                }
-            if (r < grid_ny - 1)
-                for (dx = lid_row_tab_dx(c)) {
-                    lid_joint_boss(x0 + dx, y1, "+y", "male");
-                    lid_joint(x0 + dx, y1, "+y", "male");
-                }
-            // Female bosses are unioned here and opened by the pocket below.
-            if (c > 0)
                 for (dy = lid_col_tab_dy)
-                    lid_joint_boss(x0, y0 + dy, "+x", "female");
-            if (r > 0)
+                    lid_joint(x1, y0 + dy, "+x", "male");
+            if (r < grid_ny - 1)
                 for (dx = lid_row_tab_dx(c))
-                    lid_joint_boss(x0 + dx, y0, "+y", "female");
-
-            if (r == 0 && (c == 0 || c == 1))
-                lid_cage_capture(c);
-
-            lid_stiffeners(c, r);
+                    lid_joint(x0 + dx, y1, "+y", "male");
+            lid_cage_capture(c, r);
         }
 
         if (c > 0)
