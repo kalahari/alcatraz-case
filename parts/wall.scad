@@ -119,7 +119,7 @@ rear_seam_tabs = [
     [[16, 8], [28, 8], [138, 8], [156, 8]]  // X = 324, outside fan 2's bore
 ];
 // Side mid seams at Y = 117.5. Through-thickness joints stay in the plate.
-// Left stays sit at the cage ends, not on this seam; the anti-tilt rib is on
+// The left stay sits at the cage's rear end, not on this seam; the anti-tilt rib is on
 // the inner face, so the left pockets stop at wall_t.
 side_left_seam_tabs  = [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [164, 8]];
 side_right_seam_tabs = [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [164, 8]];
@@ -441,75 +441,30 @@ module rear_cuts(i) {
 }
 
 // =============================================================================
-// Left-wall cage stays, anti-tilt rib, vertical ribs
+// Left-wall cage stay (rear), anti-tilt rib
 // =============================================================================
 
-module cage_stay_xz(stay_w) {
-    polygon([
-        [-0.5,   cage_stay_z0],
-        [0,      cage_stay_z0],
-        [stay_w, cage_stay_z0 + stay_w],
-        [stay_w, cage_stay_z1],
-        [-0.5,   cage_stay_z1]
-    ]);
-}
-
-module cage_stays_and_tilt() {
-    stay_w = cage_stay_x1 - wall_t;
-    stay_front_y = cage_y - cage_stay_gap - cage_stay_t;
-    stay_rear_y  = cage_y + cage_d + cage_stay_gap;
-    for (g = [[stay_front_y, -1], [stay_rear_y + cage_stay_t, 1]]) {
-        gy = g[0];
-        s  = g[1];
-        y_far  = gy + s * stay_w;
-        y_back = gy - s * cage_stay_t;
-        ylo = min(y_far, y_back) - 0.01;
-        yhi = max(y_far, y_back) + 0.01;
-        intersection() {
-            translate([wall_t, yhi, 0])
-                rotate([90, 0, 0])
-                    linear_extrude(height = yhi - ylo)
-                        cage_stay_xz(stay_w);
-            translate([0, 0, cage_stay_z0 - 1])
-                linear_extrude(height = cage_stay_z1 - cage_stay_z0 + 2)
-                    polygon([
-                        [wall_t - 0.5,    y_far],
-                        [wall_t,          y_far],
-                        [wall_t + stay_w, gy],
-                        [wall_t + stay_w, y_back],
-                        [wall_t - 0.5,    y_back]
-                    ]);
-        }
-    }
-    tilt_w  = cage_x - cage_stay_gap - wall_t;
+// Rear stay only: the lid's corner braces hold the front, so the cage can drop straight in from above.
+module cage_stay_and_tilt() {
+    stay_w  = cage_stay_x1 - wall_t;
+    stay_y  = cage_y + cage_d + cage_stay_gap;   // holding face
+    stay_y1 = stay_y + cage_stay_t;
+    translate([wall_t - 0.5, stay_y, cage_stay_z0])
+        cube([stay_w + 0.5, cage_stay_t, cage_stay_z1 - cage_stay_z0]);
+    // Outside gusset at mid-height, like those on the lid's corner braces
+    translate([0, 0, (cage_stay_z0 + cage_stay_z1 - cage_brace_t) / 2])
+        linear_extrude(height = cage_brace_t)
+            polygon([
+                [wall_t - 0.5,        stay_y1 - 0.5],
+                [wall_t - 0.5,        stay_y1 + cage_brace_gus],
+                [wall_t,              stay_y1 + cage_brace_gus],
+                [wall_t + stay_w - 2, stay_y1],
+                [wall_t + stay_w - 2, stay_y1 - 0.5]
+            ]);
+    // Anti-tilt rib along the cage's left side
     tilt_z1 = floor_t + cage_base_z + cage_h;
-    tilt_z0 = tilt_z1 - cage_wall;
-    translate([wall_t, stay_rear_y + 0.01, 0])
-        rotate([90, 0, 0])
-            linear_extrude(height = stay_rear_y - (stay_front_y + cage_stay_t) + 0.02)
-                polygon([
-                    [-0.5,   tilt_z0 - tilt_w],
-                    [0,      tilt_z0 - tilt_w],
-                    [tilt_w, tilt_z0],
-                    [tilt_w, tilt_z1],
-                    [-0.5,   tilt_z1]
-                ]);
-}
-
-module left_wall_ribs(y0, y1) {
-    // Keep the Y=118 rib off the mid-seam so it cannot refill the female pocket.
-    seam_clear = wall_mid_depth + 0.5;
-    for (ry = [55, 118, 180]) {
-        ry0 = ry - 1.6;
-        ry1 = ry + 1.6;
-        c0 = max(ry0, y0,
-                 (y0 >= grid_pitch_y - 0.01) ? grid_pitch_y + seam_clear : -1e9);
-        c1 = min(ry1, y1,
-                 (y1 <= grid_pitch_y + 0.01) ? grid_pitch_y - seam_clear : 1e9);
-        if (c1 > c0)
-            translate([wall_t, c0, wall_z0])
-                cube([side_rib_d, c1 - c0, inner_h - 14]);
-    }
+    translate([wall_t - 0.5, cage_y - cage_stay_gap, tilt_z1 - cage_wall])
+        cube([cage_x - cage_stay_gap - wall_t + 0.5, stay_y - (cage_y - cage_stay_gap), cage_wall]);
 }
 
 module clip_y(y0, y1) {
@@ -583,8 +538,7 @@ module wall_left(r) {
             wall_top_lip_side("left", y0, y1);
             if (r == 1) side_mid_males("left");
             wall_feet_along_y(side_foot_centers(r), 0, "+x");
-            clip_y(y0, y1) cage_stays_and_tilt();
-            left_wall_ribs(y0, y1);
+            clip_y(y0, y1) cage_stay_and_tilt();
             if (r == 0) corner_males("left", false);
             if (r == 1) corner_males("left", true);
         }

@@ -241,6 +241,7 @@ module base_wall_females(c, r) {
 module cage_floor_pockets(c, r) {
     foot_s = 12.0;
     pkt_c  = 0.3;
+    pkt_cr = 0.5;   // right side: a little more, so the four pockets cannot bind on foot spacing
     pkt_w  = 2.4;
     pkt_h  = cage_lift - 0.3;
     pkt_gus_run = 5.0;
@@ -250,17 +251,18 @@ module cage_floor_pockets(c, r) {
         if (in_tile(c, r, fx + foot_s / 2, fy + foot_s / 2)) {
             difference() {
                 translate([fx - pkt_c - pkt_w, fy - pkt_c - pkt_w, floor_t])
-                    cube([foot_s + 2 * (pkt_c + pkt_w),
+                    cube([foot_s + pkt_c + pkt_cr + 2 * pkt_w,
                           foot_s + (is_front ? (pkt_c + pkt_w) : 2 * (pkt_c + pkt_w)),
                           pkt_h]);
                 translate([fx - pkt_c, fy - pkt_c, floor_t - 0.5])
-                    cube([foot_s + 2 * pkt_c + pkt_w + 1.0,
+                    cube([foot_s + pkt_c + pkt_cr,
                           foot_s + (is_front ? (pkt_c + pkt_w + 1.0) : 2 * pkt_c),
                           pkt_h + 1.5]);
             }
             pkt_o = pkt_c + pkt_w;
             gussets = concat(
                 [[fx - pkt_o, fy + foot_s / 2, 180],
+                 [fx + foot_s + pkt_cr + pkt_w, fy + foot_s / 2, 0],
                  [fx + foot_s / 2, fy - pkt_o, 270]],
                 is_front ? [] : [[fx + foot_s / 2, fy + foot_s + pkt_o, 90]]);
             for (g = gussets)

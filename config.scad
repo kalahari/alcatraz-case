@@ -109,25 +109,24 @@ cage_guide_w = 2.0;                                                   // Interna
 cage_w       = hdd_count * sled_pitch + 2 * cage_wall + cage_guide_w; // 146.4 mm (+1 spacer on right wall)
 cage_d      = 158.0;   // Depth of HDD cage
 cage_h      = sled_outer_h + sled_clear_z + cage_wall; // 111.6 mm (bay clear height = sled + 0.4 mm, plus top plate)
-side_rib_d  = 6.0;                                    // Left-wall vertical stiffening rib depth (X)
-cage_x      = wall_t + side_rib_d + 1.0;              // 10.2 mm: 1 mm clear of the left-wall ribs
+cage_x      = wall_t + 7.0;                           // 10.2 mm. Fixed by the printed cage's fit with the base, door and lid; don't move it
 cage_lift   = 21.0;                                   // Cage base height above the chassis floor: centres the sleds vertically in the door opening (and clears the 10 mm ITX standoffs)
 cage_base_z = cage_lift + cage_wall;                  // Z of the drive-bay floor inside the cage
 cage_pad_h  = 7.0;                                    // Lid capture pads (shortened; raises capture plate / shortens cage stack)
 cage_cap_rib_in = 6.0;                               // Left/right lid capture rib centres, in from the cage side edges
 cage_pad_gap = 0.3;                                   // Clearance between pad bottoms and the cage capture plate
 cage_cap_top = lid_seat_z - cage_pad_h - cage_pad_gap - floor_t; // Cage capture plate top (local)
-cage_brace_gap = 0.3;                                 // Lid corner braces to the cage's outer faces (and to the wall stays)
+cage_brace_gap = 0.3;                                 // Lid corner braces to the cage's outer faces (and to the wall stay)
 cage_brace_t   = 3.2;                                 // Brace leg thickness
 cage_brace_l   = 14.0;                                // Brace leg length along each cage face
+cage_brace_gus = 8.0;                                 // Gusset reach out from a brace leg (also the left-wall stay); gussets are cage_brace_t thick
 cage_brace_lap = 10.0;                                // How far the braces reach down past the cage's top
 cage_brace_lead = 1.5;                                // Lead-in: inner faces flare out this much over the last 3 mm
 cage_stay_gap = 0.2;                                  // Clearance between the wall stays and the cage ends
 cage_stay_t   = 2.4;                                  // Stay thickness (Y; 3 × 0.8 mm lines)
 cage_stay_x1  = cage_x + 4.5;                         // Stays run from the left wall to this X (overlap cage top)
-// Stay bottom bevel meets the wall here: low enough that the 45° bevel passes cage_stay_gap above the
-// front-left top corner of the cage's top catch bar (X = cage_x, Z = top of the drive bays)
-cage_stay_z0  = floor_t + cage_base_z + cage_h - (cage_x - wall_t) + cage_stay_gap; // 132.6
+// Rear stay on the left wall, from just above the drive bays to the top of the cage
+cage_stay_z0  = floor_t + cage_base_z + cage_h + cage_stay_gap; // 139.6
 cage_stay_z1  = floor_t + cage_cap_top;               // Stay top Z (abs, 159.5): level with the cage capture plate top
 cage_recess = 30.0;    // Recessed behind front door for SATA data + power plugs
 cage_y      = wall_t + cage_recess;                   // 33.2 mm from front wall
@@ -165,21 +164,18 @@ function shelf_slot_cx(g, k) = shelf_x0 + (g == 0 ? shelf_slot_x0 + k * shelf_sl
 function shelf_slot_cy(r) = shelf_y0 + shelf_slot_y0[r] + shelf_slot_l / 2;
 
 // Case floor M4 heat-set insert bosses for bolting the case down from under the shelf.
-// Each entry is [group, slot k, row, dy]: X is centered on that shelf slot (+/-1.55 mm play in its 7.5 mm width),
-// Y on the middle of its row plus dy (the shelf slot is 39 mm long). Six positions: four corners plus two rear
-// centre; none under the ITX board. Front-left is moved 12 mm back so the 45-deg rear bevel of the HDD cage's
-// front-left foot clears it (2.1 mm at the boss top) as the cage slides in from the right; its base flare joins the y = 65 floor rib.
+// Each entry is [group, slot k, row]: X is centered on that shelf slot (+/-1.55 mm play in its 7.5 mm width),
+// Y on the middle of its row (the shelf slot is 39 mm long). Six positions: four corners plus two rear
+// centre; none under the ITX board.
 // Inserts are pressed in from inside the case, so screw tension pulls them against the boss, not out of it.
-cage_slide_d = 40.0;  // How far right of its seat the HDD cage is lowered before sliding left into its floor pockets
-                      // (its feet and base plate are swept over this by check_interference.sh's cage_slide check)
 shelf_insert_d     = 5.3;   // M4 heat-set insert hole for 5.5 mm OD x 8 mm inserts (adjust to your insert's spec);
                             // 10 mm inserts would need shelf_insert_h = 10, which raises the bosses 2 mm
 shelf_insert_h     = 8.0;   // Insert length
 shelf_insert_boss_d = 11.0; // Boss diameter
 shelf_insert_boss_z = shelf_insert_h + 2.0;  // Boss top above the case bottom (10 mm; 6.4 mm above the floor)
-shelf_inserts = [[0, 1, 0, 12], [1, 7, 0, 0],
-                 [0, 1, 2, 0], [0, 8, 2, 0], [1, 0, 2, 0], [1, 3, 2, 0]];  // rear-right is off the PSU footprint
-function shelf_insert_pos(s) = [shelf_slot_cx(s[0], s[1]), shelf_slot_cy(s[2]) + s[3]];
+shelf_inserts = [[0, 1, 0], [1, 7, 0],
+                 [0, 1, 2], [0, 8, 2], [1, 0, 2], [1, 3, 2]];  // rear-right is off the PSU footprint
+function shelf_insert_pos(s) = [shelf_slot_cx(s[0], s[1]), shelf_slot_cy(s[2])];
 
 // --- Front Drive Door: stepped hook retention (option 1: fixed inside hooks) ---
 // The door's side edges carry three 25 mm hook segments each. A hook head sits inside the case behind a
@@ -230,7 +226,7 @@ itx_holes = [
     [163.83, 165.10]   // J (rear-right)
 ];
 // Front-right cage foot is set back (+Y) by this amount so it passes behind ITX standoff C (9 mm OD, 0.5 mm
-// clearance) while the cage slides in from the right
+// clearance). Set for the original slide-in installation; fixed by the printed cage
 cage_fr_dy = (itx_y + itx_holes[0][1] + 4.5 + 0.5) - cage_y;
 
 // Standard ATX/Mini-ITX rear I/O aperture, placed per ATX Specification 2.03 Figures 3 and 4 so a standard

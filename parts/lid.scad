@@ -86,7 +86,7 @@ module lid_capture_rib(x_left, drop) {
 // --- Cage corner braces ------------------------------------------------------
 // One per corner of the frozen cage, hanging from the slab past the cage's top. The right corners
 // get an L (right face + front / rear face). On the left the wall is too close for a leg on the
-// cage's side, so those braces hold the front / rear face only, just inboard of the wall stays;
+// cage's side, so those braces hold the front / rear face only (the wall also has a stay at the rear);
 // the wall's anti-tilt rib and the floor pockets stop leftward movement.
 
 // Leg in local coordinates: runs +X from 0 to len, holding face at Y = 0, body toward -Y.
@@ -103,7 +103,7 @@ module lid_brace_gusset(xc) {
     translate([xc - cage_brace_t / 2, 0, 0])
         rotate([90, 0, 90])
             linear_extrude(height = cage_brace_t)
-                polygon([[-cage_brace_t + 0.5, 0], [-cage_brace_t - 8, 0], [-cage_brace_t - 8, -lid_core_drop],
+                polygon([[-cage_brace_t + 0.5, 0], [-cage_brace_t - cage_brace_gus, 0], [-cage_brace_t - cage_brace_gus, -lid_core_drop],
                          [-cage_brace_t, z0 + 2], [-cage_brace_t + 0.5, z0 + 2]]);
 }
 
@@ -112,7 +112,8 @@ module lid_cage_brace(c, r) {
     translate([0, yf, 0])
         mirror([0, r, 0]) {
             if (c == 0)
-                translate([cage_stay_x1 + cage_brace_gap, 0, 0]) {
+                // Front: right at the cage corner. Rear: just inboard of the left wall's stay.
+                translate([r == 0 ? cage_x : cage_stay_x1 + cage_brace_gap, 0, 0]) {
                     lid_brace_leg(cage_brace_l);
                     lid_brace_gusset(cage_brace_l / 2);
                 }

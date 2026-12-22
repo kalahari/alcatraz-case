@@ -5,8 +5,8 @@
 # sweepN:chassis checks that drive sled N (with its drive) can be pulled straight out along -Y
 # through the front wall without hitting it (door removed). door_entry is the door raised to its
 # push-in entry position, hooks passing through the front-wall notches. shelf is the VEVOR rack shelf
-# reference model the case sits on. bosses are the floor M4 insert bosses. cage_slide is the HDD cage's
-# feet and base plate swept left from cage_slide_d right of the seat into the floor pockets.
+# reference model the case sits on. bosses are the floor M4 insert bosses. cage_drop is the whole HDD cage
+# stepped along its straight drop from above the walls; the PSU, ITX board and serial adapter may already be in.
 set -uo pipefail
 
 OPENSCAD="/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
@@ -24,7 +24,7 @@ serial:chassis serial:lid serial:itx serial:psu shelf:serial
 fans:chassis fans:lid lid:chassis
 sweep0:chassis sweep1:chassis sweep2:chassis sweep3:chassis
 shelf:chassis shelf:lid shelf:door shelf:door_entry shelf:sleds shelf:hdds
-cage_slide:chassis bosses:cage bosses:itx bosses:psu bosses:fans bosses:sleds bosses:hdds"
+cage_drop:chassis cage_drop:psu cage_drop:itx cage_drop:serial bosses:cage bosses:itx bosses:psu bosses:fans bosses:sleds bosses:hdds"
 
 LID_LIFTS="0.5 2 5 8 12 16"
 

@@ -23,8 +23,8 @@
 
 | Feature | New part | Overlap / frozen |
 |---------|----------|------------------|
-| HDD cage floor pockets + gussets | `base_c0_r0` (FL+FR front); `base_c0_r1` / `base_c1_r1` (rear feet at Y≈179–185) | Frozen cage feet |
-| Cage wall stays + gussets | `wall_left_0` | ~85 mm into `wall_left_1` |
+| HDD cage floor pockets + gussets | `base_c0_r0` (FL); `base_c1_r0` (FR); `base_c0_r1` / `base_c1_r1` (rear feet at Y≈179–191) | Frozen cage feet |
+| Cage rear wall stay + gusset | `wall_left_1` | — |
 | Cage anti-tilt rib | `wall_left_0` | ~75 mm into `wall_left_1` |
 | Shelf M4 bosses (6×) | FL→`base_c0_r0`; FR→`base_c3_r0`; rear→`base_c0_r1`…`base_c3_r1` | — |
 | ITX M3 standoffs | `base_c2_r0` (centroid) | spans into c1/c3/r1 |
@@ -32,7 +32,6 @@
 | Door hook lugs | `wall_front_0`, `wall_front_1` | — |
 | Wall-top lips | Every `wall_*_*` | Clear of the frozen cage's drop-in path; PSU goes in before the walls |
 | Floor stiffening ribs Y=65/130/195 | `base_c1_r0`, `base_c2_r0`, `base_c2_r1` | long X span |
-| Left wall vertical ribs Y=55/118/180 | `wall_left_0` (55,118); `wall_left_1` (180) | — |
 | FT232H serial mount + inserts | `base_c3_r0` | mates `wall_front_3` USB |
 
 ## Front wall cutouts

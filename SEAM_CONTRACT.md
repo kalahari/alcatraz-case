@@ -23,7 +23,7 @@ Seams: front `0|1`, `1|2`, `2|3` at `X = grid_seam_xs`; rear same; left `0|1` an
 | **Z bands** | `front_seam_tabs`, `rear_seam_tabs`, `side_left_seam_tabs`, `side_right_seam_tabs` | Front/rear lists unchanged; both side lists now run the full wall height |
 | **Depth / pad** | Inward pad `wall_pad_reach() ≈ 21.3` (default); left compact ≈ `8.5` | Through-thickness: `wall_mid_depth = wall_t − 2×wall_mid_skin` (1.6). **No** inward pads |
 | **Through-thickness** | Tip wider than `wall_t` → pad into interior | Depth ≤ `wall_t` minus ~0.8 mm skins on each face |
-| **Left clearance** | Compact section; pad ≤ `cage_x − 0.3` | Through-thickness mid-seam stays in the wall; cage stays sit at the cage ends, so the tab row runs the full height. Left pockets use `end_clear = 0` so they do not cut the anti-tilt rib |
+| **Left clearance** | Compact section; pad ≤ `cage_x − 0.3` | Through-thickness mid-seam stays in the wall; the cage stay sits at the cage's rear end, so the tab row runs the full height. Left pockets use `end_clear = 0` so they do not cut the anti-tilt rib |
 | **Right clearance** | Only tab above PSU (`side_right_seam_tabs`) | Through-thickness mid-seam stays in the wall; PSU is 2 mm inboard, so the tab row runs the full height |
 
 ### After: axis / protrude (mid-seam)
