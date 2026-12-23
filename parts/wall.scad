@@ -1,8 +1,8 @@
 // =============================================================================
-// Alcatraz grid walls — 12 outer-face-down panels
+// Alcatraz grid walls — 10 outer-face-down panels
 //
-//   wall_front(0..3)  X bands [0,108) [108,216) [216,324) [324,432)
-//   wall_rear (0..3)  same X bands, at Y = case_d
+//   wall_front(0..2)  X bands [0,153.9) [153.9,332) [332,432], split at wall_front_seam_xs
+//   wall_rear (0..2)  X bands [0,181.7) [181.7,342) [342,432], split at wall_rear_seam_xs, at Y = case_d
 //   wall_left (0..1)  Y bands [0,117.5) [117.5,235), at X = 0; plate stops at the front/rear inner faces
 //   wall_right(0..1)  same Y bands, at X = case_w; plate stops at the front/rear inner faces
 //
@@ -28,10 +28,10 @@
 //
 // Bottom males: dt_male_tab, axis="-z", length=base_t, depth=wall_foot_depth
 // (≤ wall_t). Neck on OUTER face; tip at/near the inner face. Centers:
-// wall_front_foot_xs / wall_side_foot_ys. Base females must match depth.
+// wall_front_foot_xs / wall_rear_foot_xs / wall_side_foot_ys. Base females must match depth.
 //
 // Lid: drops straight down onto the wall tops; outer faces stay solid.
-// show = "frame" | "front0".."front3" | "rear0".."rear3" | "left0"|"left1"
+// show = "frame" | "front0".."front2" | "rear0".."rear2" | "left0"|"left1"
 //      | "right0"|"right1"
 // =============================================================================
 
@@ -45,8 +45,11 @@ wall_z0 = base_t;
 wall_z1 = lid_seat_z;
 wall_h  = wall_z1 - wall_z0;
 
-function wall_x0(i) = i * grid_pitch_x;
-function wall_x1(i) = (i + 1) * grid_pitch_x;
+// Front and rear panels have their own seams, off the base grid
+function front_x0(i) = i == 0 ? 0 : wall_front_seam_xs[i - 1];
+function front_x1(i) = i == len(wall_front_seam_xs) ? case_w : wall_front_seam_xs[i];
+function rear_x0(i) = i == 0 ? 0 : wall_rear_seam_xs[i - 1];
+function rear_x1(i) = i == len(wall_rear_seam_xs) ? case_w : wall_rear_seam_xs[i];
 function wall_y0(r) = r * grid_pitch_y;
 function wall_y1(r) = (r + 1) * grid_pitch_y;
 
@@ -85,7 +88,6 @@ assert(wall_t <= sled_open_x0 - door_lug_w,
        "front-left corner sockets must clear the door lug");
 
 // --- Copied chassis feature placement (world frame) ------------------------
-rear_fan1_cx = cage_x + cage_w / 2;
 rear_fan_cz  = floor_t + inner_h / 2;
 
 zip_ctr_z   = [72, 139];
@@ -110,14 +112,12 @@ pwr_btn_z = zip_ctr_z[1] - zip_z_lo - pwr_btn_nut_clear - pwr_btn_nut_d / 2;
 // Placed only in solid bands: door, I/O, vents, fans, button and zip anchors
 // punch the seam, so a full-height tail cannot live there.
 front_seam_tabs = [
-    [[159.0, 4.5]],                         // X = 108, above the door (the sill is too short; the base holds it)
-    [[73, 8], [142, 8], [156, 8]],          // X = 216, between I/O and vent, and above
-    [[87, 6], [103, 7], [155, 8]]           // X = 324, clear of aperture, zip, LED, button
+    [[162.8, 7]],                           // X = 153.9, above the door opening (the sill is too short; the base holds it)
+    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [162, 8]]   // X = 332, solid from floor to lip
 ];
 rear_seam_tabs = [
-    [[17, 8], [28, 8], [148, 8], [160, 8]], // X = 108, outside fan 1's bore
-    [[30, 8], [60, 8], [90, 8], [120, 8], [150, 8]], // X = 216, beside fan 2
-    [[17, 8], [28, 8], [138, 8], [156, 8]]  // X = 324, outside fan 2's bore
+    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [162, 8]],  // X = 181.7, between the fans
+    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [162, 8]]   // X = 342, between fan 2 and the PSU
 ];
 for (seam = concat(front_seam_tabs, rear_seam_tabs), t = seam)
     assert(t[0] - t[1] >= wall_z0 + 0.5 && t[0] <= wall_z1 - 0.5, "front/rear mid-seam tab breaks the wall edge");
@@ -279,25 +279,25 @@ module wall_mid_joint(seam, z_top, tip, male, seam_axis, inward, end_clear = dt_
 module front_mid_males(i) {
     if (i > 0)
         for (t = front_seam_tabs[i - 1])
-            wall_mid_joint(wall_x0(i), t[0], t[1], true, "x", "front");
+            wall_mid_joint(front_x0(i), t[0], t[1], true, "x", "front");
 }
 
 module front_mid_females(i) {
-    if (i < 3)
+    if (i < len(wall_front_seam_xs))
         for (t = front_seam_tabs[i])
-            wall_mid_joint(wall_x1(i), t[0], t[1], false, "x", "front");
+            wall_mid_joint(front_x1(i), t[0], t[1], false, "x", "front");
 }
 
 module rear_mid_males(i) {
     if (i > 0)
         for (t = rear_seam_tabs[i - 1])
-            wall_mid_joint(wall_x0(i), t[0], t[1], true, "x", "rear");
+            wall_mid_joint(rear_x0(i), t[0], t[1], true, "x", "rear");
 }
 
 module rear_mid_females(i) {
-    if (i < 3)
+    if (i < len(wall_rear_seam_xs))
         for (t = rear_seam_tabs[i])
-            wall_mid_joint(wall_x1(i), t[0], t[1], false, "x", "rear");
+            wall_mid_joint(rear_x1(i), t[0], t[1], false, "x", "rear");
 }
 
 module side_mid_males(inward) {
@@ -378,8 +378,8 @@ module front_zip_anchors() {
 function overlaps(a0, a1, b0, b1) = (a1 > b0) && (a0 < b1);
 
 module front_cuts(i) {
-    x0 = wall_x0(i);
-    x1 = wall_x1(i);
+    x0 = front_x0(i);
+    x1 = front_x1(i);
     notch_w = door_lug_w + door_stem_t + door_tol;
     if (overlaps(sled_open_x0 - door_lug_w, sled_open_x1 + door_lug_w, x0, x1)) {
         for (lz = door_seg_local)
@@ -425,8 +425,8 @@ module front_cuts(i) {
 }
 
 module rear_cuts(i) {
-    x0 = wall_x0(i);
-    x1 = wall_x1(i);
+    x0 = rear_x0(i);
+    x1 = rear_x1(i);
     if (overlaps(rear_fan1_cx - fan_size / 2, rear_fan1_cx + fan_size / 2, x0, x1))
         translate([rear_fan1_cx, case_d - wall_t / 2, rear_fan_cz])
             rotate([90, 0, 0])
@@ -482,12 +482,12 @@ module clip_y(y0, y1) {
 // =============================================================================
 
 function front_foot_centers(i) = wall_front_foot_xs[i];
-function rear_foot_centers(i) = wall_front_foot_xs[i];
+function rear_foot_centers(i) = wall_rear_foot_xs[i];
 function side_foot_centers(r) = wall_side_foot_ys[r];
 
 module wall_front(i) {
-    x0 = wall_x0(i);
-    x1 = wall_x1(i);
+    x0 = front_x0(i);
+    x1 = front_x1(i);
     difference() {
         union() {
             wall_plate_x(x0, x1);
@@ -507,15 +507,15 @@ module wall_front(i) {
         }
         front_mid_females(i);
         if (i == 0) corner_females("left", false);
-        if (i == 3) corner_females("right", false);
+        if (i == len(wall_front_seam_xs)) corner_females("right", false);
         front_cuts(i);
         clip_outside_case();
     }
 }
 
 module wall_rear(i) {
-    x0 = wall_x0(i);
-    x1 = wall_x1(i);
+    x0 = rear_x0(i);
+    x1 = rear_x1(i);
     difference() {
         union() {
             wall_plate_rear(x0, x1);
@@ -525,7 +525,7 @@ module wall_rear(i) {
         }
         rear_mid_females(i);
         if (i == 0) corner_females("left", true);
-        if (i == 3) corner_females("right", true);
+        if (i == len(wall_rear_seam_xs)) corner_females("right", true);
         rear_cuts(i);
         clip_outside_case();
     }
@@ -572,11 +572,11 @@ function wall_dt_boxes(side) =
     let(
         along_x = side == "front" || side == "rear",
         u1 = along_x ? case_w : case_d,
-        seams = along_x ? grid_seam_xs : grid_seam_ys,
+        seams = side == "front" ? wall_front_seam_xs : along_x ? wall_rear_seam_xs : grid_seam_ys,
         tabs = side == "front" ? front_seam_tabs :
                side == "rear"  ? rear_seam_tabs :
                side == "left"  ? [side_left_seam_tabs] : [side_right_seam_tabs],
-        feet = along_x ? wall_front_foot_xs : wall_side_foot_ys
+        feet = side == "front" ? wall_front_foot_xs : along_x ? wall_rear_foot_xs : wall_side_foot_ys
     )
     concat(
         [for (i = [0 : len(seams) - 1], t = tabs[i])
@@ -588,9 +588,9 @@ function wall_dt_boxes(side) =
     );
 
 module wall_frame() {
-    for (i = [0 : 3]) {
-        color(["#5f7f90", "#7494a6", "#89a9bb", "#9ebed0"][i]) wall_front(i);
-        color(["#6a6248", "#7c7356", "#8e8464", "#a09572"][i]) wall_rear(i);
+    for (i = [0 : 2]) {
+        color(["#5f7f90", "#7494a6", "#9ebed0"][i]) wall_front(i);
+        color(["#6a6248", "#7c7356", "#a09572"][i]) wall_rear(i);
     }
     for (r = [0 : 1]) {
         color(["#4d6b4d", "#6a8a6a"][r]) wall_left(r);
@@ -601,7 +601,6 @@ module wall_frame() {
 echo(str("feet front0 ", front_foot_centers(0)));
 echo(str("feet front1 ", front_foot_centers(1)));
 echo(str("feet front2 ", front_foot_centers(2)));
-echo(str("feet front3 ", front_foot_centers(3)));
 echo(str("feet side0 ", side_foot_centers(0)));
 echo(str("feet side1 ", side_foot_centers(1)));
 echo(str("foot depth ", wall_foot_depth, " mid depth ", wall_mid_depth,
@@ -613,11 +612,9 @@ if (show == "frame") wall_frame();
 else if (show == "front0") wall_front(0);
 else if (show == "front1") wall_front(1);
 else if (show == "front2") wall_front(2);
-else if (show == "front3") wall_front(3);
 else if (show == "rear0") wall_rear(0);
 else if (show == "rear1") wall_rear(1);
 else if (show == "rear2") wall_rear(2);
-else if (show == "rear3") wall_rear(3);
 else if (show == "left0") wall_left(0);
 else if (show == "left1") wall_left(1);
 else if (show == "right0") wall_right(0);

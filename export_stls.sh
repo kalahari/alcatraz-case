@@ -27,7 +27,7 @@ for c in 0 1 2 3; do
     export_part "lid_c${c}_r${r}"  "lid_c${c}_r${r}.stl"
   done
 done
-for i in 0 1 2 3; do
+for i in 0 1 2; do
   export_part "wall_front_${i}" "wall_front_${i}.stl"
   export_part "wall_rear_${i}"  "wall_rear_${i}.stl"
 done

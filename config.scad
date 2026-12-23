@@ -66,13 +66,18 @@ wall_top_lip_gap = 0.2;        // Side-wall lips stop this far short of the fron
 wall_foot_depth = wall_t; // 3.2
 assert(wall_foot_depth <= wall_t, "wall foot tip must not enter the interior floor");
 // Packed along each panel edge. Explicit lists so base.scad and wall.scad cannot drift.
-// Front c3 skips the FT232H plate (X≈334.6–337). Side feet stay under wall_t, so
+// Front and rear: one list per panel, clear of the panel seams (wall_front_seam_xs / wall_rear_seam_xs)
+// and the base seams, spaced so the tabs and the notches between them are similar widths. Side feet stay under wall_t, so
 // each half can take four tabs on a 24 mm pitch, mirrored about Y = 117.5.
 wall_front_foot_xs = [
-    [22.5, 46.5, 70.5, 94.5],
-    [126, 150, 174, 198],
-    [234, 258, 282, 306],
-    [348, 370, 392, 414]
+    [22.5, 46.5, 70.5, 94.5, 119.5, 143],
+    [172, 198, 234, 260, 286, 312],
+    [352, 382, 412]
+];
+wall_rear_foot_xs = [
+    [22.5, 46.5, 70.5, 94.5, 122, 146, 170],
+    [199, 231, 258, 285, 312],
+    [358, 386, 414]
 ];
 wall_side_foot_ys = [
     [24, 48, 72, 96],
@@ -183,6 +188,9 @@ function shelf_insert_pos(s) = [shelf_slot_cx(s[0], s[1]), shelf_slot_cy(s[2])];
 // in through a notch in the wall, then lowered so each head sits behind its lug. The door foot rests on the sill.
 sled_open_x0   = cage_x + cage_wall - 0.5;                    // Sled opening left edge (world X, 12.9)
 sled_open_x1   = sled_open_x0 + (cage_w - 2 * cage_wall + 1.0); // Sled opening right edge (world X, 153.9)
+// Front wall panel seams: the first runs up the right side of the sled opening, the second passes between the
+// power button's nut and the serial port. They don't follow the base grid.
+wall_front_seam_xs = [sled_open_x1, 332.0];
 sled_open_z0   = 10.0;                                        // Sled opening bottom (world Z); door clears the shelf lip
 assert(sled_open_z0 >= shelf_lip_h + 1.0, "door bottom must clear the rack shelf front lip");
 sled_open_z1   = 2 * (floor_t + cage_base_z + sled_outer_h / 2) - sled_open_z0; // Sled opening top (world Z, 153.6): centred on the sleds
@@ -278,7 +286,11 @@ fan_hole_spacing = 105.0;
 case_vent_hole_d = 5.9;    // Chassis vents & fan grilles: 5.9 mm holes on the 7.5 mm hex lattice leave 1.6 mm webs (2 × 0.8 mm lines)
 fan_thickness    = 25.0;
 fan_bore_d       = 116.0;
+rear_fan1_cx     = cage_x + cage_w / 2;  // Left rear fan, behind the HDD cage (83.4)
 rear_fan2_cx     = 280.0;  // Right rear fan: frame x 220..340, 0.8 mm clear of the PSU
+// Rear wall panel seams: halfway between the fans (181.7), and between the right fan's vent holes (end at X=338)
+// and the PSU's screw holes (start at X=344.9). They don't follow the base grid.
+wall_rear_seam_xs = [(rear_fan1_cx + rear_fan2_cx) / 2, 342.0];
 fan_zip_off      = 14.0;   // Extra zip-tie holes: 14 mm beyond the top/bottom M4 rows (outside the 120 mm frame edge)
 
 // --- Front Panel Controls ---

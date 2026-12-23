@@ -1,6 +1,6 @@
 # Grid joint MODULE API (phase 1)
 
-Seams: `grid_seam_xs = [108, 216, 324]`, `grid_seam_ys = [117.5]`.
+Seams: `grid_seam_xs = [108, 216, 324]`, `grid_seam_ys = [117.5]`. Front wall panels: `wall_front_seam_xs = [153.9, 332]`; rear: `wall_rear_seam_xs = [181.7, 342]`.
 Seated section: `dt_neck` / `dt_tip` / `dt_depth`. `dt_keystone` (0.15) per side at leading end only.
 No stops on new joints.
 
@@ -24,10 +24,10 @@ Placement:
 
 Ground truth: `parts/wall.scad` header, `wall_mid_joint`, corner joints, feet; matching base pockets in `parts/base.scad`. Walls print **outer-face-down**; seated bottoms hang into the base. Frozen: cage/sled @ `a9ea4b1`, `cage_x = 10.2` unchanged.
 
-**1) Flat mid-seams** (`front_0|1` … `front_2|3`, rear same X splits, `left_0|1`, `right_0|1`):
+**1) Flat mid-seams** (`front_0|1`, `front_1|2` at `wall_front_seam_xs`; `rear_0|1`, `rear_1|2` at `wall_rear_seam_xs`; `left_0|1`, `right_0|1`):
 - Insertion `axis` = **wall normal** through the plate (`length = wall_mid_len = wall_t`): front `"+y"` from `Y=0`, rear `"-y"` from `Y=case_d`, left `"+x"` from `X=0`, right `"-x"` from `X=case_w`.
 - `protrude` = **across the seam** toward the lower-index panel (e.g. front `protrude="-x"`), with `depth = wall_mid_depth` (`wall_t − 2×wall_mid_skin`). Do **not** set both `axis` and `protrude` to the wall normal.
-- Male on the **higher-index** panel. The front `X = 108` seam has a tab only above the door (the `2.4 mm` sill is too short for one; the base holds the panels there); `side_left_seam_tabs` and `side_right_seam_tabs` now run the full wall height.
+- Male on the **higher-index** panel. The front `X = 153.9` seam has a tab only above the door (the `2.4 mm` sill is too short for one; the base holds the panels there); `side_left_seam_tabs` and `side_right_seam_tabs` now run the full wall height.
 - Through-thickness only — **no** inward pads. Left clears frozen `cage_x = 10.2`; left mid-seam pockets use `end_clear = 0` so they stop at the inner face. Right mid-seam stays in the plate, clear of the PSU.
 
 **2) Corners** (front/rear × left/right) — side males into front/rear sockets:
@@ -38,5 +38,5 @@ Ground truth: `parts/wall.scad` header, `wall_mid_joint`, corner joints, feet; m
 
 **3) Wall → base feet:**
 - `dt_male_tab`, `axis="-z"`, `length=base_t`, `depth=wall_foot_depth` (**≤ `wall_t`**). Neck on the **outer** face; tip at/near the inner face — no interior-floor bite past the inner wall face.
-- Press the assembled wall frame into the base on **`axis="-z"`**. Centres: `wall_front_foot_xs` / `wall_side_foot_ys`. Each side half uses four centres on a `24 mm` pitch.
+- Press the assembled wall frame into the base on **`axis="-z"`**. Centres: `wall_front_foot_xs` / `wall_rear_foot_xs` / `wall_side_foot_ys`. Each side half uses four centres on a `24 mm` pitch.
 - Base perimeter females (`wall_pocket`) match `wall_foot_depth` exactly.

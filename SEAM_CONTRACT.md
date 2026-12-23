@@ -10,7 +10,7 @@ Shared section params remain `dt_neck` / `dt_tip` / `dt_depth` / `dt_keystone` /
 
 ## 1. Flat mid-seams
 
-Seams: front `0|1`, `1|2`, `2|3` at `X = grid_seam_xs`; rear same; left `0|1` and right `0|1` at `Y = grid_seam_ys[0]` (`117.5`).
+Seams: front `0|1`, `1|2` at `X = wall_front_seam_xs` (`153.9`, `332`); rear `0|1`, `1|2` at `X = wall_rear_seam_xs` (`181.7`, `342`); left `0|1` and right `0|1` at `Y = grid_seam_ys[0]` (`117.5`).
 
 | | **Before (legacy)** | **After (current)** |
 |---|---|---|
@@ -20,7 +20,7 @@ Seams: front `0|1`, `1|2`, `2|3` at `X = grid_seam_xs`; rear same; left `0|1` an
 | **Left mid-seam** | Pad inward (+X); compact section; `axis="-z"` | `axis="+x"` from `X=0`; `protrude` across seam toward lower-index (−Y); no inward pad |
 | **Right mid-seam** | Pad inward (−X); `axis="-z"` | `axis="-x"` from `X=case_w`; `protrude` across seam toward lower-index (−Y); no inward pad |
 | **Male ownership** | Higher-index panel | **Unchanged** — male on higher-index panel |
-| **Z bands** | `front_seam_tabs`, `rear_seam_tabs`, `side_left_seam_tabs`, `side_right_seam_tabs` | All tabs start above the `7.6 mm` floor; the front `X = 108` seam has one tab, above the door; both side lists now run the full wall height |
+| **Z bands** | `front_seam_tabs`, `rear_seam_tabs`, `side_left_seam_tabs`, `side_right_seam_tabs` | All tabs start above the `7.6 mm` floor; the front `X = 153.9` seam has one tab, above the door; both side lists now run the full wall height |
 | **Depth / pad** | Inward pad `wall_pad_reach() ≈ 21.3` (default); left compact ≈ `8.5` | Through-thickness: `wall_mid_depth = wall_t − 2×wall_mid_skin` (1.6). **No** inward pads |
 | **Through-thickness** | Tip wider than `wall_t` → pad into interior | Depth ≤ `wall_t` minus ~0.8 mm skins on each face |
 | **Left clearance** | Compact section; pad ≤ `cage_x − 0.3` | Through-thickness mid-seam stays in the wall; the cage stay sits at the cage's rear end, so the tab row runs the full height. Left pockets use `end_clear = 0` so they do not cut the anti-tilt rib |
@@ -65,9 +65,9 @@ Origin = seated neck centre on the front/rear **inner** face at the outer side. 
 | Corner | Male | Female | Origin (neck) | `axis` | `protrude` |
 |---|---|---|---|---|---|
 | Front-left | `left_0` | `front_0` | `(0, wall_t, zc)` | `"+x"` | `"-y"` |
-| Front-right | `right_0` | `front_3` | `(case_w, wall_t, zc)` | `"-x"` | `"-y"` |
+| Front-right | `right_0` | `front_2` | `(case_w, wall_t, zc)` | `"-x"` | `"-y"` |
 | Rear-left | `left_1` | `rear_0` | `(0, case_d − wall_t, zc)` | `"+x"` | `"+y"` |
-| Rear-right | `right_1` | `rear_3` | `(case_w, case_d − wall_t, zc)` | `"-x"` | `"+y"` |
+| Rear-right | `right_1` | `rear_2` | `(case_w, case_d − wall_t, zc)` | `"-x"` | `"+y"` |
 
 Front-left sockets stay inside `X≤wall_t`, clear of the door lug. Rear-right sockets stay in the rear-wall thickness, clear of the PSU.
 
@@ -81,7 +81,7 @@ Front-left sockets stay inside `X≤wall_t`, clear of the door lug. Rear-right s
 | **Neck** | On outer face; `protrude` inward (+y / −y / +x / −x) | **Unchanged** neck on outer face |
 | **Depth** | Full `dt_depth` (10) — tip and heel reach past inner face into floor / outside | `wall_foot_depth` (**≤ `wall_t`**, currently `= wall_t`); tip at/near the inner face |
 | **Interior** | Tabs / heels can extend past the inner wall face into the base interior | **Forbidden** — no strength from protruding into the base interior past the inner wall face |
-| **Centres** | `wall_front_foot_xs` / `wall_side_foot_ys` in `config.scad` | Front/rear lists unchanged; each side half now has four tabs on a `24 mm` pitch |
+| **Centres** | `wall_front_foot_xs` / `wall_rear_foot_xs` / `wall_side_foot_ys` in `config.scad` | Front and rear have one list per panel; each side half now has four tabs on a `24 mm` pitch |
 | **Base** | `parts/base.scad` `wall_pocket(..., depth = dt_depth)` | Matches: `wall_pocket` / females use `depth = wall_foot_depth` |
 
 ### After: foot axis / protrude
@@ -93,7 +93,7 @@ Front-left sockets stay inside `X≤wall_t`, clear of the door lug. Rear-right s
 | Left | `(0, y, base_t)` | `"-z"` | `"+x"` | same |
 | Right | `(case_w, y, base_t)` | `"-z"` | `"-x"` | same |
 
-Base perimeter females in `parts/base.scad` use the same `wall_foot_depth`. Centres stay `wall_front_foot_xs` / `wall_side_foot_ys`.
+Base perimeter females in `parts/base.scad` use the same `wall_foot_depth`. Centres stay `wall_front_foot_xs` / `wall_rear_foot_xs` / `wall_side_foot_ys`.
 
 ---
 

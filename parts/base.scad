@@ -35,11 +35,11 @@
 // Wall-bottom males press axis="-z", length=base_t. Neck on the wall OUTER
 // face; depth = wall_foot_depth (≤ wall_t = 3.2), NOT the old dt_depth=10.
 // Origins on the outer perimeter, protrude inward but tip ends under wall_t:
-//   front  wall_front_{c}  origin (x, 0, base_t)                   protrude="+y"
-//   rear   wall_rear_{c}   origin (x, case_d, base_t)               protrude="-y"
+//   front  wall_front_*    origin (x, 0, base_t)                   protrude="+y"
+//   rear   wall_rear_*     origin (x, case_d, base_t)               protrude="-y"
 //   left   wall_left_{r}   origin (0, y, base_t)                   protrude="+x"
 //   right  wall_right_{r}  origin (case_w, y, base_t)              protrude="-x"
-//   centres: config wall_front_foot_xs / wall_side_foot_ys (shared with wall)
+//   centres: config wall_front_foot_xs / wall_rear_foot_xs / wall_side_foot_ys (shared with wall)
 // The pocket is open at that outer face. The 1 mm heel lies outside the case.
 // =============================================================================
 
@@ -100,17 +100,19 @@ for (h = itx_holes, r = [0 : grid_ny - 1])
             assert(abs(y - itx_y - h[1]) >= dt_tip / 2 + itx_boss_r + itx_ear_pad + dt_min_gap,
                    "X=324 tab too close to an ITX standoff");
 
-// Shared with parts/wall.scad via config.scad wall_front_foot_xs / wall_side_foot_ys.
-function wall_front_xs(c) = wall_front_foot_xs[c];
-function wall_rear_xs(c)  = wall_front_foot_xs[c];
+// Shared with parts/wall.scad via config.scad wall_front_foot_xs / wall_rear_foot_xs / wall_side_foot_ys.
+// Wall panels don't follow the base columns, so pick out the feet that land on this one.
+function wall_front_xs(c) = [for (p = wall_front_foot_xs, x = p) if (x >= tile_x0(c) && x < tile_x1(c)) x];
+function wall_rear_xs(c)  = [for (p = wall_rear_foot_xs, x = p) if (x >= tile_x0(c) && x < tile_x1(c)) x];
 function wall_left_ys(r)  = wall_side_foot_ys[r];
 function wall_right_ys(r) = wall_side_foot_ys[r];
 
-assert(wall_front_xs(0) == [22.5, 46.5, 70.5, 94.5]);
-assert(wall_front_xs(3) == [348, 370, 392, 414]);
+for (p = wall_front_foot_xs, x = p, s = concat(grid_seam_xs, wall_front_seam_xs))
+    assert(abs(x - s) >= dt_tip / 2 + dt_min_gap, "front foot too close to a base or panel seam");
+for (p = wall_rear_foot_xs, x = p, s = concat(grid_seam_xs, wall_rear_seam_xs))
+    assert(abs(x - s) >= dt_tip / 2 + dt_min_gap, "rear foot too close to a base or panel seam");
 assert(wall_left_ys(0) == [24, 48, 72, 96]);
 assert(wall_left_ys(1) == [139, 163, 187, 211]);
-assert(wall_rear_xs(3) == wall_front_xs(3));
 assert(wall_right_ys(1) == wall_left_ys(1));
 
 // -----------------------------------------------------------------------------

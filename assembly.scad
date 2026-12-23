@@ -22,7 +22,7 @@ use <parts/hdd_cage.scad>
 // --- Selector ---
 // "assembly"
 // "base_c0_r0" .. "base_c3_r1"
-// "wall_front_0" .. "wall_front_3", "wall_rear_0" .. "wall_rear_3"
+// "wall_front_0" .. "wall_front_2", "wall_rear_0" .. "wall_rear_2"
 // "wall_left_0", "wall_left_1", "wall_right_0", "wall_right_1"
 // "lid_c0_r0" .. "lid_c3_r1", plus "lid_l" / "lid_r" preview groupings (lid_half)
 // "sled", "door", "cage"
@@ -59,12 +59,12 @@ module full_assembly(only = "all", sled_i = -1) {
             base_tile(c, r);
 
     if (want("walls")) {
-        for (i = [0 : 3]) {
-            color(["#5f7f90", "#7494a6", "#89a9bb", "#9ebed0"][i])
-            translate([ex_dx(i), -wall_out_y, 0])
+        for (i = [0 : 2]) {
+            color(["#5f7f90", "#7494a6", "#9ebed0"][i])
+            translate([(i - 1) * 1.5 * explode, -wall_out_y, 0])
                 wall_front(i);
-            color(["#6a6248", "#7c7356", "#8e8464", "#a09572"][i])
-            translate([ex_dx(i), wall_out_y, 0])
+            color(["#6a6248", "#7c7356", "#a09572"][i])
+            translate([(i - 1) * 1.5 * explode, wall_out_y, 0])
                 wall_rear(i);
         }
         for (r = [0 : 1]) {
@@ -156,10 +156,9 @@ module grid_part() {
         if (part == str("lid_c", c, "_r", r))
             lid_tile(c, r);
     }
-    for (i = [0 : 3]) {
-        if (part == str("wall_front_", i)) {
+    for (i = [0 : 2]) {
+        if (part == str("wall_front_", i))
             wall_front(i);
-        }
         if (part == str("wall_rear_", i))
             wall_rear(i);
     }
