@@ -6,8 +6,8 @@
 //   wall_left (0..1)  Y bands [0,117.5) [117.5,235), at X = 0; plate stops at the front/rear inner faces
 //   wall_right(0..1)  same Y bands, at X = case_w; plate stops at the front/rear inner faces
 //
-// Plates run Z = floor_t .. lid_seat_z (full height).
-// The base owns Z = 0 .. floor_t. Preview is the
+// Plates run Z = base_t .. lid_seat_z (full height).
+// The base owns Z = 0 .. base_t. Preview is the
 // seated frame in world coordinates; bottom males hang into the base.
 //
 // --- Mating contract (see SEAM_CONTRACT.md / MODULE_API.md) ---
@@ -26,7 +26,7 @@
 // thickness. Side plates stop at the front/rear inner faces; front/rear own
 // the corner square. Vertical outside corners stay square.
 //
-// Bottom males: dt_male_tab, axis="-z", length=floor_t, depth=wall_foot_depth
+// Bottom males: dt_male_tab, axis="-z", length=base_t, depth=wall_foot_depth
 // (≤ wall_t). Neck on OUTER face; tip at/near the inner face. Centers:
 // wall_front_foot_xs / wall_side_foot_ys. Base females must match depth.
 //
@@ -41,7 +41,7 @@ use <../lib/primitives.scad>
 show = "frame";
 
 // --- Shared wall span -------------------------------------------------------
-wall_z0 = floor_t;
+wall_z0 = base_t;
 wall_z1 = lid_seat_z;
 wall_h  = wall_z1 - wall_z0;
 
@@ -110,15 +110,17 @@ pwr_btn_z = zip_ctr_z[1] - zip_z_lo - pwr_btn_nut_clear - pwr_btn_nut_d / 2;
 // Placed only in solid bands: door, I/O, vents, fans, button and zip anchors
 // punch the seam, so a full-height tail cannot live there.
 front_seam_tabs = [
-    [[9.2, 5.0], [159.0, 4.5]],             // X = 108, in the door sill and above it
+    [[159.0, 4.5]],                         // X = 108, above the door (the sill is too short; the base holds it)
     [[73, 8], [142, 8], [156, 8]],          // X = 216, between I/O and vent, and above
     [[87, 6], [103, 7], [155, 8]]           // X = 324, clear of aperture, zip, LED, button
 ];
 rear_seam_tabs = [
-    [[14, 8], [26, 8], [148, 8], [160, 8]], // X = 108, outside fan 1's bore
+    [[17, 8], [28, 8], [148, 8], [160, 8]], // X = 108, outside fan 1's bore
     [[30, 8], [60, 8], [90, 8], [120, 8], [150, 8]], // X = 216, beside fan 2
-    [[16, 8], [28, 8], [138, 8], [156, 8]]  // X = 324, outside fan 2's bore
+    [[17, 8], [28, 8], [138, 8], [156, 8]]  // X = 324, outside fan 2's bore
 ];
+for (seam = concat(front_seam_tabs, rear_seam_tabs), t = seam)
+    assert(t[0] - t[1] >= wall_z0 + 0.5 && t[0] <= wall_z1 - 0.5, "front/rear mid-seam tab breaks the wall edge");
 // Side mid seams at Y = 117.5. Through-thickness joints stay in the plate.
 // The left stay sits at the cage's rear end, not on this seam; the anti-tilt rib is on
 // the inner face, so the left pockets stop at wall_t.
@@ -196,12 +198,12 @@ module corner_females(side, rear) {
 module wall_feet_along_x(centers, y, protrude) {
     // Neck on the outer face so the tab is on the bed when printed outer-face-down.
     // Depth = wall_foot_depth ≤ wall_t: tip stops at/near the inner face.
-    // length=floor_t matches base_dt_len so the tip seats on Z=0 with the base pocket.
+    // length=base_t matches base_dt_len so the tip seats on Z=0 with the base pocket.
     sgn = (protrude == "+y") ? 1 : -1;
     dy = sgn * wall_foot_depth;
     for (xc = centers) {
         translate([xc, y, wall_z0])
-            dt_male_tab(length = floor_t, depth = wall_foot_depth,
+            dt_male_tab(length = base_t, depth = wall_foot_depth,
                         axis = "-z", protrude = protrude);
         translate([xc - dt_neck / 2, y + min(dy, 0), wall_z0 - 0.02])
             cube([dt_neck, abs(dy), 0.7]);
@@ -213,7 +215,7 @@ module wall_feet_along_y(centers, x, protrude) {
     dx = sgn * wall_foot_depth;
     for (yc = centers) {
         translate([x, yc, wall_z0])
-            dt_male_tab(length = floor_t, depth = wall_foot_depth,
+            dt_male_tab(length = base_t, depth = wall_foot_depth,
                         axis = "-z", protrude = protrude);
         // Keep the root pad at the floor plane. A taller pad on the left
         // inner face hits the cage-pocket gusset that reaches the wall.
@@ -582,7 +584,7 @@ function wall_dt_boxes(side) =
         [for (e = [0, u1 - wall_t], z = corner_tab_zs)
             [str("corner at ", e == 0 ? 0 : u1, " tab Z=", z), e, e + wall_t, z - corner_tab_tip / 2, z + corner_tab_tip / 2]],
         [for (panel = feet, u = panel)
-            [str("foot ", u), u - dt_tip / 2, u + dt_tip / 2, 0, floor_t]]
+            [str("foot ", u), u - dt_tip / 2, u + dt_tip / 2, 0, base_t]]
     );
 
 module wall_frame() {

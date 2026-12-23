@@ -13,7 +13,7 @@ case_d = 235.0;        // Compact depth! (~105mm shallower than 3U layout)
 case_h = 170.0;        // Under 4U (177.8mm)
 
 wall_t   = 3.2;        // Side/front/rear wall thickness (8x 0.4mm perimeters)
-floor_t  = 3.6;        // Bottom plate thickness
+floor_t  = 3.6;        // Height the HDD cage's feet stand at, in pockets in the floor. Datum for the frozen cage and everything placed with it: don't change it
 lid_t    = 3.2;        // Lid thickness at its edge, where it rests on the walls (sets the frozen cage height; see lid_core_drop)
 
 inner_w = case_w - 2 * wall_t;      // 425.6 mm
@@ -172,7 +172,7 @@ shelf_insert_d     = 5.3;   // M4 heat-set insert hole for 5.5 mm OD x 8 mm inse
                             // 10 mm inserts would need shelf_insert_h = 10, which raises the bosses 2 mm
 shelf_insert_h     = 8.0;   // Insert length
 shelf_insert_boss_d = 11.0; // Boss diameter
-shelf_insert_boss_z = shelf_insert_h + 2.0;  // Boss top above the case bottom (10 mm; 6.4 mm above the floor)
+shelf_insert_boss_z = shelf_insert_h + 2.0;  // Boss top above the case bottom (10 mm; 2.4 mm above the floor)
 shelf_inserts = [[0, 1, 0], [1, 7, 0],
                  [0, 1, 2], [0, 8, 2], [1, 0, 2], [1, 3, 2]];  // rear-right is off the PSU footprint
 function shelf_insert_pos(s) = [shelf_slot_cx(s[0], s[1]), shelf_slot_cy(s[2])];
@@ -261,7 +261,8 @@ assert(io_cut_z0 >= shelf_lip_h, "I/O aperture must stay above the rack shelf li
 psu_w = 86.0;          // Along X (vertical orientation)
 psu_d = 140.0;         // Along Y
 psu_h = 150.0;         // Along Z
-psu_pad_h = 4.0;       // Anti-vibration cradle height (PSU top at 157.6)
+psu_pad_h = 4.0;       // Floor surface above floor_t; the PSU stands on it (PSU top at 157.6)
+base_t     = floor_t + psu_pad_h;  // 7.6: floor thickness; the walls stand on it
 
 psu_x = case_w - wall_t - psu_w - 2.0; // Right-aligned (340.8 mm; ~8 mm gap to the ITX board edge)
 psu_y = case_d - wall_t - psu_d;       // Flush with REAR wall!

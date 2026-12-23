@@ -15,11 +15,13 @@
 // -----------------------------------------------------------------------------
 // Joint contract (wall agent matches this exactly)
 //
-// Every base dovetail: axis="-z", length=floor_t, origin Z = floor_t.
+// The floor is base_t (7.6) thick right to the case edges. The frozen cage's feet
+// still stand at floor_t (3.6), in recessed pockets.
+//
+// Every tile-seam dovetail: axis="-z", length=base_t, origin Z = base_t.
 // Wide mouth at the top of the plate, narrow tip on the bed (Z=0). The female
 // is open through the bottom (end_clear) and 0.4 mm above the plate (through),
-// so the tenon never bottoms and both parts print on the bed. dt_tab_len (8)
-// does not fit a 3.6 mm floor, so length is floor_t. Tile-seam section is
+// so the tenon never bottoms and both parts print on the bed. Tile-seam section is
 // dt_neck / dt_tip / dt_depth / dt_keystone.
 //
 // Tile seams (male on the +X / +Y tile, female on the neighbour):
@@ -30,13 +32,13 @@
 // on the grid line. The male's 1 mm heel bridges that gap into its plate.
 //
 // Wall→base feet (shallow; tip under the wall, not into the interior floor):
-// Wall-bottom males press axis="-z", length=floor_t. Neck on the wall OUTER
+// Wall-bottom males press axis="-z", length=base_t. Neck on the wall OUTER
 // face; depth = wall_foot_depth (≤ wall_t = 3.2), NOT the old dt_depth=10.
 // Origins on the outer perimeter, protrude inward but tip ends under wall_t:
-//   front  wall_front_{c}  origin (x, 0, floor_t)                  protrude="+y"
-//   rear   wall_rear_{c}   origin (x, case_d, floor_t)              protrude="-y"
-//   left   wall_left_{r}   origin (0, y, floor_t)                  protrude="+x"
-//   right  wall_right_{r}  origin (case_w, y, floor_t)             protrude="-x"
+//   front  wall_front_{c}  origin (x, 0, base_t)                   protrude="+y"
+//   rear   wall_rear_{c}   origin (x, case_d, base_t)               protrude="-y"
+//   left   wall_left_{r}   origin (0, y, base_t)                   protrude="+x"
+//   right  wall_right_{r}  origin (case_w, y, base_t)              protrude="-x"
 //   centres: config wall_front_foot_xs / wall_side_foot_ys (shared with wall)
 // The pocket is open at that outer face. The 1 mm heel lies outside the case.
 // =============================================================================
@@ -49,13 +51,11 @@ base_col = -1;
 base_row = -1;
 
 // Engagement is the full plate. Tip sits on Z=0; the pocket opens past it.
-base_dt_len        = floor_t;
+base_dt_len        = base_t;
 base_dt_through    = 0.4;
 base_dt_end_clear  = 0.4;
-base_dt_z          = floor_t;
 base_seam_gap      = 0.15;   // internal plate edges, each side (necks stay on the grid)
 
-assert(base_dt_len == floor_t, "base tenons are the plate thickness so the tip is on the bed");
 assert(base_col < 0 || (base_col >= 0 && base_col < grid_nx), "base_col out of range");
 assert(base_row < 0 || (base_row >= 0 && base_row < grid_ny), "base_row out of range");
 
@@ -79,22 +79,26 @@ function overlaps_tile(c, r, x0, y0, x1, y1) =
     x1 > tile_x0(c) && x0 < tile_x1(c) && y1 > tile_y0(r) && y0 < tile_y1(r);
 
 // -----------------------------------------------------------------------------
-// Tab centres. Insets keep a column tab out of a row tab (each protrudes
-// dt_depth and is dt_tip wide) and out of the shallow wall pockets. The X=324
-// seam and the right / left walls pick different centres so the pockets miss
-// the serial plate, ITX standoffs F and J, the Y=65/130/195 ribs, the cage
-// foot walls, and the PSU rails.
+// Tab centres: three per tile edge, evenly spaced. A pocket cuts the whole
+// plate, so nothing on the female tile may stand over one. Most edges use the
+// lid's spacing. The X=324 tabs work around ITX standoffs F and J, and the c3
+// row tabs sit between the PSU's left stop and the right wall.
 // -----------------------------------------------------------------------------
 
 function col_seam_ys(c, r) =
-    (r == 0 && c == 2) ? [42, 90] :
-    (r == 0)           ? [38, 86] :
-    (r == 1 && c == 2) ? [148] :
-                         [160, 210];
+    (r == 0 && c == 2) ? [32, 62, 92] :
+    (r == 1 && c == 2) ? [153, 185.75, 218.5] :
+                         [for (dy = [28, 58.75, 89.5]) r * grid_pitch_y + dy];
 
 function row_seam_xs(c) =
-    (c == 3) ? [384] :
-               [c * grid_pitch_x + 36, c * grid_pitch_x + 72];
+    (c == 3) ? [352, 382, 412] :
+               [for (dx = [20, 54, 88]) c * grid_pitch_x + dx];
+
+for (h = itx_holes, r = [0 : grid_ny - 1])
+    if (in_tile(3, r, itx_x + h[0], itx_y + h[1]))
+        for (y = col_seam_ys(2, r))
+            assert(abs(y - itx_y - h[1]) >= dt_tip / 2 + itx_boss_r + itx_ear_pad + dt_min_gap,
+                   "X=324 tab too close to an ITX standoff");
 
 // Shared with parts/wall.scad via config.scad wall_front_foot_xs / wall_side_foot_ys.
 function wall_front_xs(c) = wall_front_foot_xs[c];
@@ -114,16 +118,12 @@ assert(wall_right_ys(1) == wall_left_ys(1));
 // -----------------------------------------------------------------------------
 
 module case_floor() {
-    cube([case_w, case_d, floor_t]);
+    cube([case_w, case_d, base_t]);
 }
 
 module base_plate(c, r) {
-    b = tile_bounds(c, r);
-    intersection() {
-        translate([b[0], b[1], -0.5])
-            cube([b[2] - b[0], b[3] - b[1], floor_t + 1]);
+    clip_tile(c, r, -0.5, base_t + 0.5)
         case_floor();
-    }
 }
 
 module clip_tile(c, r, z0, z1) {
@@ -158,23 +158,23 @@ function base_dt_boxes() = concat(
 module base_seam_males(c, r) {
     if (c < grid_nx - 1)
         for (y = col_seam_ys(c, r))
-            translate([(c + 1) * grid_pitch_x, y, base_dt_z])
+            translate([(c + 1) * grid_pitch_x, y, base_t])
                 dt_male_tab(length = base_dt_len, axis = "-z", protrude = "+x");
     if (r < grid_ny - 1)
         for (x = row_seam_xs(c))
-            translate([x, (r + 1) * grid_pitch_y, base_dt_z])
+            translate([x, (r + 1) * grid_pitch_y, base_t])
                 dt_male_tab(length = base_dt_len, axis = "-z", protrude = "+y");
 }
 
 module base_seam_females(c, r) {
     if (c > 0)
         for (y = col_seam_ys(c - 1, r))
-            translate([c * grid_pitch_x, y, base_dt_z])
+            translate([c * grid_pitch_x, y, base_t])
                 dt_female_pocket(length = base_dt_len, axis = "-z", protrude = "+x",
                                  through = base_dt_through, end_clear = base_dt_end_clear);
     if (r > 0)
         for (x = row_seam_xs(c))
-            translate([x, r * grid_pitch_y, base_dt_z])
+            translate([x, r * grid_pitch_y, base_t])
                 dt_female_pocket(length = base_dt_len, axis = "-z", protrude = "+y",
                                  through = base_dt_through, end_clear = base_dt_end_clear);
 }
@@ -190,7 +190,7 @@ module wall_pocket_keep(protrude) {
     // is actually removed.
     // Reach stops just past the shallow tip — no keep-out for a 10 mm tab.
     z0 = -2;
-    zh = floor_t + 8;
+    zh = base_t + 8;
     mouth = 0.2;
     reach = wall_foot_depth + dt_tol + 0.5;
     if (protrude == "+x")
@@ -209,7 +209,7 @@ module wall_pocket_keep(protrude) {
 
 module wall_pocket(x, y, protrude, depth = wall_foot_depth) {
     intersection() {
-        translate([x, y, base_dt_z])
+        translate([x, y, base_t])
             dt_female_pocket(length = base_dt_len, depth = depth, axis = "-z",
                              protrude = protrude, through = base_dt_through,
                              end_clear = base_dt_end_clear);
@@ -238,41 +238,52 @@ module base_wall_females(c, r) {
 // does not match the frozen foot coordinates).
 // -----------------------------------------------------------------------------
 
+foot_s = 12.0;
+pkt_c  = 0.3;
+pkt_cr = 0.5;   // right side: a little more, so the four pockets cannot bind on foot spacing
+pkt_w  = 2.4;
+
+// [x, y, is_front] of each cage foot on this tile
+function cage_feet(c, r) = [
+    for (fx = [cage_x, cage_x + cage_w - foot_s], fy0 = [cage_y, cage_y + cage_d - foot_s])
+        let(front = fy0 == cage_y,
+            fy = (front && fx != cage_x) ? cage_y + cage_fr_dy : fy0)
+        if (in_tile(c, r, fx + foot_s / 2, fy + foot_s / 2)) [fx, fy, front]
+];
+
 module cage_floor_pockets(c, r) {
-    foot_s = 12.0;
-    pkt_c  = 0.3;
-    pkt_cr = 0.5;   // right side: a little more, so the four pockets cannot bind on foot spacing
-    pkt_w  = 2.4;
     pkt_h  = cage_lift - 0.3;
     pkt_gus_run = 5.0;
-    for (fx = [cage_x, cage_x + cage_w - foot_s], fy0 = [cage_y, cage_y + cage_d - foot_s]) {
-        is_front = (fy0 == cage_y);
-        fy = (is_front && fx == cage_x + cage_w - foot_s) ? cage_y + cage_fr_dy : fy0;
-        if (in_tile(c, r, fx + foot_s / 2, fy + foot_s / 2)) {
-            difference() {
-                translate([fx - pkt_c - pkt_w, fy - pkt_c - pkt_w, floor_t])
-                    cube([foot_s + pkt_c + pkt_cr + 2 * pkt_w,
-                          foot_s + (is_front ? (pkt_c + pkt_w) : 2 * (pkt_c + pkt_w)),
-                          pkt_h]);
-                translate([fx - pkt_c, fy - pkt_c, floor_t - 0.5])
-                    cube([foot_s + pkt_c + pkt_cr,
-                          foot_s + (is_front ? (pkt_c + pkt_w + 1.0) : 2 * pkt_c),
-                          pkt_h + 1.5]);
-            }
-            pkt_o = pkt_c + pkt_w;
-            gussets = concat(
-                [[fx - pkt_o, fy + foot_s / 2, 180],
-                 [fx + foot_s + pkt_cr + pkt_w, fy + foot_s / 2, 0],
-                 [fx + foot_s / 2, fy - pkt_o, 270]],
-                is_front ? [] : [[fx + foot_s / 2, fy + foot_s + pkt_o, 90]]);
-            for (g = gussets)
-                translate([g[0], g[1], floor_t])
-                    rotate([0, 0, g[2]])
-                        rotate([90, 0, 0])
-                            linear_extrude(height = pkt_w, center = true)
-                                polygon([[-0.5, 0], [pkt_gus_run, 0], [-0.5, pkt_h]]);
-        }
+    pkt_o = pkt_c + pkt_w;
+    for (f = cage_feet(c, r)) {
+        fx = f[0];
+        fy = f[1];
+        translate([fx - pkt_o, fy - pkt_o, floor_t])
+            cube([foot_s + pkt_c + pkt_cr + 2 * pkt_w,
+                  foot_s + (f[2] ? pkt_o : 2 * pkt_o),
+                  pkt_h]);
+        gussets = concat(
+            [[fx - pkt_o, fy + foot_s / 2, 180],
+             [fx + foot_s + pkt_cr + pkt_w, fy + foot_s / 2, 0],
+             [fx + foot_s / 2, fy - pkt_o, 270]],
+            f[2] ? [] : [[fx + foot_s / 2, fy + foot_s + pkt_o, 90]]);
+        for (g = gussets)
+            translate([g[0], g[1], floor_t])
+                rotate([0, 0, g[2]])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = pkt_w, center = true)
+                            polygon([[-0.5, 0], [pkt_gus_run, 0], [-0.5, pkt_h]]);
     }
+}
+
+// The feet stand at floor_t, psu_pad_h below the floor's surface, so the cage keeps its height.
+// Behind a front foot the recess runs on under the leg's 45-deg rear bevel.
+module cage_foot_recesses(c, r) {
+    for (f = cage_feet(c, r))
+        translate([f[0] - pkt_c, f[1] - pkt_c, floor_t])
+            cube([foot_s + pkt_c + pkt_cr,
+                  foot_s + pkt_c + (f[2] ? psu_pad_h + 0.5 : pkt_c),
+                  cage_lift]);
 }
 
 // -----------------------------------------------------------------------------
@@ -286,8 +297,8 @@ module shelf_bosses(c, r) {
         p = shelf_insert_pos(s);
         if (in_tile(c, r, p[0], p[1])) {
             translate([p[0], p[1], 0]) {
-                translate([0, 0, floor_t - 0.01]) {
-                    cylinder(h = shelf_insert_boss_z - floor_t + 0.01, d = shelf_insert_boss_d);
+                translate([0, 0, base_t - 0.01]) {
+                    cylinder(h = shelf_insert_boss_z - base_t + 0.01, d = shelf_insert_boss_d);
                     cylinder(h = 2, d1 = shelf_insert_boss_d + 4, d2 = shelf_insert_boss_d);
                 }
             }
@@ -336,7 +347,7 @@ module itx_standoff_ears(c, r) {
             translate([x_ear, y - itx_boss_r - itx_ear_pad, 0])
                 cube([tile_x0(c) + base_seam_gap + 0.04 - x_ear,
                       2 * (itx_boss_r + itx_ear_pad),
-                      floor_t]);
+                      base_t]);
         }
     }
 }
@@ -351,20 +362,17 @@ module itx_standoff_notches(c, r) {
                 translate([x_ear - base_seam_gap, y - itx_boss_r - itx_ear_pad - base_seam_gap, -1])
                     cube([tile_x1(c) + 1 - (x_ear - base_seam_gap),
                           2 * (itx_boss_r + itx_ear_pad + base_seam_gap),
-                          floor_t + 2]);
+                          base_t + 2]);
             }
         }
 }
 
 // -----------------------------------------------------------------------------
-// PSU cradle rails and stops, clipped to this tile. The left-front stop and
-// both rails cross Y=117.5 and are split there.
+// PSU stops, clipped to this tile. The PSU stands on the floor itself. The
+// left-front stop crosses Y=117.5 and is split there.
 // -----------------------------------------------------------------------------
 
-module psu_cradle_world() {
-    for (px = [psu_x + 8, psu_x + psu_w - 18])
-        translate([px, psu_y, floor_t])
-            cube([10.0, psu_d, psu_pad_h]);
+module psu_stops_world() {
     translate([psu_x - 3.2, psu_y + 20, floor_t])
         cube([3.2, 24.0, psu_pad_h + 14.0]);
     translate([psu_x - 3.2, psu_y + psu_d - 44, floor_t])
@@ -373,14 +381,14 @@ module psu_cradle_world() {
         cube([46.0, 3.2, psu_pad_h + 10.0]);
 }
 
-module psu_cradle(c, r) {
+module psu_stops(c, r) {
     x0 = psu_x - 3.2;
     y0 = psu_y - 3.2;
     x1 = psu_x + psu_w;
     y1 = psu_y + psu_d;
     if (overlaps_tile(c, r, x0, y0, x1, y1))
         clip_tile(c, r, floor_t - 0.5, floor_t + psu_pad_h + 16)
-            psu_cradle_world();
+            psu_stops_world();
 }
 
 // -----------------------------------------------------------------------------
@@ -416,38 +424,6 @@ module serial_mount(c, r) {
 }
 
 // -----------------------------------------------------------------------------
-// Floor ribs Y = 65 / 130 / 195. The chassis rib runs almost the full inner
-// width and stops 1 mm short of the PSU; each tile keeps the piece inside
-// its footprint.
-// -----------------------------------------------------------------------------
-
-module floor_ribs(c, r) {
-    // Ribs start just past the shallow wall-foot tip (under wall_t). Old
-    // wall_t+6 clearance was for the retired 10 mm tip into the plate.
-    rib_wall_clear = wall_foot_depth + 1.0;
-    x0 = tile_bounds(c, r)[0];
-    y0 = tile_bounds(c, r)[1];
-    x1 = tile_bounds(c, r)[2];
-    y1 = tile_bounds(c, r)[3];
-    for (ry = [65, 130, 195]) {
-        ryb0 = ry - 1.6;
-        ryb1 = ry + 1.6;
-        if (ryb1 > tile_y0(r) && ryb0 < tile_y1(r)) {
-            under_psu = ry + 1.6 > psu_y && ry - 1.6 < psu_y + psu_d;
-            rx0 = rib_wall_clear;
-            rx1 = under_psu ? psu_x - 1.0 : case_w - rib_wall_clear;
-            cx0 = max(rx0, x0);
-            cx1 = min(rx1, x1);
-            cy0 = max(ryb0, y0);
-            cy1 = min(ryb1, y1);
-            if (cx1 > cx0 + 0.2 && cy1 > cy0)
-                translate([cx0, cy0, floor_t - 0.01])
-                    cube([cx1 - cx0, cy1 - cy0, 3.01]);
-        }
-    }
-}
-
-// -----------------------------------------------------------------------------
 // One tile
 // -----------------------------------------------------------------------------
 
@@ -460,10 +436,10 @@ module base_tile(c, r) {
             cage_floor_pockets(c, r);
             shelf_bosses(c, r);
             itx_standoffs(c, r);
-            psu_cradle(c, r);
+            psu_stops(c, r);
             serial_mount(c, r);
-            floor_ribs(c, r);
         }
+        cage_foot_recesses(c, r);
         base_seam_females(c, r);
         base_wall_females(c, r);
         shelf_boss_holes(c, r);

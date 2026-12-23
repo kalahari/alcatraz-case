@@ -6,7 +6,7 @@
 
 | Frozen STL | World footprint (approx) | Constrained tiles |
 |------------|-------------------------|-------------------|
-| `hdd_cage.stl` | X 10.2–156.6, Y 33.2–191.2, feet on Z=floor_t | `base_c0_r0`, `base_c1_r0` (floor pockets); lid capture on left perimeter lid tiles |
+| `hdd_cage.stl` | X 10.2–156.6, Y 33.2–191.2, feet on Z=floor_t (recessed 4 mm into the 7.6 mm floor) | `base_c0_r0`, `base_c1_r0` (floor pockets); lid capture on left perimeter lid tiles |
 | `hdd_sled.stl` | bays in cage local space | none on chassis grid |
 
 ## Joinery (locked)
@@ -28,10 +28,9 @@
 | Cage anti-tilt rib | `wall_left_0` | ~75 mm into `wall_left_1` |
 | Shelf M4 bosses (6×) | FL→`base_c0_r0`; FR→`base_c3_r0`; rear→`base_c0_r1`…`base_c3_r1` | — |
 | ITX M3 standoffs | `base_c2_r0` (centroid) | spans into c1/c3/r1 |
-| PSU cradle + stops | `base_c3_r0` / `base_c3_r1` | — |
+| PSU stops | `base_c3_r0` / `base_c3_r1` | — |
 | Door hook lugs | `wall_front_0`, `wall_front_1` | — |
 | Wall-top lips | Every `wall_*_*` | Clear of the frozen cage's drop-in path; PSU goes in before the walls |
-| Floor stiffening ribs Y=65/130/195 | `base_c1_r0`, `base_c2_r0`, `base_c2_r1` | long X span |
 | FT232H serial mount + inserts | `base_c3_r0` | mates `wall_front_3` USB |
 
 ## Front wall cutouts
