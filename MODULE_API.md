@@ -34,7 +34,7 @@ Ground truth: `parts/wall.scad` header, `wall_mid_joint`, corner joints, feet; m
 - `dt_male_tab` on each side-panel front/rear end; `dt_female_pocket` in the matching front/rear end.
 - Left `axis="+x"` from `X=0`; right `axis="-x"` from `X=case_w` (press toward centre). `protrude` through the front/rear thickness toward the outer face (`"-y"` front / `"+y"` rear). `depth = wall_t`; `length = wall_t`. Corner sockets use `end_clear = 0`, so the pocket stops at the side-wall thickness.
 - Side plates stop at the front/rear inner faces. Z centres: `corner_tab_zs`. Door-lug clearance at front-left; PSU clearance at rear-right.
-- Vertical outside corners stay square.
+- Every outside edge is chamfered by `case_chamfer`: each shell part is intersected with `case_envelope()` (the lid with `lid_envelope()`, which adds the ears).
 
 **Wall-top keys** (`parts/wall_key.scad`): `wall_key(kind)` is one key as printed (`"mid"`, `"corner_a"`, `"corner_b"`), `wall_keys()` all ten seated, `wall_key_pads(side)` the thicker lip, `wall_key_pockets()` every pocket cutter. See `SEAM_CONTRACT.md` §4.
 

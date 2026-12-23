@@ -24,7 +24,7 @@
 // from the side-panel end. Insertion is toward the case centre: left
 // axis="+x", right axis="-x". length = wall_t so the tab fills the side-wall
 // thickness. Side plates stop at the front/rear inner faces; front/rear own
-// the corner square. Vertical outside corners stay square.
+// the corner square. case_envelope() then chamfers every outside edge (case_chamfer).
 //
 // Bottom males: dt_male_tab, axis="-z", length=base_t, depth=wall_foot_depth
 // (≤ wall_t). Neck on OUTER face; tip at/near the inner face. Centers:
@@ -499,7 +499,9 @@ function front_foot_centers(i) = wall_front_foot_xs[i];
 function rear_foot_centers(i) = wall_rear_foot_xs[i];
 function side_foot_centers(r) = wall_side_foot_ys[r];
 
-module wall_front(i) {
+module wall_front(i) { intersection() { wall_front_square(i); case_envelope(); } }
+
+module wall_front_square(i) {
     x0 = front_x0(i);
     x1 = front_x1(i);
     difference() {
@@ -529,7 +531,9 @@ module wall_front(i) {
     }
 }
 
-module wall_rear(i) {
+module wall_rear(i) { intersection() { wall_rear_square(i); case_envelope(); } }
+
+module wall_rear_square(i) {
     x0 = rear_x0(i);
     x1 = rear_x1(i);
     difference() {
@@ -549,7 +553,9 @@ module wall_rear(i) {
     }
 }
 
-module wall_left(r) {
+module wall_left(r) { intersection() { wall_left_square(r); case_envelope(); } }
+
+module wall_left_square(r) {
     y0 = wall_y0(r);
     y1 = wall_y1(r);
     difference() {
@@ -569,7 +575,9 @@ module wall_left(r) {
     }
 }
 
-module wall_right(r) {
+module wall_right(r) { intersection() { wall_right_square(r); case_envelope(); } }
+
+module wall_right_square(r) {
     y0 = wall_y0(r);
     y1 = wall_y1(r);
     difference() {

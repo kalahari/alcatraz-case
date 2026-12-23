@@ -16,6 +16,8 @@ wall_t   = 3.2;        // Side/front/rear wall thickness (8x 0.4mm perimeters)
 floor_t  = 3.6;        // Height the HDD cage's feet stand at, in pockets in the floor. Datum for the frozen cage and everything placed with it: don't change it
 lid_t    = 3.2;        // Lid thickness at its edge, where it rests on the walls (sets the frozen cage height; see lid_core_drop)
 
+case_chamfer = 1.0;    // 45° chamfer on every outside edge: base bottom, lid top (and ears), vertical corners
+
 inner_w = case_w - 2 * wall_t;      // 425.6 mm
 inner_d = case_d - 2 * wall_t;      // 228.6 mm
 inner_h = case_h - floor_t - lid_t; // 163.2 mm

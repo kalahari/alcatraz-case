@@ -156,24 +156,48 @@ module lid_slab(c, r) {
         cube([cx1 - cx0, cy1 - cy0, lid_core_drop + 0.5]);
 }
 
-// This tile's half of the front (r = 0) or rear (r = 1) lift ear: the rim carried on past the wall,
-// flush with the top face, so it prints flat on the bed with the rest of the tile.
+// Lift ear outline, for the front (r = 0) or rear (r = 1) edge, reaching `inset` in over the rim.
+module lid_ear_2d(r, inset) {
+    translate([case_w / 2, r == 0 ? 0 : case_d])
+        mirror([0, r == 0 ? 1 : 0])
+            hull() {
+                translate([-lid_ear_w / 2, -inset]) square([lid_ear_w, 1]);
+                for (s = [-1, 1])
+                    translate([s * (lid_ear_w / 2 - lid_ear_r), lid_ear_d - lid_ear_r]) circle(r = lid_ear_r);
+            }
+}
+
+// This tile's half of its lift ear: the rim carried on past the wall, flush with the top face, so it
+// prints flat on the bed with the rest of the tile.
 module lid_ear(c, r) {
-    xm = case_w / 2;
     if (c == grid_nx / 2 - 1 || c == grid_nx / 2)
-        translate([xm, r == 0 ? 0 : case_d, 0])
-            mirror([c < grid_nx / 2 ? 1 : 0, 0, 0])
-                mirror([0, r == 0 ? 1 : 0, 0])
-                    linear_extrude(height = lid_t)
-                        hull() {
-                            translate([0, -1]) square([lid_ear_w / 2, 1]);
-                            square([1, lid_ear_d]);
-                            translate([lid_ear_w / 2 - lid_ear_r, lid_ear_d - lid_ear_r]) circle(r = lid_ear_r);
-                        }
+        intersection() {
+            linear_extrude(height = lid_t) lid_ear_2d(r, 1);
+            translate([c * grid_pitch_x, -lid_ear_d - 1, -1])
+                cube([grid_pitch_x, case_d + 2 * lid_ear_d + 2, lid_t + 2]);
+        }
+}
+
+// Everything the lid may fill: the case envelope plus the two ears, with their outside edges
+// chamfered top and bottom. The ears reach far enough in to cover the envelope's own chamfer.
+module lid_envelope() {
+    translate([0, 0, -lid_seat_z]) case_envelope();
+    for (r = [0, 1]) hull() {
+        linear_extrude(height = lid_t) offset(delta = -case_chamfer) lid_ear_2d(r, 6);
+        translate([0, 0, case_chamfer])
+            linear_extrude(height = lid_t - 2 * case_chamfer) lid_ear_2d(r, 6);
+    }
 }
 
 // Column c, row r. Males on +X / +Y, females on −X / −Y.
 module lid_tile(c, r) {
+    intersection() {
+        lid_tile_square(c, r);
+        lid_envelope();
+    }
+}
+
+module lid_tile_square(c, r) {
     assert(c >= 0 && c < grid_nx && r >= 0 && r < grid_ny, "lid_tile index out of range");
     lid_assert_core();
     x0 = c * grid_pitch_x;

@@ -116,7 +116,7 @@ assert(wall_left_ys(1) == [139, 163, 187, 211]);
 assert(wall_right_ys(1) == wall_left_ys(1));
 
 // -----------------------------------------------------------------------------
-// Plate. All outer edges and corners are square.
+// Plate. Its outer edges are square here; base_tile() chamfers them.
 // -----------------------------------------------------------------------------
 
 module case_floor() {
@@ -430,6 +430,13 @@ module serial_mount(c, r) {
 // -----------------------------------------------------------------------------
 
 module base_tile(c, r) {
+    intersection() {
+        base_tile_square(c, r);
+        case_envelope();
+    }
+}
+
+module base_tile_square(c, r) {
     difference() {
         union() {
             base_plate(c, r);

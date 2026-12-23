@@ -4,7 +4,7 @@
 **Frozen:** `hdd_cage` / `hdd_sled` at `a9ea4b1`; do not change cage/sled geometry or `cage_x` (`10.2`).  
 **Print:** walls print **outer-face-down**; bottom males still hang into the base when seated.
 
-Shared section params remain `dt_neck` / `dt_tip` / `dt_depth` / `dt_keystone` / `dt_tol`. Wall thickness `wall_t = 3.2`. Vertical outside corners stay square.
+Shared section params remain `dt_neck` / `dt_tip` / `dt_depth` / `dt_keystone` / `dt_tol`. Wall thickness `wall_t = 3.2`. Outside edges, vertical corners included, have a `case_chamfer` (1 mm) chamfer.
 
 ---
 
@@ -56,7 +56,7 @@ Side walls carry the males. Front/rear walls carry the sockets. Each side wall s
 | **Reach** | Plain plates | Male extends through the front/rear thickness (`depth = wall_t`); `length = wall_t` fills the side-wall thickness. Pocket length matches `wall_t` |
 | **Insertion** | Unjoined | Left `axis="+x"`; right `axis="-x"` (press toward centre) |
 | **Plates** | Both plates ran to the outer corner | Side plates stop at the front/rear inner faces; front/rear own the corner square |
-| **Chamfer** | Full-height on both meeting panels | None; vertical outside corners stay square |
+| **Chamfer** | Full-height on both meeting panels | `case_chamfer` (1 mm) on every outside edge, cut by `case_envelope()` |
 
 ### Corner axis / protrude
 
@@ -110,7 +110,7 @@ Loose keys in `parts/wall_key.scad` drop in along `-z` across every mid-seam and
 ## Implementer checklist
 
 1. [x] Retarget mid-seams to wall-normal insertion; delete inward pad blocks (`wall_pad_reach` / `side_left_pad_reach` pattern).
-2. [x] Side-wall males into front/rear sockets; press toward centre; preserve FL door-lug and RR PSU clearances. Vertical outside corners stay square.
+2. [x] Side-wall males into front/rear sockets; press toward centre; preserve FL door-lug and RR PSU clearances. Outside edges, vertical corners included, have a `case_chamfer` (1 mm) chamfer.
 3. [x] Shorten wall feet to ≤ `wall_t` under the wall; mirror depth in base females.
 4. [x] Do not touch frozen cage/sled or `cage_x`.
 5. [x] Update this file’s “Before” column to legacy; “After” matches current solids.

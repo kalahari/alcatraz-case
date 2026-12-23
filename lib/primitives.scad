@@ -5,6 +5,16 @@
 include <../config.scad>
 
 // 2D rounded rectangle centered at [0,0] or corner at [0,0]
+// Outer case envelope in world coordinates, every edge chamfered. Intersect each shell part with it,
+// so the chamfers run straight across the seams between parts.
+module case_envelope(c = case_chamfer) {
+    hull() {
+        translate([c, c, 0]) cube([case_w - 2 * c, case_d - 2 * c, case_h]);
+        translate([c, 0, c]) cube([case_w - 2 * c, case_d, case_h - 2 * c]);
+        translate([0, c, c]) cube([case_w, case_d - 2 * c, case_h - 2 * c]);
+    }
+}
+
 module rrect(w, h, r = 2, center = false) {
     offset_v = center ? [-w/2, -h/2] : [0, 0];
     translate(offset_v)
