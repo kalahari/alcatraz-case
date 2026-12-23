@@ -97,6 +97,16 @@ Base perimeter females in `parts/base.scad` use the same `wall_foot_depth`. Cent
 
 ---
 
+## 4. Wall-top keys
+
+Loose keys in `parts/wall_key.scad` drop in along `-z` across every mid-seam and corner, after the frame is joined. They stop movement along the wall normal at mid-seams, and movement of the side walls along `X` at corners, which are the directions those joints are inserted in.
+
+- Plan frame: `u` along the wall, `n` in from the outer face. The keys span `n = key_n0 … key_n1`; the lip is `key_pad_t` thick around them.
+- The pocket's inner side slopes at 45° in the side walls and at mid-seams (no print support). The corner key's tongue enters the front / rear lip.
+- The same cutter is subtracted from both panels of a joint. Mid-seam tabs must stay `dt_min_gap` below the pockets (asserted in `parts/wall.scad`).
+
+---
+
 ## Implementer checklist
 
 1. [x] Retarget mid-seams to wall-normal insertion; delete inward pad blocks (`wall_pad_reach` / `side_left_pad_reach` pattern).

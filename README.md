@@ -1,6 +1,6 @@
 # Alcatraz Case
 
-A 3D-printable, fully enclosed **4U compact-depth rack-server case** designed in parametric OpenSCAD. It sits on a **VEVOR 2U 14" 19" rack shelf** and is engineered to print on a **Bambu Lab X2D** as a **2×4 grid of base and lid tiles plus twelve wall panels**, with keystoned hardwareless dovetails, front-accessible I/O and drives, and front-to-back cooling.
+A 3D-printable, fully enclosed **4U compact-depth rack-server case** designed in parametric OpenSCAD. It sits on a **VEVOR 2U 14" 19" rack shelf** and is engineered to print on a **Bambu Lab X2D** as a **2×4 grid of base and lid tiles plus ten wall panels** and ten small wall-top keys, with keystoned hardwareless dovetails, front-accessible I/O and drives, and front-to-back cooling.
 
 ![Front 3/4 Isometric View](renders/preview_front_iso.png)
 
@@ -65,7 +65,7 @@ The printed case, lid, cage, sleds, and door assemble **without fasteners**. The
 ## Renders
 
 ### Open-Lid Interior Layout
-Shows the recessed 4-bay HDD cage on the left, front-facing Mini-ITX board in the center, vertical ATX PSU at rear-right, and dual 120 mm rear exhaust fans.
+Shows the recessed 4-bay HDD cage on the left, front-facing Mini-ITX board in the center, vertical ATX PSU at rear-right, and dual 120 mm rear exhaust fans. The orange pieces along the wall tops are the drop-in keys.
 
 ![Open-Lid Interior Layout](renders/preview_interior.png)
 
@@ -121,9 +121,11 @@ Wall corners use keystoned dovetails: each side wall carries male tabs that exte
 
 Every wall bottom has male tabs (`axis="-z"`, length = the `7.6 mm` floor, neck on the **outer** face, `depth = wall_foot_depth` ≤ `wall_t`). The base perimeter has matching female pockets at the same depth. Centres are shared in `config.scad` as `wall_front_foot_xs` / `wall_rear_foot_xs` / `wall_side_foot_ys` (front panel 0 `22.5, 46.5, 70.5, 94.5, 119.5, 143`; panel 1 `172, 198, 234, 260, 286, 312`; panel 2 `352, 382, 412`; rear panel 0 `22.5, 46.5, 70.5, 94.5, 122, 146, 170`; panel 1 `199, 231, 258, 285, 312`; panel 2 `358, 386, 414`; sides row 0 `24, 48, 72, 96`; row 1 `139, 163, 187, 211`). Each side-wall half carries four tabs on a `24 mm` pitch, mirrored about the mid-seam. Front and rear tabs are spaced about `24–30 mm` apart (`32–36 mm` across the base seam at `X = 216`) so the tabs and the notches between them are similar widths.
 
-Wall mid-seams are **through-thickness**: insertion along the wall normal (`length = wall_t`), bite across the seam toward the lower-index panel (`depth = wall_mid_depth`), male on the **higher-index** panel. No inward pads. Both side mid-seams run a full-height tab row (`24, 48, 72, 96, 120, 144, 164` as `[z_top, tip]`): the joint stays in the wall, clear of the frozen cage on the left (`cage_x = 10.2`) and `2 mm` outboard of the PSU on the right. Left pockets stop at the inner face so they do not cut the anti-tilt rib.
+Wall mid-seams are **through-thickness**: insertion along the wall normal (`length = wall_t`), bite across the seam toward the lower-index panel (`depth = wall_mid_depth`), male on the **higher-index** panel. No inward pads. Both side mid-seams run a full-height tab row (tops at `Z = 24, 48, 72, 96, 120, 144, 160`, each `8 mm` tall): the joint stays in the wall, clear of the frozen cage on the left (`cage_x = 10.2`) and `2 mm` outboard of the PSU on the right. Left pockets stop at the inner face so they do not cut the anti-tilt rib.
 
-**Assembly:** join each wall’s mid-panels along the wall normal, press the side walls inward into the front/rear sockets, stand the PSU between its stops on the base, then press the closed frame straight down into the base around it. The PSU can't drop in afterwards, because the rear and right wall-top lips overhang it. Base tiles print as modeled, bottom on the bed. Wall panels print **outer face down**, so the bottom tabs lie on the bed. Lid tiles are flipped so the top face is on the bed.
+**Wall-top keys** (`parts/wall_key.scad`, `key_*` in `config.scad`) stop the panel tops moving in or out relative to each other. Ten small loose keys drop in from above, one across each mid-seam (6 × `wall_key_mid`) and each corner (2 × `wall_key_corner_a` at front-left and rear-right, 2 × `wall_key_corner_b` at front-right and rear-left). The lip is thickened to `6.8 mm` around each one, still `2.4 mm` above the PSU. Keys use the dovetails' `dt_tol` and `dt_keystone`, and seat `0.4 mm` below the wall top, where the lid's rim covers them. Each pocket's inner side slopes at 45° so it prints without support with the wall outer face down. To take a key out, lift the walls off the base and push a `2 mm` pin up through the hole in the pocket floor. The top mid-seam dovetails stop at `Z = 160`, below the pockets.
+
+**Assembly:** join each wall’s mid-panels along the wall normal, press the side walls inward into the front/rear sockets, press the ten keys into the wall tops wide end up, stand the PSU between its stops on the base, then press the closed frame straight down into the base around it. The PSU can't drop in afterwards, because the rear and right wall-top lips overhang it. Base tiles print as modeled, bottom on the bed. Wall panels print **outer face down**, so the bottom tabs lie on the bed. Lid tiles are flipped so the top face is on the bed.
 
 `parts/dovetail_test.scad` is the keystone section coupon. `MODULE_API.md` and `GRID_FEATURE_MAP.md` document the joint helpers and feature→tile assignments.
 
@@ -179,6 +181,7 @@ alcatraz-case/
 ├── parts/
 │   ├── base.scad            # 2×4 floor tiles, keystoned seams, wall-bottom pockets
 │   ├── wall.scad            # 4 front + 4 rear + 2 left + 2 right wall panels
+│   ├── wall_key.scad        # Drop-in keys across the wall-top seams and corners, and their pockets
 │   ├── lid.scad             # 2×4 lid tiles, cage capture ribs and corner braces
 │   ├── hdd_cage.scad        # Standalone elevated 4-bay HDD cage
 │   ├── hdd_sled.scad        # Tool-less pinch-latch 3.5" drive sled (print 4x)
@@ -211,6 +214,7 @@ Requires [OpenSCAD](https://openscad.org/) with the **Manifold** backend (macOS 
 Outputs to `stl/`:
 - `base_c0_r0.stl` … `base_c3_r1.stl` (8 floor tiles; print bottom-down)
 - `wall_front_0.stl` … `wall_front_2.stl`, `wall_rear_0.stl` … `wall_rear_2.stl`, `wall_left_0.stl` / `wall_left_1.stl`, `wall_right_0.stl` / `wall_right_1.stl` (print outer face down)
+- `wall_key_mid.stl` (print 6×), `wall_key_corner_a.stl` (2×), `wall_key_corner_b.stl` (2×) (as exported, wide end on the bed)
 - `lid_c0_r0.stl` … `lid_c3_r1.stl` (8 lid tiles; flip so the top face is on the bed)
 - `hdd_cage.stl`
 - `hdd_sled.stl` (print 4×)

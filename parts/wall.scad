@@ -30,6 +30,9 @@
 // (≤ wall_t). Neck on OUTER face; tip at/near the inner face. Centers:
 // wall_front_foot_xs / wall_rear_foot_xs / wall_side_foot_ys. Base females must match depth.
 //
+// Top keys: loose keys (parts/wall_key.scad) drop into pockets in the wall tops across
+// every mid-seam and corner. The lip is key_pad_t thick there; the top mid-seam tabs stop below.
+//
 // Lid: drops straight down onto the wall tops; outer faces stay solid.
 // show = "frame" | "front0".."front2" | "rear0".."rear2" | "left0"|"left1"
 //      | "right0"|"right1"
@@ -37,6 +40,7 @@
 
 include <../config.scad>
 use <../lib/primitives.scad>
+use <wall_key.scad>
 
 show = "frame";
 
@@ -112,20 +116,22 @@ pwr_btn_z = zip_ctr_z[1] - zip_z_lo - pwr_btn_nut_clear - pwr_btn_nut_d / 2;
 // Placed only in solid bands: door, I/O, vents, fans, button and zip anchors
 // punch the seam, so a full-height tail cannot live there.
 front_seam_tabs = [
-    [[162.8, 7]],                           // X = 153.9, above the door opening (the sill is too short; the base holds it)
-    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [162, 8]]   // X = 332, solid from floor to lip
+    [[160, 5.4]],                           // X = 153.9, above the door opening (the sill is too short; the base holds it)
+    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [160, 8]]   // X = 332, solid from floor to lip
 ];
 rear_seam_tabs = [
-    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [162, 8]],  // X = 181.7, between the fans
-    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [162, 8]]   // X = 342, between fan 2 and the PSU
+    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [160, 8]],  // X = 181.7, between the fans
+    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [160, 8]]   // X = 342, between fan 2 and the PSU
 ];
 for (seam = concat(front_seam_tabs, rear_seam_tabs), t = seam)
     assert(t[0] - t[1] >= wall_z0 + 0.5 && t[0] <= wall_z1 - 0.5, "front/rear mid-seam tab breaks the wall edge");
+for (tabs = concat(front_seam_tabs, rear_seam_tabs, [side_left_seam_tabs, side_right_seam_tabs]))
+    assert(max([for (t = tabs) t[0]]) <= wall_z1 - key_pocket_d - dt_min_gap + 0.001, "top mid-seam tab too close to the key pocket");
 // Side mid seams at Y = 117.5. Through-thickness joints stay in the plate.
 // The left stay sits at the cage's rear end, not on this seam; the anti-tilt rib is on
 // the inner face, so the left pockets stop at wall_t.
-side_left_seam_tabs  = [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [164, 8]];
-side_right_seam_tabs = [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [164, 8]];
+side_left_seam_tabs  = [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [160, 8]];
+side_right_seam_tabs = [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [160, 8]];
 assert(side_left_seam_tabs[0][0] - side_left_seam_tabs[0][1] >= wall_z0 + 0.5,
        "bottom left mid-seam tab breaks the wall foot");
 assert(side_left_seam_tabs[len(side_left_seam_tabs) - 1][0] <= wall_z1 - 0.5,
@@ -469,6 +475,14 @@ module cage_stay_and_tilt() {
         cube([cage_x - cage_stay_gap - wall_t + 0.5, stay_y - (cage_y - cage_stay_gap), cage_wall]);
 }
 
+module clip_x(x0, x1) {
+    intersection() {
+        children();
+        translate([x0, -5, -5])
+            cube([x1 - x0, case_d + 10, case_h + 10]);
+    }
+}
+
 module clip_y(y0, y1) {
     intersection() {
         children();
@@ -492,6 +506,7 @@ module wall_front(i) {
         union() {
             wall_plate_x(x0, x1);
             wall_top_lip_front(max(x0, wall_t), min(x1, case_w - wall_t));
+            clip_x(x0, x1) wall_key_pads("front");
             front_mid_males(i);
             wall_feet_along_x(front_foot_centers(i), 0, "+y");
             // Lugs and zip anchors are filtered by the plate span after union
@@ -506,6 +521,7 @@ module wall_front(i) {
             }
         }
         front_mid_females(i);
+        wall_key_pockets();
         if (i == 0) corner_females("left", false);
         if (i == len(wall_front_seam_xs)) corner_females("right", false);
         front_cuts(i);
@@ -520,10 +536,12 @@ module wall_rear(i) {
         union() {
             wall_plate_rear(x0, x1);
             wall_top_lip_rear(max(x0, wall_t), min(x1, case_w - wall_t));
+            clip_x(x0, x1) wall_key_pads("rear");
             rear_mid_males(i);
             wall_feet_along_x(rear_foot_centers(i), case_d, "-y");
         }
         rear_mid_females(i);
+        wall_key_pockets();
         if (i == 0) corner_females("left", true);
         if (i == len(wall_rear_seam_xs)) corner_females("right", true);
         rear_cuts(i);
@@ -538,6 +556,7 @@ module wall_left(r) {
         union() {
             wall_plate_left(y0, y1);
             wall_top_lip_side("left", y0, y1);
+            clip_y(y0, y1) wall_key_pads("left");
             if (r == 1) side_mid_males("left");
             wall_feet_along_y(side_foot_centers(r), 0, "+x");
             clip_y(y0, y1) cage_stay_and_tilt();
@@ -545,6 +564,7 @@ module wall_left(r) {
             if (r == 1) corner_males("left", true);
         }
         if (r == 0) side_mid_females("left");
+        wall_key_pockets();
         clip_outside_case();
     }
 }
@@ -556,12 +576,14 @@ module wall_right(r) {
         union() {
             wall_plate_right(y0, y1);
             wall_top_lip_side("right", y0, y1);
+            clip_y(y0, y1) wall_key_pads("right");
             if (r == 1) side_mid_males("right");
             wall_feet_along_y(side_foot_centers(r), case_w, "-x");
             if (r == 0) corner_males("right", false);
             if (r == 1) corner_males("right", true);
         }
         if (r == 0) side_mid_females("right");
+        wall_key_pockets();
         clip_outside_case();
     }
 }

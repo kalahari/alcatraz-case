@@ -36,6 +36,8 @@ Ground truth: `parts/wall.scad` header, `wall_mid_joint`, corner joints, feet; m
 - Side plates stop at the front/rear inner faces. Z centres: `corner_tab_zs`. Door-lug clearance at front-left; PSU clearance at rear-right.
 - Vertical outside corners stay square.
 
+**Wall-top keys** (`parts/wall_key.scad`): `wall_key(kind)` is one key as printed (`"mid"`, `"corner_a"`, `"corner_b"`), `wall_keys()` all ten seated, `wall_key_pads(side)` the thicker lip, `wall_key_pockets()` every pocket cutter. See `SEAM_CONTRACT.md` §4.
+
 **3) Wall → base feet:**
 - `dt_male_tab`, `axis="-z"`, `length=base_t`, `depth=wall_foot_depth` (**≤ `wall_t`**). Neck on the **outer** face; tip at/near the inner face — no interior-floor bite past the inner wall face.
 - Press the assembled wall frame into the base on **`axis="-z"`**. Centres: `wall_front_foot_xs` / `wall_rear_foot_xs` / `wall_side_foot_ys`. Each side half uses four centres on a `24 mm` pitch.

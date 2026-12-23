@@ -60,6 +60,22 @@ lid_inset_gap = 0.3;           // Clearance between that thicker core and the li
 lid_inset     = wall_t + wall_top_lip + lid_inset_gap; // 9.5: edge band left at lid_t
 wall_top_lip_gap = 0.2;        // Side-wall lips stop this far short of the front / rear lips
 
+// --- Wall-top keys (parts/wall_key.scad): lock the panel tops against moving in or out ---
+key_skin      = 1.6;           // Least wall around a key pocket (2 lines at 0.8 mm)
+key_h         = 4.4;           // Key height
+key_recess    = 0.4;           // Seated key top below the wall top, so the lid never rests on it
+key_pocket_d  = key_recess + key_h + 0.4;   // 5.2: pocket depth, with 0.4 mm under the key
+key_pad_t     = key_pocket_d + key_skin;    // 6.8: lip thickness at the keys (down to Z = 160)
+key_n0        = key_skin + dt_tol;                          // 1.65: key's flat outer side, in from the wall's outer face
+key_n1        = wall_t + wall_top_lip - key_skin - dt_tol;  // 7.55: key's inner peak
+key_mid_l     = 10.0;          // Mid-seam key length across the seam
+key_end_clear = 0.3;           // Pocket clearance past the key's ends
+key_pad_mid   = key_mid_l + 2 * (key_end_clear + key_skin); // 13.8: thickened lip length at a mid-seam
+key_tongue_n0 = wall_t + key_skin + dt_tol;    // 4.85: corner tongue's outer side, in from the side wall's outer face
+key_tongue_u0 = key_skin + dt_tol;             // 1.65: corner tongue's end, in from the front / rear outer face. No key_end_clear
+                                               // here: the end stops the key sliding along its 45° face
+key_push_d    = 2.4;           // Push-out hole through each pocket floor
+
 // --- Wall↔base perimeter feet (shared; avoid cage pockets / serial plate) ---
 // Tab depth from the OUTER face; tip stays under the wall (≤ wall_t), not the old
 // dt_depth=10 reach into the floor plate. Wall males and base females both use this.
@@ -279,6 +295,8 @@ psu_y = case_d - wall_t - psu_d;       // Flush with REAR wall!
 assert(cage_x >= wall_t + wall_top_lip + 0.8, "left wall-top lip must clear the HDD cage dropping in from above");
 // The PSU sits under the rear and right wall-top lips, so it goes on the base before the walls are pressed down.
 assert(floor_t + psu_pad_h + psu_h <= lid_seat_z - wall_top_lip_t - 1, "PSU must fit under the wall-top lips");
+
+assert(floor_t + psu_pad_h + psu_h <= lid_seat_z - key_pad_t - 1, "PSU must fit under the wall-top key pads");
 
 // --- Cooling Fans (2x 120mm Rear Exhaust) ---
 fan_size         = 120.0;

@@ -12,6 +12,7 @@ cut_y = cage_y + cage_fr_dy + foot / 2;   // Mid-depth of the front-right foot (
 groups = [
     ["base",      "#9e9e9e"],
     ["walls",     "#bdbdbd"],
+    ["keys",      "#ef6c00"],
     ["lid_l",     "#757575"],
     ["lid_r",     "#8a8a8a"],
     ["cage",      "#d84315"],
