@@ -10,10 +10,18 @@
 //
 // Tile joints (same API as the base): dt_male_tab on each tile's +X and +Y
 // edges, dt_female_pocket on the neighbour's −X and −Y. Column seams
-// protrude="+x", the row seam protrude="+y", both press axis="-z"
-// (wide mouth at the top face, narrow tip down). No Z-stop.
+// protrude="+x", the row seam protrude="+y". No Z-stop.
 //
-// The lid drops straight down from above. There is no lock yet.
+// The taper of each seam sets which tile slides down onto which, so that every tile
+// hangs from the lift-ear tiles (c1, c2) and none can drop out. Assembly order:
+//   1. Row seam, each column: rear tile down onto the front tile   (axis "+z")
+//   2. Seam X=216: left centre column down onto the right one      (axis "-z")
+//   3. Seams X=108 / X=324: each edge column down onto the centre  (axis "-z" / "+z")
+// axis "-z": the male tile goes down into the pocket (wide end at the top face).
+// axis "+z": the pocket tile goes down over the male (wide end at the underside).
+//
+// The lid drops straight down from above. There is no lock yet. To lift it off, an
+// ear on the front and rear edges (half on each c1 / c2 tile) gives each hand a grip.
 //
 // Cage capture ribs on lid_c0_* / lid_c1_* keep the frozen cage's X centres,
 // Y extent and drop, and a brace at each corner keeps its top from shifting.
@@ -49,12 +57,16 @@ module lid_assert_core() {
                str("lid ", b[0], " reaches the thin rim"));
 }
 
-module lid_joint(x, y, protrude, role) {
-    translate([x, y, lid_t])
+// Insertion axis of the males on each seam (see the assembly order at the top).
+lid_row_axis = "+z";
+function lid_col_axis(seam) = seam < grid_nx / 2 ? "-z" : "+z";   // seam 0..2 = X 108, 216, 324
+
+module lid_joint(x, y, protrude, role, axis) {
+    translate([x, y, axis == "-z" ? lid_t : -lid_core_drop])
         if (role == "male")
-            dt_male_tab(length = lid_joint_len, axis = "-z", protrude = protrude);
+            dt_male_tab(length = lid_joint_len, axis = axis, protrude = protrude);
         else
-            dt_female_pocket(length = lid_joint_len, axis = "-z", protrude = protrude);
+            dt_female_pocket(length = lid_joint_len, axis = axis, protrude = protrude);
 }
 
 lid_rib_seam_gap = dt_depth + 1.5;   // rear cage ribs start this far behind the row seam
@@ -144,6 +156,22 @@ module lid_slab(c, r) {
         cube([cx1 - cx0, cy1 - cy0, lid_core_drop + 0.5]);
 }
 
+// This tile's half of the front (r = 0) or rear (r = 1) lift ear: the rim carried on past the wall,
+// flush with the top face, so it prints flat on the bed with the rest of the tile.
+module lid_ear(c, r) {
+    xm = case_w / 2;
+    if (c == grid_nx / 2 - 1 || c == grid_nx / 2)
+        translate([xm, r == 0 ? 0 : case_d, 0])
+            mirror([c < grid_nx / 2 ? 1 : 0, 0, 0])
+                mirror([0, r == 0 ? 1 : 0, 0])
+                    linear_extrude(height = lid_t)
+                        hull() {
+                            translate([0, -1]) square([lid_ear_w / 2, 1]);
+                            square([1, lid_ear_d]);
+                            translate([lid_ear_w / 2 - lid_ear_r, lid_ear_d - lid_ear_r]) circle(r = lid_ear_r);
+                        }
+}
+
 // Column c, row r. Males on +X / +Y, females on −X / −Y.
 module lid_tile(c, r) {
     assert(c >= 0 && c < grid_nx && r >= 0 && r < grid_ny, "lid_tile index out of range");
@@ -156,21 +184,22 @@ module lid_tile(c, r) {
     difference() {
         union() {
             lid_slab(c, r);
+            lid_ear(c, r);
             if (c < grid_nx - 1)
                 for (dy = lid_col_tab_dy)
-                    lid_joint(x1, y0 + dy, "+x", "male");
+                    lid_joint(x1, y0 + dy, "+x", "male", lid_col_axis(c));
             if (r < grid_ny - 1)
                 for (dx = lid_row_tab_dx)
-                    lid_joint(x0 + dx, y1, "+y", "male");
+                    lid_joint(x0 + dx, y1, "+y", "male", lid_row_axis);
             lid_cage_capture(c, r);
         }
 
         if (c > 0)
             for (dy = lid_col_tab_dy)
-                lid_joint(x0, y0 + dy, "+x", "female");
+                lid_joint(x0, y0 + dy, "+x", "female", lid_col_axis(c - 1));
         if (r > 0)
             for (dx = lid_row_tab_dx)
-                lid_joint(x0 + dx, y0, "+y", "female");
+                lid_joint(x0 + dx, y0, "+y", "female", lid_row_axis);
     }
 }
 

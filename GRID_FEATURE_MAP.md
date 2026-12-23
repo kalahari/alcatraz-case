@@ -60,6 +60,7 @@
 | Plate tiles | `lid_c0_r0`…`lid_c3_r1` |
 | Cage capture ribs (keep cage-compatible) | `lid_c0_*`, `lid_c1_*` (split at Y=117.5) |
 | Cage corner braces | One each on `lid_c0_r0`, `lid_c0_r1`, `lid_c1_r0`, `lid_c1_r1` |
+| Lift ears, front and rear (split at X=216) | `lid_c1_r0` + `lid_c2_r0`, `lid_c1_r1` + `lid_c2_r1` |
 | Rim step (thin edge over the walls, core inside the lips) | Every `lid_*_*` |
 
 ## Implementer rules
