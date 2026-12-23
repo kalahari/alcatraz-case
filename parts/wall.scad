@@ -90,15 +90,16 @@ rear_fan_cz  = floor_t + inner_h / 2;
 
 zip_ctr_z   = [72, 139];
 zip_right_z = [17, 150];
-// Half-round tie loops, printed standing on the wall's inner face (tie runs along X).
-zip_arch_w  = 10.0;   // Loop width (X)
-zip_arch_ri = 3.75;   // Opening radius: 7.5 mm wide at the wall, 3.75 mm high
+// Half-round tie loops, printed standing on the wall's inner face. The tie runs along Z,
+// so it wraps around cables running horizontally.
+zip_arch_w  = 10.0;   // Loop length (Z)
+zip_arch_ri = 3.75;   // Opening radius: 7.5 mm wide (X) at the wall, 3.75 mm high (Y)
 zip_arch_t  = 2.4;    // Band thickness (3 lines at 0.8 mm)
 // Band kept clear below / above each loop centre. Sets the vent and power-button heights;
-// deeper than the arch needs (6.15) so those stay where they were.
+// deeper than the arch needs (5) so those stay where they were.
 zip_z_lo    = 11.05;
 zip_z_hi    = 6.25;
-assert(zip_arch_ri + zip_arch_t <= min(zip_z_lo, zip_z_hi), "zip loop leaves its clear band");
+assert(zip_arch_w / 2 <= min(zip_z_lo, zip_z_hi), "zip loop leaves its clear band");
 function zip_gap_mid(zz) = ((zz[0] + zip_z_hi) + (zz[1] - zip_z_lo)) / 2;
 
 pwr_btn_x = itx_x + itx_w - 18;
@@ -317,22 +318,21 @@ module side_mid_females(inward) {
 
 module front_zip_tie_anchor(xc, zc) {
     ro = zip_arch_ri + zip_arch_t;
-    translate([xc - zip_arch_w / 2, wall_t, zc])
-        rotate([90, 0, 90])
-            linear_extrude(height = zip_arch_w)
-                difference() {
-                    union() {
-                        intersection() {
-                            circle(r = ro);
-                            translate([0, -ro]) square([ro, 2 * ro]);
-                        }
-                        translate([-0.5, -ro]) square([0.51, 2 * ro]);   // root in the wall
-                    }
+    translate([xc, wall_t, zc - zip_arch_w / 2])
+        linear_extrude(height = zip_arch_w)
+            difference() {
+                union() {
                     intersection() {
-                        circle(r = zip_arch_ri);
-                        translate([0, -ro]) square([ro, 2 * ro]);
+                        circle(r = ro);
+                        translate([-ro, 0]) square([2 * ro, ro]);
                     }
+                    translate([-ro, -0.5]) square([2 * ro, 0.51]);   // root in the wall
                 }
+                intersection() {
+                    circle(r = zip_arch_ri);
+                    translate([-ro, 0]) square([2 * ro, ro]);
+                }
+            }
 }
 
 module wall_top_lip_front(x0, x1) {

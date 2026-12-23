@@ -17,8 +17,7 @@
 //
 // Cage capture ribs on lid_c0_* / lid_c1_* keep the frozen cage's X centres,
 // Y extent and drop, and a brace at each corner keeps its top from shifting.
-// Each tile carries its own part of the ribs and one brace. Row-seam
-// tabs on c0/c1 sit in the gaps between those ribs.
+// Each tile carries its own part of the ribs and one brace.
 // =============================================================================
 
 include <../config.scad>
@@ -29,44 +28,25 @@ lid_joint_len  = lid_t + lid_core_drop;      // 7.2: the full slab
 // Column-seam tabs, Y offset from the tile's front edge, clear of the row-seam pockets.
 lid_col_tab_dy = [28, 58.75, 89.5];
 
-// Row-seam tabs, X offset from the tile's left edge.
-// c0 / c1 are shifted off the frozen capture-rib X centres (see assert below).
-function lid_row_tab_dx(c) =
-    c == 0 ? [38, 62] :
-    c == 1 ? [24, 72] :
-             [22, 86];
+// Row-seam tabs, X offset from the tile's left edge: three per tile, evenly spaced about its middle.
+// The outer two are as wide apart as the thin rim on c0 / c3 allows.
+lid_row_tab_dx = [20, 54, 88];
 
 // Every lid joint's footprint, [label, x0, x1, y0, y1], for check_dovetails.scad.
 function lid_dt_boxes() = concat(
     [for (c = [0 : grid_nx - 2], r = [0 : grid_ny - 1], dy = lid_col_tab_dy)
         let(x = (c + 1) * grid_pitch_x, y = r * grid_pitch_y + dy)
         [str("column seam X=", x, " tab Y=", y), x, x + dt_depth, y - dt_tip / 2, y + dt_tip / 2]],
-    [for (c = [0 : grid_nx - 1], r = [0 : grid_ny - 2], dx = lid_row_tab_dx(c))
+    [for (c = [0 : grid_nx - 1], r = [0 : grid_ny - 2], dx = lid_row_tab_dx)
         let(x = c * grid_pitch_x + dx, y = (r + 1) * grid_pitch_y)
         [str("row seam Y=", y, " tab X=", x), x - dt_tip / 2, x + dt_tip / 2, y, y + dt_depth]]
 );
-
-// Capture-rib X blocks the row-seam tabs must miss (1 mm gap, checked below). Ribs are 4 mm, centred.
-function lid_capture_x_blocks() = [
-    for (x = [cage_x + cage_cap_rib_in, cage_x + cage_w / 2, cage_x + cage_w - cage_cap_rib_in])
-        [x - 2, x + 2]
-];
 
 // Every joint must sit in the full-thickness core, not the thin rim.
 module lid_assert_core() {
     for (b = lid_dt_boxes())
         assert(b[1] >= lid_inset && b[2] <= case_w - lid_inset && b[3] >= lid_inset && b[4] <= case_d - lid_inset,
                str("lid ", b[0], " reaches the thin rim"));
-}
-
-module lid_assert_row_tabs() {
-    for (c = [0 : 1])
-        for (dx = lid_row_tab_dx(c)) {
-            x = c * grid_pitch_x + dx;
-            for (blk = lid_capture_x_blocks())
-                assert(x + dt_tip / 2 <= blk[0] - 1 || x - dt_tip / 2 >= blk[1] + 1,
-                    str("row tab on c", c, " hits a capture rib"));
-        }
 }
 
 module lid_joint(x, y, protrude, role) {
@@ -76,6 +56,8 @@ module lid_joint(x, y, protrude, role) {
         else
             dt_female_pocket(length = lid_joint_len, axis = "-z", protrude = protrude);
 }
+
+lid_rib_seam_gap = dt_depth + 1.5;   // rear cage ribs start this far behind the row seam
 
 // One cage-capture rib: 4 mm wide, square ends, bottom `drop` below the rim's underside, Y = cage_y .. cage_y+cage_d.
 module lid_capture_rib(x_left, drop) {
@@ -136,8 +118,9 @@ module lid_cage_brace(c, r) {
 module lid_cage_capture(c, r) {
     cap_rib_w = 4.0;
     intersection() {
-        translate([0, r * grid_pitch_y, -50])
-            cube([case_w, grid_pitch_y, 50 + lid_t]);
+        // The rear tile's ribs start behind the row-seam pockets, which would otherwise cut them.
+        translate([0, r == 0 ? 0 : grid_pitch_y + lid_rib_seam_gap, -50])
+            cube([case_w, grid_pitch_y - (r == 0 ? 0 : lid_rib_seam_gap), 50 + lid_t]);
         if (c == 0) {
             lid_capture_rib(cage_x + cage_cap_rib_in - cap_rib_w / 2, cage_pad_h);
             lid_capture_rib(cage_x + cage_w / 2 - cap_rib_w / 2,       cage_pad_h);
@@ -164,7 +147,6 @@ module lid_slab(c, r) {
 // Column c, row r. Males on +X / +Y, females on −X / −Y.
 module lid_tile(c, r) {
     assert(c >= 0 && c < grid_nx && r >= 0 && r < grid_ny, "lid_tile index out of range");
-    lid_assert_row_tabs();
     lid_assert_core();
     x0 = c * grid_pitch_x;
     y0 = r * grid_pitch_y;
@@ -178,7 +160,7 @@ module lid_tile(c, r) {
                 for (dy = lid_col_tab_dy)
                     lid_joint(x1, y0 + dy, "+x", "male");
             if (r < grid_ny - 1)
-                for (dx = lid_row_tab_dx(c))
+                for (dx = lid_row_tab_dx)
                     lid_joint(x0 + dx, y1, "+y", "male");
             lid_cage_capture(c, r);
         }
@@ -187,7 +169,7 @@ module lid_tile(c, r) {
             for (dy = lid_col_tab_dy)
                 lid_joint(x0, y0 + dy, "+x", "female");
         if (r > 0)
-            for (dx = lid_row_tab_dx(c))
+            for (dx = lid_row_tab_dx)
                 lid_joint(x0 + dx, y0, "+y", "female");
     }
 }
