@@ -385,8 +385,8 @@ module front_cuts(i) {
         for (lz = door_seg_local)
             for (nx = [sled_open_x0 - door_lug_w, sled_open_x1 - door_stem_t - door_tol])
                 if (overlaps(nx, nx + notch_w, x0, x1))
-                    translate([nx, -1, door_z0 + lz + door_entry_lift])
-                        cube([notch_w, wall_t + 2, door_seg_len]);
+                    translate([nx, -1, door_z0 + lz + door_notch_len])
+                        cube([notch_w, wall_t + 2, door_notch_len]);
         translate([sled_open_x0, -1, sled_open_z0])
             cube([sled_open_x1 - sled_open_x0, wall_t + 4, sled_open_z1 - sled_open_z0]);
     }

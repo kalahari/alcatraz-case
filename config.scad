@@ -192,10 +192,11 @@ door_w         = cage_w - 2 * cage_wall + 8.0;                // 148.0 mm
 door_t         = 3.2;                                         // Door panel thickness (outside the front wall)
 door_z0        = sled_open_z0;                                // Door bottom (world Z, 10.0; 1.37 mm above the shelf lip)
 door_h         = sled_open_z1 - sled_open_z0;                 // Door height = sled opening height (143.6)
-door_seg_len   = 25.0;                                        // Hook segment length (Z); 3 sets per edge
-door_seg_local = [0.0, 50.0, 100.0];                          // Hook segment bottoms, local Z, when locked (25 mm pitch 50);
-                                                              // top entry notch ends at Z 160.0, below the wall-top lip (163.6)
-door_entry_lift = door_seg_len;                               // Door raised this much for the push-in entry
+door_notch_len = door_h / 6;                                  // Entry notch length (Z, 23.93): 3 lugs and 3 notches alternate up each
+                                                              // side, so the top notch ends level with the opening's top edge
+door_seg_len   = door_notch_len - 0.5;                        // Hook and lug length (Z, 23.43); 0.5 mm play through the notches
+door_seg_local = [for (i = [0 : 2]) 2 * i * door_notch_len];  // Hook segment bottoms, local Z, when locked
+door_entry_lift = door_notch_len + 0.25;                      // Door raised this much for the push-in entry (hooks centred in the notches)
 door_lug_w     = 3.0;                                         // Lug / notch width in X, at each side of the opening
 door_stem_t    = 1.6;                                         // Hook stem thickness (X), just inside the opening edge
 door_tol       = 0.10;                                        // Door hook sliding clearance (kept at 0.10; the door prints with 0.4 mm)
