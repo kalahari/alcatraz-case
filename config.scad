@@ -62,7 +62,7 @@ lid_inset_gap = 0.3;           // Clearance between that thicker core and the li
 lid_inset     = wall_t + wall_top_lip + lid_inset_gap; // 9.5: edge band left at lid_t
 lid_ear_w     = 90.0;          // Lift ears: one hand's width, centred on the front and rear edges (half on each tile beside the X=216 seam)
 lid_ear_d     = 12.0;          // How far the ears stick out past the front / rear walls (the door handle stands 11.2 mm out)
-lid_ear_r     = 4.0;           // Ear outer corner radius
+lid_ear_r     = 4.0;           // Ear corner radius: outer corners, and the fillets where the ears meet the case edge
 wall_top_lip_gap = 0.2;        // Side-wall lips stop this far short of the front / rear lips
 
 // --- Wall-top keys (parts/wall_key.scad): lock the panel tops against moving in or out ---
@@ -219,7 +219,7 @@ sled_open_z1   = 2 * (floor_t + cage_base_z + sled_outer_h / 2) - sled_open_z0; 
 door_x0        = cage_x + cage_wall - 4.0;                    // Door left edge (world X, 9.4)
 door_w         = cage_w - 2 * cage_wall + 8.0;                // 148.0 mm
 door_t         = 3.2;                                         // Door panel thickness (outside the front wall)
-assert(case_w / 2 - lid_ear_w / 2 >= door_x0 + door_w + 2, "front lid ear must clear the HDD door as it lifts");
+assert(case_w / 2 - lid_ear_w / 2 - lid_ear_r >= door_x0 + door_w + 2, "front lid ear must clear the HDD door as it lifts");
 door_z0        = sled_open_z0;                                // Door bottom (world Z, 10.0; 1.37 mm above the shelf lip)
 door_h         = sled_open_z1 - sled_open_z0;                 // Door height = sled opening height (143.6)
 door_notch_len = door_h / 6;                                  // Entry notch length (Z, 23.93): 3 lugs and 3 notches alternate up each
