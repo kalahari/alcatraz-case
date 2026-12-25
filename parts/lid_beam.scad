@@ -29,6 +29,7 @@
 // =============================================================================
 
 include <../config.scad>
+use <../lib/markings.scad>
 
 beam_lip_n = wall_t + wall_top_lip;          // 9.2: the lip's inner edge, in from the wall's outer face
 beam_end_n = beam_lip_n + beam_gap;          // 9.5: beam body starts here
@@ -74,12 +75,15 @@ module lid_beam_2d() {
 
 // Seated beam in world coordinates
 module lid_beam() {
-    beam_extrude(beam_w) lid_beam_2d();
+    difference() {
+        beam_extrude(beam_w) lid_beam_2d();
+        mark_beam();
+    }
 }
 
-// Beam as printed: on its side
+// Beam as printed: on its left side, marking up
 module lid_beam_print() {
-    linear_extrude(height = beam_w) translate([-case_d / 2, -beam_z1]) lid_beam_2d();
+    multmatrix([[0, 1, 0, -case_d / 2], [0, 0, 1, -beam_z1], [1, 0, 0, beam_w / 2 - beam_x], [0, 0, 0, 1]]) lid_beam();
 }
 
 // Thicker lip around each slot, ridge included; union onto the front / rear wall

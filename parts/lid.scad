@@ -29,6 +29,7 @@
 // =============================================================================
 
 include <../config.scad>
+use <../lib/markings.scad>
 use <../lib/primitives.scad>
 
 // --- Joints -----------------------------------------------------------------
@@ -244,6 +245,7 @@ module lid_tile_square(c, r) {
         if (r > 0)
             for (dx = lid_row_tab_dx)
                 lid_joint(x0 + dx, y0, "+y", "female", lid_row_axis);
+        mark_lid(c, r);
     }
 }
 

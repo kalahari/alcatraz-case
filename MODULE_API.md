@@ -44,3 +44,5 @@ Ground truth: `parts/wall.scad` header, `wall_mid_joint`, corner joints, feet; m
 - `dt_male_tab`, `axis="-z"`, `length=base_t`, `depth=wall_foot_depth` (**≤ `wall_t`**). Neck on the **outer** face; tip at/near the inner face — no interior-floor bite past the inner wall face.
 - Press the assembled wall frame into the base on **`axis="-z"`**. Centres: `wall_front_foot_xs` / `wall_rear_foot_xs` / `wall_side_foot_ys`. Each side half uses four centres on a `24 mm` pitch.
 - Base perimeter females (`wall_pocket`) match `wall_foot_depth` exactly.
+
+**Assembly markings** (`lib/markings.scad`): `mark_base(c, r)`, `mark_lid(c, r)`, `mark_wall_front(i)`, `mark_wall_rear(i)`, `mark_wall_left(r)`, `mark_wall_right(r)` and `mark_beam()` are cutters in each part's own coordinates, `mark_d` deep. Positions are set by hand, so check them after moving a vent, boss or rib.

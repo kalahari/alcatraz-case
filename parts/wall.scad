@@ -42,6 +42,7 @@
 // =============================================================================
 
 include <../config.scad>
+use <../lib/markings.scad>
 use <../lib/primitives.scad>
 use <wall_key.scad>
 use <lid_beam.scad>
@@ -536,6 +537,7 @@ module wall_front_square(i) {
         if (i == 0) corner_females("left", false);
         if (i == len(wall_front_seam_xs)) corner_females("right", false);
         front_cuts(i);
+        mark_wall_front(i);
         clip_outside_case();
     }
 }
@@ -560,6 +562,7 @@ module wall_rear_square(i) {
         if (i == 0) corner_females("left", true);
         if (i == len(wall_rear_seam_xs)) corner_females("right", true);
         rear_cuts(i);
+        mark_wall_rear(i);
         clip_outside_case();
     }
 }
@@ -581,6 +584,7 @@ module wall_left_square(r) {
             if (r == 1) corner_males("left", true);
         }
         if (r == 0) side_mid_females("left");
+        mark_wall_left(r);
         wall_key_pockets();
         clip_outside_case();
     }
@@ -602,6 +606,7 @@ module wall_right_square(r) {
             if (r == 1) corner_males("right", true);
         }
         if (r == 0) side_mid_females("right");
+        mark_wall_right(r);
         wall_key_pockets();
         clip_outside_case();
     }

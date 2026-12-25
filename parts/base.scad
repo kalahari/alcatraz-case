@@ -44,6 +44,7 @@
 // =============================================================================
 
 include <../config.scad>
+use <../lib/markings.scad>
 use <../lib/primitives.scad>
 
 // -1,-1 previews the whole grid. Set both to export one tile.
@@ -468,6 +469,7 @@ module base_tile_square(c, r) {
         shelf_boss_holes(c, r);
         itx_standoff_holes(c, r);
         itx_standoff_notches(c, r);
+        mark_base(c, r);
     }
 }
 

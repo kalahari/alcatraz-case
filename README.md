@@ -161,6 +161,15 @@ Wall mid-seams are **through-thickness**: insertion along the wall normal (`leng
 
 **Wall-top keys** (`parts/wall_key.scad`, `key_*` in `config.scad`) stop the panel tops moving in or out relative to each other. Ten small loose keys drop in from above, one across each mid-seam (6 × `wall_key_mid`) and each corner (2 × `wall_key_corner_a` at front-left and rear-right, 2 × `wall_key_corner_b` at front-right and rear-left). The lip is thickened to `6.8 mm` around each one, still `2.4 mm` above the PSU. Keys use the dovetails' `dt_tol` and `dt_keystone`, and seat `0.4 mm` below the wall top, where the lid's rim covers them. Each pocket's inner side slopes at 45° so it prints without support with the wall outer face down. To take a key out, lift the walls off the base and push a `2 mm` pin up through the hole in the pocket floor. The top mid-seam dovetails stop at `Z = 160`, below the pockets.
 
+**Assembly markings** (`lib/markings.scad`): every base tile, wall panel and lid tile, and the beam, has its name debossed `0.8 mm` deep in the face that is inside the assembled case. That face is up on the print bed, so the marks need no support. The names match the STL files, so `BASE C1 R0` is `base_c1_r0` and `REAR 2` is `wall_rear_2`. The base, lid, side walls and beam also have an arrow to the front of the case. Columns count from the left and rows from the front, as seen from the front of the case:
+
+| | C0 | C1 | C2 | C3 |
+| :--- | :---: | :---: | :---: | :---: |
+| **Rear** | C0 R1 | C1 R1 | C2 R1 | C3 R1 |
+| **Front** | C0 R0 | C1 R0 | C2 R0 | C3 R0 |
+
+`FRONT 0`–`2` and `REAR 0`–`2` also run left to right as seen from the front. `LEFT 0` and `RIGHT 0` are the front halves of the side walls. The lid's marks are on its underside, so its columns run right to left while it is upside down with its front towards you. The wall-top keys are too small to mark.
+
 **Assembly:** join each wall’s mid-panels along the wall normal, press the side walls inward into the front/rear sockets, press the ten keys into the wall tops wide end up, stand the PSU between its stops on the base (they leave `1 mm` in front of it and `0.5 mm` on its left, `psu_gap_front` / `psu_gap_left`; its four screws hold it against the rear wall), then press the closed frame straight down into the base around it. The lid support beam (section 3) drops into the wall tops last, before the lid. The PSU can also go in after the walls, by the removal path below in reverse. Base tiles print as modeled, bottom on the bed. Wall panels print **outer face down**, so the bottom tabs lie on the bed; in `wall_front_1` and `wall_rear_1` the ridge behind the lid beam's slot is a `16.4 mm` bridge. Lid tiles are flipped so the top face is on the bed.
 
 **PSU removal:** the walls can stay in place. The PSU's floor stops are only `5.5 mm` high (`psu_stop_h`), so it can slide out from under the rear and right wall-top lips:
@@ -229,6 +238,7 @@ alcatraz-case/
 ├── assembly.scad            # Full assembly view & single-part export router
 ├── lib/
 │   ├── primitives.scad      # Rounded boxes, dovetails, fan grilles, hex vents, standoffs
+│   ├── markings.scad        # Part names and front arrows debossed inside the shell parts
 │   └── components.scad      # Reference models (ITX board, PSU, HDDs, fans, VEVOR rack shelf)
 ├── parts/
 │   ├── base.scad            # 2×4 floor tiles, keystoned seams, wall-bottom pockets
