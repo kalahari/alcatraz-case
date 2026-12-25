@@ -1,7 +1,7 @@
 // =============================================================================
 // Alcatraz Case - Parametric Configuration (4U Compact-Depth Layout)
 // 4U Enclosed 3D-Printed Server Case for VEVOR 2U 14" 19" Rack Shelf
-// Components: Radxa ROCK 5 ITX, ASRock CL-550B ATX PSU (vertical, front-facing),
+// Components: Radxa ROCK 5 ITX, ASRock CL-550B ATX PSU (vertical, facing the rear),
 //             4x 3.5" SATA HDDs on front-removable sleds, 2x 120mm rear fans
 // =============================================================================
 

@@ -52,7 +52,7 @@ Side walls carry the males. Front/rear walls carry the sockets. Each side wall s
 | | **Previous (reset)** | **Now** |
 |---|---|---|
 | **Male** | None | `dt_male_tab` on each side-panel front/rear end |
-| **Female** | None | `dt_female_pocket` in the front/rear end of `front_0`/`3` and `rear_0`/`3`, with `end_clear = 0` |
+| **Female** | None | `dt_female_pocket` in the front/rear end of `front_0`/`2` and `rear_0`/`2`, with `end_clear = 0` |
 | **Reach** | Plain plates | Male extends through the front/rear thickness (`depth = wall_t`); `length = wall_t` fills the side-wall thickness. Pocket length matches `wall_t` |
 | **Insertion** | Unjoined | Left `axis="+x"`; right `axis="-x"` (press toward centre) |
 | **Plates** | Both plates ran to the outer corner | Side plates stop at the front/rear inner faces; front/rear own the corner square |

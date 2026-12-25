@@ -288,7 +288,7 @@ These parts are **frozen** because they have already been printed, so the rest o
 
 - HDD cage and drive sleds: printed since 2026-12-07, baseline commit `a9ea4b1`
 
-The script re-exports each frozen part from the current source and compares it byte-for-byte with its STL at that part's baseline commit. It exits non-zero if any of them would change, including changes that only reach them through shared `config.scad` values (for example the lid's rim thickness `lid_t`, which sets the cage height). `export_stls.sh` runs it at the end and prints a warning on failure. If a frozen part is deliberately changed and reprinted, update its baseline in the `FROZEN` list in the script. Setting `FROZEN_REF` compares every part against that one commit instead.
+The script re-exports each frozen part from the current source and compares it byte-for-byte with its STL at that part's baseline commit. It exits non-zero if any of them would change, including changes that only reach them through shared `config.scad` values (for example the lid's rim thickness `lid_t`, which sets the cage height). `export_stls.sh` runs it at the end, after writing the STLs, and exits non-zero if it fails. If a frozen part is deliberately changed and reprinted, update its baseline in the `FROZEN` list in the script. Setting `FROZEN_REF` compares every part against that one commit instead.
 
 ### Custom section views
 `section_xz.scad` cuts the full assembly on an X/Z plane. `mode="slab"` draws a flat, per-part-colored profile; `mode="cutaway"` removes everything in front of the plane. Override the cut with `-D 'cut_y=<mm>'` and aim the camera at the same Y:

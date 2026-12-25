@@ -74,15 +74,6 @@ module hex_vents(w, h, depth, hole_d = 6.0, hole_pitch = 7.5, clip_r = 0, skip_x
     }
 }
 
-// IEC C14 Panel-Mount Inlet Cutout (centered at [0,0], cuts along Z)
-module iec_c14_cutout(depth = 10) {
-    rbox(c14_cutout_w, c14_cutout_h, depth, r = 1.5, center = true);
-    for (sx = [-1, 1]) {
-        translate([sx * c14_hole_spacing / 2, 0, 0])
-            cylinder(h = depth, d = m3_hole_d, center = true);
-    }
-}
-
 // Standard ATX PSU rear exhaust + 4 mounting holes (150x86 face, centered at [0,0], cuts along Z)
 // Hole pattern: ATX12V 2.0 design guide, Figures 8/9. The pair 138 mm apart (-Y here) is on the side
 // opposite the fan; the fan-side pair (+Y) is 114 mm apart.

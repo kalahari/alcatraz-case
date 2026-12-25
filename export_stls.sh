@@ -61,4 +61,7 @@ ls -lh "${OUT_DIR}"/*.stl
 
 echo ""
 echo "Checking frozen parts..."
-"${SCRIPT_DIR}/check_frozen.sh" || echo "WARNING: a frozen (already printed) part has changed -- see above"
+if ! "${SCRIPT_DIR}/check_frozen.sh"; then
+  echo "ERROR: a frozen (already printed) part has changed, or could not be checked -- see above" >&2
+  exit 1
+fi
