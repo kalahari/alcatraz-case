@@ -109,7 +109,9 @@ wall_side_foot_ys = [
 tol         = 0.25;    // General sliding/fit tolerance
 m3_hole_d   = 3.4;     // M3 clearance hole
 m3_insert_d = 4.3;     // M3 heat-set insert hole for 4.5 mm OD x 6 mm inserts (ITX standoffs)
-m3_insert_h = 6.0;     // M3 heat-set insert depth
+m3_insert_h = 6.0;     // M3 heat-set insert length
+m3_hole_h   = 9.5;     // Depth of that hole: room under the insert for the screw's end and for melted plastic. An M3 x 8 screw
+                       // reaches 6.4 mm down through a 1.6 mm board, an M3 x 10 8.4 mm
 m4_hole_d   = 4.4;     // M4 clearance hole (shelf & fan mounting)
 
 // --- 3.5" SATA HDD & Front-Removable Sled ---
@@ -246,6 +248,7 @@ itx_w = 170.0;
 itx_d = 170.0;
 itx_pcb_t = 1.6;
 itx_standoff_h = 10.0;
+assert(m3_hole_h >= m3_insert_h + 3 && floor_t + itx_standoff_h - m3_hole_h >= 3.2, "ITX standoff holes too shallow, or too close to the case bottom");
 
 // Position ITX board in Front-Center, I/O flush with front wall
 itx_x = cage_x + cage_w + 6.0;  // 162.6 mm (6 mm gap to HDD cage; board edge 332.6 clears the PSU stops at 337.1)

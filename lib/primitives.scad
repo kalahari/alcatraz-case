@@ -34,15 +34,6 @@ module rbox(w, d, h, r = 2, center = false) {
         rrect(w, d, r = r, center = center);
 }
 
-// Standoff boss with M3 heat-set insert hole
-module m3_standoff(h = 10, od = 8.0) {
-    difference() {
-        cylinder(h = h, d = od);
-        translate([0, 0, h - m3_insert_h])
-            cylinder(h = m3_insert_h + 0.5, d = m3_insert_d);
-    }
-}
-
 // Fan cutout (bore + 4x M4 mounting holes), oriented along Z axis (extrude through wall)
 module fan_cutout(size = fan_size, spacing = fan_hole_spacing, bore_d = fan_bore_d, depth = 10, hole_d = 6.0) {
     // Center airflow bore: 6 mm hex lattice (same as the drive sleds & cage), whole holes only inside the bore
