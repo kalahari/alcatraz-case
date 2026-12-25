@@ -96,9 +96,9 @@ wall_front_foot_xs = [
     [352, 382, 412]
 ];
 wall_rear_foot_xs = [
-    [22.5, 46.5, 70.5, 94.5, 122, 146, 170],
-    [199, 231, 258, 285, 312],
-    [358, 386, 414]
+    [22.5, 46.5, 70.5, 94.5, 122, 146],
+    [170, 199, 231, 258, 285],
+    [312, 358, 386, 414]
 ];
 wall_side_foot_ys = [
     [24, 48, 72, 96],
@@ -245,7 +245,7 @@ itx_pcb_t = 1.6;
 itx_standoff_h = 10.0;
 
 // Position ITX board in Front-Center, I/O flush with front wall
-itx_x = cage_x + cage_w + 6.0;  // 162.6 mm (6 mm gap to HDD cage; board edge 332.6 clears the PSU stops at 337.6)
+itx_x = cage_x + cage_w + 6.0;  // 162.6 mm (6 mm gap to HDD cage; board edge 332.6 clears the PSU stops at 337.1)
 itx_y = wall_t + 1.5;           // Slight clearance behind front I/O shield
 
 // Standard Mini-ITX 4 mounting holes relative to board corner (0,0) = Front-Left
@@ -297,6 +297,10 @@ base_t     = floor_t + psu_pad_h;  // 7.6: floor thickness; the walls stand on i
 
 psu_x = case_w - wall_t - psu_w - 2.0; // Right-aligned (340.8 mm; ~8 mm gap to the ITX board edge)
 psu_y = case_d - wall_t - psu_d;       // Flush with REAR wall!
+// Gaps between the PSU and its floor stops, for PSU size and print tolerance. Its four screws hold it to the rear wall.
+psu_stop_t    = 3.2;     // Stop thickness
+psu_gap_front = 1.0;     // Front stop: takes a PSU up to 141 mm deep
+psu_gap_left  = 0.5;     // Left stops (the right side has 2 mm to the wall)
 
 assert(cage_x >= wall_t + wall_top_lip + 0.8, "left wall-top lip must clear the HDD cage dropping in from above");
 // The PSU sits under the rear and right wall-top lips, so it goes on the base before the walls are pressed down.
@@ -311,11 +315,38 @@ case_vent_hole_d = 5.9;    // Chassis vents & fan grilles: 5.9 mm holes on the 7
 fan_thickness    = 25.0;
 fan_bore_d       = 116.0;
 rear_fan1_cx     = cage_x + cage_w / 2;  // Left rear fan, behind the HDD cage (83.4)
-rear_fan2_cx     = 280.0;  // Right rear fan: frame x 220..340, 0.8 mm clear of the PSU
-// Rear wall panel seams: halfway between the fans (181.7), and between the right fan's vent holes (end at X=338)
-// and the PSU's screw holes (start at X=344.9). They don't follow the base grid.
-wall_rear_seam_xs = [(rear_fan1_cx + rear_fan2_cx) / 2, 342.0];
+// Rear wall panel seams, placed to even out the three panels (157 / 139 / 136 mm) while keeping clear of the wall
+// feet: between the fans, and between the right fan and the PSU cutout. They don't follow the base grid.
+wall_rear_seam_xs = [157.0, 296.0];
+rear_fan2_cx     = (wall_rear_seam_xs[0] + wall_rear_seam_xs[1]) / 2;  // Right rear fan, centred on its panel (226.5): frame x 166.5..286.5.
+                                                                       // Its mounting and zip-tie holes straddle the lid beam's slot
 fan_zip_off      = 14.0;   // Extra zip-tie holes: 14 mm beyond the top/bottom M4 rows (outside the 120 mm frame edge)
+
+// --- Lid support beam (parts/lid_beam.scad): front to back under the lid's centre seam ---
+beam_x        = grid_seam_xs[1];                     // 216: under the seam where the four centre lid tiles meet
+beam_w        = 16.0;
+beam_h        = 30.0;                                // Depth, except at the front end and over the rear fan
+beam_z1       = lid_seat_z - lid_core_drop - 0.2;    // 162.6: top, 0.2 mm under the lid so the lid still sits on the walls
+beam_arm_z1   = lid_seat_z - key_recess;             // 166.4: hook top in the wall and lip, just under the lid's rim
+beam_ridge_z  = beam_z1 - 5.6;                       // 157: top of the lip's ridge, which the hooks rest on (5.6 = hook's thinnest section)
+beam_tooth_t  = 4.2;                                 // Tooth thickness, in from the wall's outside face; leaves a 4.7 mm ridge
+beam_tooth_h  = 6.0;                                 // How far the tooth hangs below the ridge top
+beam_fillet   = 0.8;                                 // Filled inside corners of the hook
+beam_gap      = 0.3;                                 // Clearance around the ridge and under the tooth
+beam_floor_t  = 2.7;                                 // Lip material under the slot (down to Z = 148)
+beam_pad_skin = 3.2;                                 // Lip material on each side of the slot
+beam_tol      = 0.2;                                 // Slot clearance per side (X)
+beam_fan_z    = floor_t + inner_h / 2 + fan_size / 2 + 1.2;            // 146.4: underside over the right rear fan
+beam_front_y  = 20.0;                                // The front end is that shallow too, back to here: a 14 mm cable bundle tied to the
+                                                     // front wall's upper zip loops passes underneath
+beam_step_y   = case_d - wall_t - 1 - fan_thickness - 1.4;             // 204.4: that shallow part starts here, ahead of the fan
+assert(beam_ridge_z - beam_tooth_h - beam_gap - beam_floor_t >= floor_t + inner_h / 2 + fan_size / 2 + 1.5, "beam socket must clear the top of the rear fan");
+beam_pad_x0   = beam_x - beam_w / 2 - beam_tol - beam_pad_skin;   // 204.6 .. 227.4: thickened lip around a slot
+beam_pad_x1   = beam_x + beam_w / 2 + beam_tol + beam_pad_skin;
+for (s = [-1, 1]) let(hx = rear_fan2_cx + s * fan_hole_spacing / 2)
+    assert(hx + 3 <= beam_pad_x0 || hx - 3 >= beam_pad_x1, "beam socket must clear the rear fan's zip-tie holes");
+for (x = concat(wall_front_seam_xs, wall_rear_seam_xs))
+    assert(x + key_pad_mid / 2 <= beam_pad_x0 || x - key_pad_mid / 2 >= beam_pad_x1, "beam sockets must clear the wall-top keys");
 
 // --- Front Panel Controls ---
 pwr_btn_d = 16.2;      // 16mm momentary power button
@@ -365,4 +396,4 @@ ser_port_r    = 1.0 + ser_port_clear;       // 2.5: corner radius, a true 1.5 mm
 assert(ser_usb_cx + ser_port_w / 2 <= 350.85 - 2.0, "serial port opening must clear the front-right vent holes");
 assert(ser_usb_cz - ser_port_h / 2 >= shelf_lip_h + 1.0, "serial port opening must clear the rack shelf lip");
 assert(ser_plate_t + ser_standoff - ser_insert_l - 0.3 >= 1.6, "serial insert pocket must leave a 1.6 mm web");
-assert(ser_pcb_y0 + ser_pcb_l + 2 < psu_y - 3.2, "serial mount must stay in front of the PSU front stop");
+assert(ser_pcb_y0 + ser_pcb_l + 2 < psu_y - psu_gap_front - psu_stop_t, "serial mount must stay in front of the PSU front stop");

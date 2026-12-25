@@ -10,7 +10,7 @@ Shared section params remain `dt_neck` / `dt_tip` / `dt_depth` / `dt_keystone` /
 
 ## 1. Flat mid-seams
 
-Seams: front `0|1`, `1|2` at `X = wall_front_seam_xs` (`153.9`, `332`); rear `0|1`, `1|2` at `X = wall_rear_seam_xs` (`181.7`, `342`); left `0|1` and right `0|1` at `Y = grid_seam_ys[0]` (`117.5`).
+Seams: front `0|1`, `1|2` at `X = wall_front_seam_xs` (`153.9`, `332`); rear `0|1`, `1|2` at `X = wall_rear_seam_xs` (`157`, `296`); left `0|1` and right `0|1` at `Y = grid_seam_ys[0]` (`117.5`).
 
 | | **Before (legacy)** | **After (current)** |
 |---|---|---|
@@ -104,6 +104,17 @@ Loose keys in `parts/wall_key.scad` drop in along `-z` across every mid-seam and
 - Plan frame: `u` along the wall, `n` in from the outer face. The keys span `n = key_n0 … key_n1`; the lip is `key_pad_t` thick around them.
 - The pocket's inner side slopes at 45° in the side walls and at mid-seams (no print support). The corner key's tongue enters the front / rear lip.
 - The same cutter is subtracted from both panels of a joint. Mid-seam tabs must stay `dt_min_gap` below the pockets (asserted in `parts/wall.scad`).
+
+---
+
+## 5. Lid support beam
+
+`parts/lid_beam.scad`: one loose beam at `X = beam_x` (`216`), dropped in along `-z` after the frame is on the base.
+
+- Hook ends, not dovetails. The arm rests on a ridge in the lip at `Z = beam_ridge_z`; the tooth (`beam_tooth_t` × `beam_tooth_h`) hangs outboard of the ridge, through the wall plate, and ends flush with the outside face. The tooth tip stays `beam_gap` off the slot floor so the ridge takes the load.
+- `beam_gap` is also the clearance either side of the ridge; `beam_tol` is the side clearance along `X`.
+- The slots sit in `wall_front_1` and `wall_rear_1`, clear of the key pockets, the rear fan and its zip-tie holes (asserted in `config.scad`).
+- Walls print outer face down, so the ridge's outboard face is a `16.4 mm` bridge over the slot.
 
 ---
 

@@ -1,6 +1,6 @@
 # Grid joint MODULE API (phase 1)
 
-Seams: `grid_seam_xs = [108, 216, 324]`, `grid_seam_ys = [117.5]`. Front wall panels: `wall_front_seam_xs = [153.9, 332]`; rear: `wall_rear_seam_xs = [181.7, 342]`.
+Seams: `grid_seam_xs = [108, 216, 324]`, `grid_seam_ys = [117.5]`. Front wall panels: `wall_front_seam_xs = [153.9, 332]`; rear: `wall_rear_seam_xs = [157, 296]`.
 Seated section: `dt_neck` / `dt_tip` / `dt_depth`. `dt_keystone` (0.15) per side at leading end only.
 No stops on new joints.
 
@@ -37,6 +37,8 @@ Ground truth: `parts/wall.scad` header, `wall_mid_joint`, corner joints, feet; m
 - Every outside edge is chamfered by `case_chamfer`: each shell part is intersected with `case_envelope()` (the lid with `lid_envelope()`, which adds the ears).
 
 **Wall-top keys** (`parts/wall_key.scad`): `wall_key(kind)` is one key as printed (`"mid"`, `"corner_a"`, `"corner_b"`), `wall_keys()` all ten seated, `wall_key_pads(side)` the thicker lip, `wall_key_pockets()` every pocket cutter. See `SEAM_CONTRACT.md` §4.
+
+**Lid support beam** (`parts/lid_beam.scad`): `lid_beam()` seated, `lid_beam_print()` as printed, `beam_socket_pad(side)` the thicker lip, `beam_socket(side)` the socket cutter (`side` = `"front"` / `"rear"`). See `SEAM_CONTRACT.md` §5.
 
 **3) Wall → base feet:**
 - `dt_male_tab`, `axis="-z"`, `length=base_t`, `depth=wall_foot_depth` (**≤ `wall_t`**). Neck on the **outer** face; tip at/near the inner face — no interior-floor bite past the inner wall face.

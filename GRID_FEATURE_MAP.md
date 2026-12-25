@@ -1,6 +1,6 @@
 # Alcatraz grid-panel feature → part map
 
-**Grid:** cols `c0–c3` = X bands [0,108), [108,216), [216,324), [324,432); rows `r0/r1` = Y [0,117.5), [117.5,235). The front wall has its own bands: `wall_front_0` [0,153.9), `wall_front_1` [153.9,332), `wall_front_2` [332,432]. So does the rear wall: `wall_rear_0` [0,181.7), `wall_rear_1` [181.7,342), `wall_rear_2` [342,432].
+**Grid:** cols `c0–c3` = X bands [0,108), [108,216), [216,324), [324,432); rows `r0/r1` = Y [0,117.5), [117.5,235). The front wall has its own bands: `wall_front_0` [0,153.9), `wall_front_1` [153.9,332), `wall_front_2` [332,432]. So does the rear wall: `wall_rear_0` [0,157), `wall_rear_1` [157,296), `wall_rear_2` [296,432].
 
 ## Frozen parts → tile constraints
 
@@ -18,6 +18,7 @@
 | Base perimeter females | Perimeter `base_*_*` |
 | Corner: side males; front/rear sockets; press toward centre | Males `wall_left_*` / `wall_right_*`; sockets `wall_front_0`/`2`, `wall_rear_0`/`2` |
 | Wall-top keys: 6 × `wall_key_mid`, 2 × `wall_key_corner_a` (FL, RR), 2 × `wall_key_corner_b` (FR, RL) | Pockets in every `wall_*_*` |
+| Lid support beam (`lid_beam`, X = 216) | Sockets in `wall_front_1` / `wall_rear_1` |
 | Wall frame then press −Z into base | All walls → base |
 
 ## Chassis — structure & floor
@@ -50,7 +51,7 @@
 | Feature | New part |
 |---------|----------|
 | Rear fan #1 (cx≈83.4) | `wall_rear_0` |
-| Rear fan #2 (cx≈280) | `wall_rear_1` |
+| Rear fan #2 (cx≈226.5) | `wall_rear_1` |
 | PSU rear cutout | `wall_rear_2` |
 
 ## Lid

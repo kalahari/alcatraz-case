@@ -53,7 +53,7 @@ module fan_cutout(size = fan_size, spacing = fan_hole_spacing, bore_d = fan_bore
         translate([sx * spacing / 2, sy * spacing / 2, 0])
             cylinder(h = depth, d = m4_hole_d, center = true);
     }
-    // Extra zip-tie holes above the top row and below the bottom row
+    // Extra zip-tie holes above the top row and below the bottom row.
     for (sx = [-1, 1], sy = [-1, 1]) {
         translate([sx * spacing / 2, sy * (spacing / 2 + fan_zip_off), 0])
             cylinder(h = depth, d = m4_hole_d, center = true);
@@ -93,16 +93,23 @@ module iec_c14_cutout(depth = 10) {
 }
 
 // Standard ATX PSU rear exhaust + 4 mounting holes (150x86 face, centered at [0,0], cuts along Z)
+// Hole pattern: ATX12V 2.0 design guide, Figures 8/9. The pair 138 mm apart (-Y here) is on the side
+// opposite the fan; the fan-side pair (+Y) is 114 mm apart.
 module atx_psu_cutout(depth = 10) {
-    // Exhaust opening (150mm along X, 86mm along Y before rotation)
-    rbox(150 - 22, 86 - 18, depth, r = 4, center = true);
-    // 4 standard ATX PSU screw holes on 150x86 face
     psu_holes = [
         [-150/2 + 6,  -86/2 + 6],
         [ 150/2 - 6,  -86/2 + 6],
         [-150/2 + 6,   86/2 - 16],
-        [ 150/2 - 12,  86/2 - 6]
+        [ 150/2 - 30,  86/2 - 6]
     ];
+    // Exhaust opening (150mm along X, 86mm along Y before rotation). It keeps clear of each hole by
+    // 3.1 mm so the screw heads have wall to clamp; only the last hole is close enough to notch it.
+    difference() {
+        rbox(150 - 22, 86 - 18, depth, r = 4, center = true);
+        for (p = psu_holes)
+            translate([p[0], p[1], 0])
+                cylinder(h = depth + 1, d = 10, center = true);
+    }
     for (p = psu_holes) {
         translate([p[0], p[1], 0])
             cylinder(h = depth, d = 3.8, center = true);

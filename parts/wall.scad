@@ -2,7 +2,7 @@
 // Alcatraz grid walls — 10 outer-face-down panels
 //
 //   wall_front(0..2)  X bands [0,153.9) [153.9,332) [332,432], split at wall_front_seam_xs
-//   wall_rear (0..2)  X bands [0,181.7) [181.7,342) [342,432], split at wall_rear_seam_xs, at Y = case_d
+//   wall_rear (0..2)  X bands [0,157) [157,296) [296,432], split at wall_rear_seam_xs, at Y = case_d
 //   wall_left (0..1)  Y bands [0,117.5) [117.5,235), at X = 0; plate stops at the front/rear inner faces
 //   wall_right(0..1)  same Y bands, at X = case_w; plate stops at the front/rear inner faces
 //
@@ -33,6 +33,9 @@
 // Top keys: loose keys (parts/wall_key.scad) drop into pockets in the wall tops across
 // every mid-seam and corner. The lip is key_pad_t thick there; the top mid-seam tabs stop below.
 //
+// Lid beam: the front and rear walls each have one slot through the lip and plate for the beam under the lid
+// (parts/lid_beam.scad), both in panel 1.
+//
 // Lid: drops straight down onto the wall tops; outer faces stay solid.
 // show = "frame" | "front0".."front2" | "rear0".."rear2" | "left0"|"left1"
 //      | "right0"|"right1"
@@ -41,6 +44,7 @@
 include <../config.scad>
 use <../lib/primitives.scad>
 use <wall_key.scad>
+use <lid_beam.scad>
 
 show = "frame";
 
@@ -120,8 +124,8 @@ front_seam_tabs = [
     [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [160, 8]]   // X = 332, solid from floor to lip
 ];
 rear_seam_tabs = [
-    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [160, 8]],  // X = 181.7, between the fans
-    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [160, 8]]   // X = 342, between fan 2 and the PSU
+    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [160, 8]],  // X = 157, between the fans
+    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [160, 8]]   // X = 296, between fan 2 and the PSU
 ];
 for (seam = concat(front_seam_tabs, rear_seam_tabs), t = seam)
     assert(t[0] - t[1] >= wall_z0 + 0.5 && t[0] <= wall_z1 - 0.5, "front/rear mid-seam tab breaks the wall edge");
@@ -499,6 +503,8 @@ function front_foot_centers(i) = wall_front_foot_xs[i];
 function rear_foot_centers(i) = wall_rear_foot_xs[i];
 function side_foot_centers(r) = wall_side_foot_ys[r];
 
+function has_beam(x0, x1) = beam_x > x0 && beam_x < x1;   // this panel holds an end of the lid beam
+
 module wall_front(i) { intersection() { wall_front_square(i); case_envelope(); } }
 
 module wall_front_square(i) {
@@ -509,6 +515,7 @@ module wall_front_square(i) {
             wall_plate_x(x0, x1);
             wall_top_lip_front(max(x0, wall_t), min(x1, case_w - wall_t));
             clip_x(x0, x1) wall_key_pads("front");
+            if (has_beam(x0, x1)) beam_socket_pad("front");
             front_mid_males(i);
             wall_feet_along_x(front_foot_centers(i), 0, "+y");
             // Lugs and zip anchors are filtered by the plate span after union
@@ -524,6 +531,7 @@ module wall_front_square(i) {
         }
         front_mid_females(i);
         wall_key_pockets();
+        if (has_beam(x0, x1)) beam_socket("front");
         if (i == 0) corner_females("left", false);
         if (i == len(wall_front_seam_xs)) corner_females("right", false);
         front_cuts(i);
@@ -541,11 +549,13 @@ module wall_rear_square(i) {
             wall_plate_rear(x0, x1);
             wall_top_lip_rear(max(x0, wall_t), min(x1, case_w - wall_t));
             clip_x(x0, x1) wall_key_pads("rear");
+            if (has_beam(x0, x1)) beam_socket_pad("rear");
             rear_mid_males(i);
             wall_feet_along_x(rear_foot_centers(i), case_d, "-y");
         }
         rear_mid_females(i);
         wall_key_pockets();
+        if (has_beam(x0, x1)) beam_socket("rear");
         if (i == 0) corner_females("left", true);
         if (i == len(wall_rear_seam_xs)) corner_females("right", true);
         rear_cuts(i);
@@ -613,6 +623,7 @@ function wall_dt_boxes(side) =
             [str("mid seam ", seams[i], " tab top Z=", t[0]), seams[i] - wall_mid_depth, seams[i], t[0] - t[1], t[0]]],
         [for (e = [0, u1 - wall_t], z = corner_tab_zs)
             [str("corner at ", e == 0 ? 0 : u1, " tab Z=", z), e, e + wall_t, z - corner_tab_tip / 2, z + corner_tab_tip / 2]],
+        [if (along_x) ["lid beam socket", beam_x - beam_w / 2, beam_x + beam_w / 2, beam_ridge_z - beam_tooth_h - beam_gap, lid_seat_z]],
         [for (panel = feet, u = panel)
             [str("foot ", u), u - dt_tip / 2, u + dt_tip / 2, 0, base_t]]
     );

@@ -38,6 +38,7 @@ done
 for k in mid corner_a corner_b; do
   export_part "wall_key_${k}" "wall_key_${k}.stl"
 done
+export_part "lid_beam" "lid_beam.stl"
 export_part "sled"  "hdd_sled.stl"
 export_part "door"  "hdd_door.stl"
 export_part "cage"  "hdd_cage.stl"

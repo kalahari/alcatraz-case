@@ -23,6 +23,7 @@ psu:chassis psu:lid psu:fans
 serial:chassis serial:lid serial:itx serial:psu shelf:serial
 fans:chassis fans:lid lid:chassis
 keys:chassis keys:lid keys:psu keys:cage keys:fans cage_drop:keys
+beam:chassis beam:lid beam:keys beam:cage beam:sleds beam:hdds beam:door beam:door_entry beam:itx beam:psu beam:serial beam:fans cage_drop:beam
 sweep0:chassis sweep1:chassis sweep2:chassis sweep3:chassis
 shelf:chassis shelf:lid shelf:door shelf:door_entry shelf:sleds shelf:hdds
 cage_drop:chassis cage_drop:psu cage_drop:itx cage_drop:serial bosses:cage bosses:itx bosses:psu bosses:fans bosses:sleds bosses:hdds"

@@ -13,6 +13,7 @@ groups = [
     ["base",      "#9e9e9e"],
     ["walls",     "#bdbdbd"],
     ["keys",      "#ef6c00"],
+    ["beam",      "#c0a000"],
     ["lid_l",     "#757575"],
     ["lid_r",     "#8a8a8a"],
     ["cage",      "#d84315"],

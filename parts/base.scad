@@ -375,17 +375,19 @@ module itx_standoff_notches(c, r) {
 // -----------------------------------------------------------------------------
 
 module psu_stops_world() {
-    translate([psu_x - 3.2, psu_y + 20, floor_t])
-        cube([3.2, 24.0, psu_pad_h + 14.0]);
-    translate([psu_x - 3.2, psu_y + psu_d - 44, floor_t])
-        cube([3.2, 24.0, psu_pad_h + 14.0]);
-    translate([psu_x + 20, psu_y - 3.2, floor_t])
-        cube([46.0, 3.2, psu_pad_h + 10.0]);
+    x0 = psu_x - psu_gap_left - psu_stop_t;
+    y0 = psu_y - psu_gap_front - psu_stop_t;
+    translate([x0, psu_y + 20, floor_t])
+        cube([psu_stop_t, 24.0, psu_pad_h + 14.0]);
+    translate([x0, psu_y + psu_d - 44, floor_t])
+        cube([psu_stop_t, 24.0, psu_pad_h + 14.0]);
+    translate([psu_x + 20, y0, floor_t])
+        cube([46.0, psu_stop_t, psu_pad_h + 10.0]);
 }
 
 module psu_stops(c, r) {
-    x0 = psu_x - 3.2;
-    y0 = psu_y - 3.2;
+    x0 = psu_x - psu_gap_left - psu_stop_t;
+    y0 = psu_y - psu_gap_front - psu_stop_t;
     x1 = psu_x + psu_w;
     y1 = psu_y + psu_d;
     if (overlaps_tile(c, r, x0, y0, x1, y1))

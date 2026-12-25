@@ -1,7 +1,7 @@
 // =============================================================================
 // Alcatraz Case - Master Assembly & Part Export Entrypoint (4U Compact)
 //
-// The live case is the 2×4 grid: base tiles, ten wall panels, wall-top keys, lid tiles.
+// The live case is the 2×4 grid: base tiles, ten wall panels, wall-top keys, lid beam, lid tiles.
 //
 // CLI export examples:
 //   openscad -D 'part="base_c0_r0"'    -o stl/base_c0_r0.stl assembly.scad
@@ -15,6 +15,7 @@ use <lib/components.scad>
 use <parts/base.scad>
 use <parts/wall.scad>
 use <parts/wall_key.scad>
+use <parts/lid_beam.scad>
 use <parts/hdd_sled.scad>
 use <parts/hdd_door.scad>
 use <parts/lid.scad>
@@ -27,7 +28,7 @@ use <parts/hdd_cage.scad>
 // "wall_left_0", "wall_left_1", "wall_right_0", "wall_right_1"
 // "lid_c0_r0" .. "lid_c3_r1", plus "lid_l" / "lid_r" preview groupings (lid_half)
 // "wall_key_mid", "wall_key_corner_a", "wall_key_corner_b"
-// "sled", "door", "cage"
+// "lid_beam", "sled", "door", "cage"
 part = "assembly";
 
 // --- Assembly Display Toggles ---
@@ -41,7 +42,7 @@ pull_sled_0     = 0;    // Pull out drive bay 0 by N mm to show removability
 explode         = 0;    // Explode distance (mm). Separates each base/wall/lid tile.
 show_shelf      = false; // Show the VEVOR rack shelf reference model
 
-// only = "all" or one group: "base", "walls", "keys", "sleds", "hdds", "itx", "psu", "serial", "fans",
+// only = "all" or one group: "base", "walls", "keys", "beam", "sleds", "hdds", "itx", "psu", "serial", "fans",
 //        "cage", "door", "lid_l", "lid_r", "shelf"
 // "chassis" is not a group; interference.scad draws base + walls for that name.
 // sled_i = -1 for all bays, or a bay index to emit only that sled / drive (used by interference.scad)
@@ -82,6 +83,12 @@ module full_assembly(only = "all", sled_i = -1) {
     // Wall-top keys. They span two panels, so an exploded view leaves them out.
     if (want("keys") && explode == 0)
         color("#ef6c00") wall_keys();
+
+    // Beam under the lid's centre seam, resting in the front and rear wall lips
+    if (want("beam"))
+        color("#f9a825")
+        translate([0, 0, explode / 2])
+            lid_beam();
 
     // 4 Front-Removable 3.5" HDD Sleds + Mock Drives
     if (show_sleds) {
@@ -193,6 +200,8 @@ if (part == "assembly") {
     wall_key("corner_a");
 } else if (part == "wall_key_corner_b") {
     wall_key("corner_b");
+} else if (part == "lid_beam") {
+    lid_beam_print();
 } else if (part == "cage") {
     hdd_cage();
 } else {
