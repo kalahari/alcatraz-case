@@ -305,11 +305,19 @@ psu_x = case_w - wall_t - psu_w - 2.0; // Right-aligned (340.8 mm; ~8 mm gap to 
 psu_y = case_d - wall_t - psu_d;       // Flush with REAR wall!
 // Gaps between the PSU and its floor stops, for PSU size and print tolerance. Its four screws hold it to the rear wall.
 psu_stop_t    = 3.2;     // Stop thickness
+psu_stop_h    = 1.5;     // Stop height above the floor the PSU stands on: low enough to lift the PSU over (see psu_out_*)
 psu_gap_front = 1.0;     // Front stop: takes a PSU up to 141 mm deep
 psu_gap_left  = 0.5;     // Left stops (the right side has 2 mm to the wall)
 
 assert(cage_x >= wall_t + wall_top_lip + 0.8, "left wall-top lip must clear the HDD cage dropping in from above");
-// The PSU sits under the rear and right wall-top lips, so it goes on the base before the walls are pressed down.
+// The PSU sits under the rear and right wall-top lips. To take it out past them with the walls in place, raise it over
+// its stops, slide it forward and left, then lift it straight up (check_interference.sh, psu_out).
+psu_out_up    = 2.0;     // Raise, under the key pads (2.4 mm of headroom)
+psu_out_fwd   = 7.5;     // Slide clear of the rear lip (6 mm)
+psu_out_left  = 5.0;     // Slide clear of the right lip (4 mm)
+psu_guard_t   = 5.0;     // Allowance for a wire guard on the PSU's fan (left side)
+assert(psu_out_up > psu_stop_h && psu_out_up < lid_seat_z - key_pad_t - floor_t - psu_pad_h - psu_h, "PSU must lift over its stops under the wall-top key pads");
+assert(psu_y - psu_out_fwd + psu_d < case_d - wall_t - wall_top_lip && psu_x - psu_out_left + psu_w < case_w - wall_t - wall_top_lip, "PSU must slide clear of the wall-top lips");
 assert(floor_t + psu_pad_h + psu_h <= lid_seat_z - wall_top_lip_t - 1, "PSU must fit under the wall-top lips");
 
 assert(floor_t + psu_pad_h + psu_h <= lid_seat_z - key_pad_t - 1, "PSU must fit under the wall-top key pads");

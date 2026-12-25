@@ -32,7 +32,7 @@
 | ITX M3 standoffs | `base_c1_r0`, `base_c1_r1`, `base_c3_r0`, `base_c3_r1` (one each) | Insert holes reach into the solid floor |
 | PSU stops | `base_c3_r0` / `base_c3_r1` | — |
 | Door hook lugs | `wall_front_0`, `wall_front_1` | — |
-| Wall-top lips | Every `wall_*_*` | Clear of the frozen cage's drop-in path; PSU goes in before the walls |
+| Wall-top lips | Every `wall_*_*` | Clear of the frozen cage's drop-in path; PSU slides forward and left to clear them |
 | FT232H serial mount + inserts | `base_c3_r0` | mates `wall_front_2` USB |
 
 ## Front wall cutouts

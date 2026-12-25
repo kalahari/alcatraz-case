@@ -381,7 +381,8 @@ module itx_standoff_notches(c, r) {
 }
 
 // -----------------------------------------------------------------------------
-// PSU stops, clipped to this tile. The PSU stands on the floor itself. The
+// PSU stops, clipped to this tile. The PSU stands on the floor itself. They are
+// low (psu_stop_h) so it can be lifted over them and slid out past the wall-top lips. The
 // left-front stop crosses Y=117.5 and is split there.
 // -----------------------------------------------------------------------------
 
@@ -389,11 +390,11 @@ module psu_stops_world() {
     x0 = psu_x - psu_gap_left - psu_stop_t;
     y0 = psu_y - psu_gap_front - psu_stop_t;
     translate([x0, psu_y + 20, floor_t])
-        cube([psu_stop_t, 24.0, psu_pad_h + 14.0]);
+        cube([psu_stop_t, 24.0, psu_pad_h + psu_stop_h]);
     translate([x0, psu_y + psu_d - 44, floor_t])
-        cube([psu_stop_t, 24.0, psu_pad_h + 14.0]);
+        cube([psu_stop_t, 24.0, psu_pad_h + psu_stop_h]);
     translate([psu_x + 20, y0, floor_t])
-        cube([46.0, psu_stop_t, psu_pad_h + 10.0]);
+        cube([46.0, psu_stop_t, psu_pad_h + psu_stop_h]);
 }
 
 module psu_stops(c, r) {

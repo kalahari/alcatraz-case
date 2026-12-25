@@ -6,6 +6,8 @@
 // "cage_drop" (a only): the whole HDD cage at 2 mm steps along its straight drop from above the walls to its
 //   seat. drop_k / drop_n split the steps between runs: run k of n takes every n-th step.
 // "bosses": the floor M4 insert bosses (shelf_inserts), base flare included.
+// "psu_out": the PSU, with a psu_guard_t thick fan guard, at steps along its way out past the wall-top lips:
+//   up over its stops, forward and left, then straight up.
 // "base_c0_r0", "lid_c0_r0", "wall_front_0", "wall_left_0" ..: one shell part, for checks against its neighbours.
 // a == b gives the group itself, which check_interference.sh uses to confirm that no group is empty.
 // Any other name stops with an error.
@@ -29,7 +31,7 @@ shell_parts = concat(
     [for (t = ["base", "lid"], c = [0 : grid_nx - 1], r = [0 : grid_ny - 1]) str(t, "_c", c, "_r", r)],
     [for (s = ["front", "rear"], i = [0 : 2]) str("wall_", s, "_", i)],
     [for (s = ["left", "right"], i = [0 : 1]) str("wall_", s, "_", i)]);
-special_groups = ["chassis", "lid", "door_entry", "above", "bosses", "cage_drop", "sweep0", "sweep1", "sweep2", "sweep3"];
+special_groups = ["chassis", "lid", "door_entry", "above", "bosses", "cage_drop", "psu_out", "sweep0", "sweep1", "sweep2", "sweep3"];
 
 function has(list, n) = len([for (g = list) if (g == n) 1]) > 0;
 for (n = [a, b])
@@ -42,6 +44,7 @@ module grp(n) {
     else if (n == "door_entry") translate([0, 0, door_entry_lift]) full_assembly("door");
     else if (n == "above") translate([0, shelf_y0, case_h]) cube([case_w, case_d, 44]);
     else if (n == "bosses") insert_bosses();
+    else if (n == "psu_out") psu_out_path();
     else if (len(n) == 6 && str(n[0], n[1], n[2], n[3], n[4]) == "sweep") sled_sweep(ord(n[5]) - 48);
     else if (has(shell_parts, n)) shell_part(n);
     else full_assembly(n);
@@ -80,6 +83,18 @@ module sled_sweep(i) {
         projection() rotate([-90, 0, 0]) {
             full_assembly("sleds", i);
             full_assembly("hdds", i);
+        }
+}
+
+module psu_out_path() {
+    steps = concat(
+        [for (z = [0.5 : 0.5 : psu_out_up]) [0, 0, z]],
+        [for (i = [1 : 8]) [-psu_out_left * i / 8, -psu_out_fwd * i / 8, psu_out_up]],
+        [for (z = [psu_out_up + 2 : 4 : case_h]) [-psu_out_left, -psu_out_fwd, z]]);
+    for (d = steps)
+        translate(d) translate([psu_x, psu_y, floor_t + psu_pad_h]) {
+            cube([psu_w, psu_d, psu_h]);
+            translate([-psu_guard_t, psu_d / 2, psu_h / 2]) rotate([0, 90, 0]) cylinder(h = psu_guard_t + 0.1, d = 124);
         }
 }
 

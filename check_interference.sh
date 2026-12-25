@@ -13,7 +13,8 @@
 # push-in entry position, hooks passing through the front-wall notches. above is a device standing on the lid.
 # shelf is the VEVOR rack shelf reference model the case sits on. bosses are the floor M4 insert bosses.
 # cage_drop is the whole HDD cage stepped along its straight drop from above the walls; the PSU, ITX board,
-# serial adapter and lid beam may already be in. Its steps are split over DROP_RUNS runs.
+# serial adapter and lid beam may already be in. psu_out is the PSU on its way out past the wall-top lips.
+# The cage_drop steps are split over DROP_RUNS runs.
 set -uo pipefail
 
 OPENSCAD="/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
@@ -86,6 +87,7 @@ sweep0:chassis sweep1:chassis sweep2:chassis sweep3:chassis
 shelf:chassis shelf:lid shelf:door shelf:door_entry shelf:sleds shelf:hdds shelf:beam
 bosses:cage bosses:itx bosses:psu bosses:fans bosses:sleds bosses:hdds
 cage_drop:chassis cage_drop:psu cage_drop:itx cage_drop:serial cage_drop:keys cage_drop:beam
+psu_out:chassis psu_out:keys psu_out:beam psu_out:itx psu_out:serial psu_out:fans psu_out:cage
 walls:base
 wall_front_0:wall_front_1 wall_front_1:wall_front_2 wall_rear_0:wall_rear_1 wall_rear_1:wall_rear_2
 wall_left_0:wall_left_1 wall_right_0:wall_right_1
