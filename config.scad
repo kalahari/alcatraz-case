@@ -13,7 +13,9 @@ case_d = 235.0;        // Compact depth! (~105mm shallower than 3U layout)
 case_h = 175.0;        // With the shelf's 1.35 mm sheet under it, 1.45 mm under 4U (177.8 mm)
 
 wall_t   = 3.2;        // Side/front/rear wall thickness (8x 0.4mm perimeters)
-floor_t  = 3.6;        // Datum the floor (base_t), PSU, ITX board and cage heights are measured from
+floor_t  = 3.6;        // Datum the floor (base_t), cage (cage_z0) and rear fan heights are measured from. Not the floor's surface: that is base_t
+psu_pad_h = 4.0;       // Floor surface above floor_t; the PSU stands on it (PSU top at 157.6)
+base_t    = floor_t + psu_pad_h;  // 7.6: floor thickness; the walls stand on it
 cage_z0  = floor_t + 5.0; // Height the HDD cage's feet stand at (8.6), in raised pockets on the floor. The printed cage's height is
                        // set by lid_seat_z - cage_z0 (cage_cap_top), so change case_h and this together
 lid_t    = 3.2;        // Lid thickness at its edge, where it rests on the walls (see lid_core_drop)
@@ -249,8 +251,9 @@ door_handle_d    = 8.0;                                       // Full-height cen
 itx_w = 170.0;
 itx_d = 170.0;
 itx_pcb_t = 1.6;
-itx_standoff_h = 15.0;
-assert(m3_hole_h >= m3_insert_h + 3 && floor_t + itx_standoff_h - m3_hole_h >= 3.2, "ITX standoff holes too shallow, or too close to the case bottom");
+itx_standoff_h = 11.0;                   // Above the floor's surface
+itx_z0 = base_t + itx_standoff_h;        // 18.6: underside of the board (world Z)
+assert(m3_hole_h >= m3_insert_h + 3 && m3_hole_h <= itx_standoff_h, "ITX standoff holes too shallow, or reaching below the floor's surface");
 
 // Position ITX board in Front-Center, I/O flush with front wall
 itx_x = cage_x + cage_w + 6.0;  // 162.6 mm (6 mm gap to HDD cage; board edge 332.6 clears the PSU stops at 337.1)
@@ -279,7 +282,7 @@ atx_in      = 25.4;
 io_cutout_w = 6.25 * atx_in;    // 158.75
 io_cutout_h = 1.75 * atx_in;    // 44.45
 io_cutout_x_offset = itx_holes[0][0] + 11.1 * atx_in - (5.196 + 6.25) * atx_in; // -2.44: aperture start (board X)
-io_cut_z0   = floor_t + itx_standoff_h - 0.088 * atx_in;                         // 16.36: aperture bottom (world Z)
+io_cut_z0   = itx_z0 - 0.088 * atx_in;                                           // 16.36: aperture bottom (world Z)
 // The shield presses in from inside the case. A shallow pocket in the wall's inside face puts the shield flange at
 // the spec distance from the board (the board itself can't move: itx_y also sets the frozen HDD cage's cage_fr_dy).
 // The outside face is flat, so the panel is io_panel_y1 thick at the aperture, over the spec's 0.94-1.32 mm.
@@ -300,8 +303,6 @@ assert(io_cut_z0 >= shelf_lip_h, "I/O aperture must stay above the rack shelf li
 psu_w = 86.0;          // Along X (vertical orientation)
 psu_d = 140.0;         // Along Y
 psu_h = 150.0;         // Along Z
-psu_pad_h = 4.0;       // Floor surface above floor_t; the PSU stands on it (PSU top at 157.6)
-base_t     = floor_t + psu_pad_h;  // 7.6: floor thickness; the walls stand on it
 
 psu_x = case_w - wall_t - psu_w - 2.0; // Right-aligned (340.8 mm; ~8 mm gap to the ITX board edge)
 psu_y = case_d - wall_t - psu_d;       // Flush with REAR wall!

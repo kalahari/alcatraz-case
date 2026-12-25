@@ -110,7 +110,7 @@ module full_assembly(only = "all", sled_i = -1) {
     // Mock Internal Components
     if (show_components) {
         if (want("itx"))
-        translate([itx_x, itx_y, floor_t + itx_standoff_h])
+        translate([itx_x, itx_y, itx_z0])
             mock_rock5_itx();
 
         if (want("psu"))

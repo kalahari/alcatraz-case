@@ -29,7 +29,7 @@
 | Cage rear wall stay + gusset | `wall_left_1` | — |
 | Cage anti-tilt rib | `wall_left_0` | ~75 mm into `wall_left_1` |
 | Shelf M4 bosses (6×) | FL→`base_c0_r0`; FR→`base_c3_r0`; rear→`base_c0_r1`…`base_c3_r1` | — |
-| ITX M3 standoffs | `base_c1_r0`, `base_c1_r1`, `base_c3_r0`, `base_c3_r1` (one each) | Insert holes reach into the solid floor |
+| ITX M3 standoffs | `base_c1_r0`, `base_c1_r1`, `base_c3_r0`, `base_c3_r1` (one each) | Insert holes end inside the standoffs, above the floor |
 | PSU stops | `base_c3_r0` / `base_c3_r1` | — |
 | Door hook lugs | `wall_front_0`, `wall_front_1` | — |
 | Wall-top lips | Every `wall_*_*` | Clear of the frozen cage's drop-in path; PSU slides forward and left to clear them |

@@ -335,18 +335,18 @@ module itx_standoffs(c, r) {
         x = itx_x + h[0];
         y = itx_y + h[1];
         if (in_tile(c, r, x, y))
-            translate([x, y, floor_t - 0.02])
+            translate([x, y, base_t - 0.02])
                 cylinder(h = itx_standoff_h + 0.02, r = itx_boss_r);
     }
 }
 
-// Heat-set insert holes, cut from the finished tile because they reach below the standoffs into the solid floor
+// Heat-set insert holes. They end inside the standoffs, above the floor's surface.
 module itx_standoff_holes(c, r) {
     for (h = itx_holes) {
         x = itx_x + h[0];
         y = itx_y + h[1];
         if (in_tile(c, r, x, y))
-            translate([x, y, floor_t + itx_standoff_h - m3_hole_h])
+            translate([x, y, itx_z0 - m3_hole_h])
                 cylinder(h = m3_hole_h + 1, d = m3_insert_d);
     }
 }
