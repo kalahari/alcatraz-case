@@ -2,6 +2,7 @@
 // a / b: any full_assembly(only = ...) group, or "chassis" (base + walls) / "lid" (all lid tiles).
 // "sweep0".."sweep3": the volume swept by that bay's sled + drive as it is pulled straight out along -Y.
 // "door_entry": the door raised to its push-in entry position (hooks through the wall notches).
+// "above": a device standing on the lid, as wide as the case and reaching forward to the rack ear face.
 // "cage_drop": the whole HDD cage at 2 mm steps along its straight drop from above the walls to its seat.
 // "bosses": the floor M4 insert bosses (shelf_inserts), base flare included.
 // lid_dz raises the lid above its seat, to check positions along the straight drop-in from above.
@@ -17,6 +18,7 @@ module grp(n) {
     if (n == "chassis") { full_assembly("base"); full_assembly("walls"); }
     else if (n == "lid") translate([0, 0, lid_dz]) { full_assembly("lid_l"); full_assembly("lid_r"); }
     else if (n == "door_entry") translate([0, 0, door_entry_lift]) full_assembly("door");
+    else if (n == "above") translate([0, shelf_y0, case_h]) cube([case_w, case_d, 44]);
     else if (n == "bosses") insert_bosses();
     else if (n == "cage_drop") cage_drop_sweep();
     else if (len(n) == 6 && str(n[0], n[1], n[2], n[3], n[4]) == "sweep") sled_sweep(ord(n[5]) - 48);

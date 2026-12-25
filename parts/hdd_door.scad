@@ -1,10 +1,10 @@
 // =============================================================================
 // Front Drive Bay Door (Perforated, Stepped Hook Attachment)
 // Covers recessed 4-bay HDD sleds & front SATA data/power connectors.
-// Three hook segments on each side edge hook behind matching lugs on the
+// Four short hook segments on each side edge hook behind matching lugs on the
 // inside of the front wall (see parts/wall.scad). Raise the door to the entry
 // position, push it in through the wall notches, then lower it so each hook head
-// sits behind its lug. A foot on the bottom edge rests on the sill.
+// sits behind its lug. The lift is short enough to do this with a device on the lid. A foot on the bottom edge rests on the sill.
 // =============================================================================
 
 include <../config.scad>

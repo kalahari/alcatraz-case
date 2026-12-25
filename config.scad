@@ -204,7 +204,7 @@ shelf_inserts = [[0, 1, 0], [1, 7, 0],
 function shelf_insert_pos(s) = [shelf_slot_cx(s[0], s[1]), shelf_slot_cy(s[2])];
 
 // --- Front Drive Door: stepped hook retention (option 1: fixed inside hooks) ---
-// The door's side edges carry three 25 mm hook segments each. A hook head sits inside the case behind a
+// The door's side edges carry four short hook segments each. A hook head sits inside the case behind a
 // matching lug on the front wall's inside face. To engage, the door is raised to the entry position, pushed
 // in through a notch in the wall, then lowered so each head sits behind its lug. The door foot rests on the sill.
 sled_open_x0   = cage_x + cage_wall - 0.5;                    // Sled opening left edge (world X, 12.9)
@@ -222,11 +222,14 @@ door_t         = 3.2;                                         // Door panel thic
 assert(case_w / 2 - lid_ear_w / 2 - lid_ear_r >= door_x0 + door_w + 2, "front lid ear must clear the HDD door as it lifts");
 door_z0        = sled_open_z0;                                // Door bottom (world Z, 10.0; 1.37 mm above the shelf lip)
 door_h         = sled_open_z1 - sled_open_z0;                 // Door height = sled opening height (143.6)
-door_notch_len = door_h / 6;                                  // Entry notch length (Z, 23.93): 3 lugs and 3 notches alternate up each
-                                                              // side, so the top notch ends level with the opening's top edge
-door_seg_len   = door_notch_len - 0.5;                        // Hook and lug length (Z, 23.43); 0.5 mm play through the notches
-door_seg_local = [for (i = [0 : 2]) 2 * i * door_notch_len];  // Hook segment bottoms, local Z, when locked
-door_entry_lift = door_notch_len + 0.25;                      // Door raised this much for the push-in entry (hooks centred in the notches)
+door_seg_n     = 4;                                           // Hooks up each side of the door
+door_seg_len   = 12.5;                                        // Hook and lug length (Z). Short, so the door needs little lift to come off
+door_notch_len = door_seg_len + 0.5;                          // Entry notch length (Z, 13.0), directly above each lug; 0.5 mm play
+door_seg_pitch = (door_h - 2 * door_notch_len) / (door_seg_n - 1);        // 39.2: puts the top notch's end level with the opening's top edge
+door_seg_local = [for (i = [0 : door_seg_n - 1]) i * door_seg_pitch];     // Hook segment bottoms, local Z, when locked
+door_entry_lift = door_notch_len + 0.25;                      // 13.25: door raised this much for the push-in entry (hooks centred in the notches)
+assert(door_seg_pitch >= 2 * door_notch_len + 1.6, "door notches and lugs overlap");
+assert(door_z0 + door_h + door_entry_lift <= case_h - 3, "door must lift off under a device standing on the lid");
 door_lug_w     = 3.0;                                         // Lug / notch width in X, at each side of the opening
 door_stem_t    = 1.6;                                         // Hook stem thickness (X), just inside the opening edge
 door_tol       = 0.10;                                        // Door hook sliding clearance (kept at 0.10; the door prints with 0.4 mm)

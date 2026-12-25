@@ -4,7 +4,7 @@
 # each LID_LIFTS height, stepping along the straight drop-in from above (its ribs hang 17 mm).
 # sweepN:chassis checks that drive sled N (with its drive) can be pulled straight out along -Y
 # through the front wall without hitting it (door removed). door_entry is the door raised to its
-# push-in entry position, hooks passing through the front-wall notches. shelf is the VEVOR rack shelf
+# push-in entry position, hooks passing through the front-wall notches. above is a device standing on the lid. shelf is the VEVOR rack shelf
 # reference model the case sits on. bosses are the floor M4 insert bosses. cage_drop is the whole HDD cage
 # stepped along its straight drop from above the walls; the PSU, ITX board and serial adapter may already be in.
 set -uo pipefail
@@ -17,7 +17,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 PAIRS="cage:chassis cage:lid cage:sleds cage:hdds cage:itx cage:door
 sleds:chassis sleds:lid sleds:door sleds:hdds hdds:chassis hdds:door
-door:chassis door:lid door_entry:chassis door_entry:lid
+door:chassis door:lid door_entry:chassis door_entry:lid door_entry:above
 itx:chassis itx:lid itx:psu itx:fans
 psu:chassis psu:lid psu:fans
 serial:chassis serial:lid serial:itx serial:psu shelf:serial

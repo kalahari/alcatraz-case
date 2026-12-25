@@ -9,7 +9,7 @@ echo "Rendering 4U compact assembly previews..."
 # 1. Front 3/4 Isometric (closed lid, door raised to entry, drive 0 pulled partway out)
 "$OPENSCAD" --backend=Manifold --render --imgsize=1400,900 \
   --camera=216,118,85,62,0,30,740 \
-  -D 'part="assembly"' -D 'show_lid=true' -D 'show_components=true' -D 'door_lift=24.2' -D 'pull_sled_0=30' \
+  -D 'part="assembly"' -D 'show_lid=true' -D 'show_components=true' -D 'door_lift=13.25' -D 'pull_sled_0=30' \
   -o renders/preview_front_iso.png assembly.scad
 
 # 2. Open-lid Interior Top-Front Isometric (door locked, shows recessed sleds + cable bay)
