@@ -61,6 +61,24 @@ The printed case, lid, cage, sleds, and door assemble **without fasteners**. The
 | 1 *(optional)* | Fan splitter / hub | If the board lacks enough fan headers |
 | 1 | VEVOR 2U 14" 19" rack shelf | Case sits on the shelf |
 
+### Filament
+Weights are for solid parts (100% infill), so real prints use less.
+
+| Part | Material | Up to | Why |
+| :--- | :--- | ---: | :--- |
+| Base (8 tiles) | PLA | `960 g` | Coolest part of the shell, lying on the steel shelf; stiff and prints flat |
+| Drive door | PLA | `75 g` | In the intake air, with almost no load |
+| HDD cage | PLA | `385 g` | In the intake air; the drives' weight presses straight down through its legs |
+| Drive sleds (4) | PLA or PETG | `220 g` | PLA works; PETG suits the flexing latches and tabs better |
+| Walls and wall-top keys | PETG | `710 g` | The rear wall sees the warm exhaust, and the walls carry the lid |
+| Lid beam | PETG | `125 g` | Under constant load in the warmest air |
+| Lid (8 tiles) | ABS | `725 g` | Heat collects here, and another device may stand on it |
+
+- **Heat:** PLA softens at about `55–60 °C` and can sag slowly under constant load from about `45–50 °C`, so keep it out of the lid, beam and rear wall. If PETG runs short, the front walls are the best ones to print in PLA.
+- **Joint fit:** `dt_tol = 0.05` has only been tested with PLA in PLA. Print the dovetail coupons first for the other pairs: PLA with PETG (base to walls), PETG with PETG (walls) and ABS with ABS (lid).
+- **ABS shrinkage:** ABS shrinks about `0.5–0.7%`, or `0.6–0.8 mm` across a tile. Print one lid tile, measure it and set the slicer's shrinkage compensation before printing the rest. Keep the printer closed, use a brim and ventilate the room. An all-ABS shell isn't recommended, because the base and wall joints are too tight for that shrinkage.
+- **Drive temperatures:** with a PLA cage and sleds, set a drive temperature alert at about `50 °C` and a shutdown at about `55 °C`, in case a fan stops. If the drives regularly run hotter than `50 °C`, reprint the sleds in PETG, then the cage.
+
 ---
 
 ## Renders
