@@ -79,6 +79,23 @@ Weights are for solid parts (100% infill), so real prints use less.
 - **ABS shrinkage:** ABS shrinks about `0.5–0.7%`, or `0.6–0.8 mm` across a tile. Print one lid tile, measure it and set the slicer's shrinkage compensation before printing the rest. Keep the printer closed, use a brim and ventilate the room. An all-ABS shell isn't recommended, because the base and wall joints are too tight for that shrinkage.
 - **Drive temperatures:** with a PLA cage and sleds, set a drive temperature alert at about `50 °C` and a shutdown at about `55 °C`, in case a fan stops. If the drives regularly run hotter than `50 °C`, reprint the sleds in PETG, then the cage.
 
+### Print Settings
+The shell is drawn in multiples of `0.8 mm`, so print it with a `0.8 mm` nozzle. A `0.6 mm` nozzle doesn't divide evenly into the `3.2 mm` walls or the `1.6 mm` webs between vent holes.
+
+| Part | Nozzle / layer | Wall loops | Top / bottom layers | Infill |
+| :--- | :--- | ---: | :--- | :--- |
+| Base (8 tiles) | `0.8` / `0.4 mm` | 3 | 4 / 4 | 20% |
+| Walls | `0.8` / `0.4 mm` | 3 | 4 / 4 | None left to fill: the `3.2 mm` walls are 8 layers, all solid |
+| Lid beam | `0.8` / `0.4 mm` | 4 | 4 / 4 | 25% |
+| Lid (8 tiles) | `0.8` / `0.4 mm` | 3 | 4 / 4 | 25% |
+| Wall-top keys | `0.4` / `0.2 mm` | 4 | 5 / 5 | 100% |
+| Drive door and sleds | `0.4` / `0.2 mm` | 4 | 5 / 5 | 25% |
+
+- **Infill pattern:** gyroid. A 45° grid also works, but its lines cross within each layer, where the nozzle can catch on them, and its long straight lines pull more on large ABS tiles. For more strength, add loops or shell layers before infill.
+- **Line width:** set `0.80 mm` for the walls. At Bambu Studio's default of `0.82 mm`, two lines are slightly too wide for the `1.6 mm` webs.
+- **Base layers:** add a height range modifier with `0.2 mm` layers from `7.6 mm` up. The cage pads (`8.6 mm`) and motherboard standoffs (`18.6 mm`) end halfway through a `0.4 mm` layer and could otherwise print `0.2 mm` high or low, and the cage has only `0.3 mm` of clearance under the lid.
+- **Coupons:** print the dovetail coupons with the same nozzle, loops and line width as the parts they stand for.
+
 ---
 
 ## Renders
