@@ -98,8 +98,8 @@ assert(wall_t <= sled_open_x0 - door_lug_w,
 // --- Copied chassis feature placement (world frame) ------------------------
 rear_fan_cz  = floor_t + inner_h / 2;
 
-zip_ctr_z   = [72, 139];
-zip_right_z = [17, 150];
+zip_ctr_z   = [77, 144];
+zip_right_z = [17, 155];
 // Half-round tie loops, printed standing on the wall's inner face. The tie runs along Z,
 // so it wraps around cables running horizontally.
 zip_arch_w  = 10.0;   // Loop length (Z)
@@ -120,12 +120,12 @@ pwr_btn_z = zip_ctr_z[1] - zip_z_lo - pwr_btn_nut_clear - pwr_btn_nut_d / 2;
 // Placed only in solid bands: door, I/O, vents, fans, button and zip anchors
 // punch the seam, so a full-height tail cannot live there.
 front_seam_tabs = [
-    [[160, 5.4]],                           // X = 153.9, above the door opening (the sill is too short; the base holds it)
-    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [160, 8]]   // X = 332, solid from floor to lip
+    [[13.4, 4.2], [165, 5.4]],              // X = 153.9, in the sill under the door opening and above it
+    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [165, 8]]   // X = 332, solid from floor to lip
 ];
 rear_seam_tabs = [
-    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [160, 8]],  // X = 157, between the fans
-    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [160, 8]]   // X = 296, between fan 2 and the PSU
+    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [165, 8]],  // X = 157, between the fans
+    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [165, 8]]   // X = 296, between fan 2 and the PSU
 ];
 for (seam = concat(front_seam_tabs, rear_seam_tabs), t = seam)
     assert(t[0] - t[1] >= wall_z0 + 0.5 && t[0] <= wall_z1 - 0.5, "front/rear mid-seam tab breaks the wall edge");
@@ -134,8 +134,8 @@ for (tabs = concat(front_seam_tabs, rear_seam_tabs, [side_left_seam_tabs, side_r
 // Side mid seams at Y = 117.5. Through-thickness joints stay in the plate.
 // The left stay sits at the cage's rear end, not on this seam; the anti-tilt rib is on
 // the inner face, so the left pockets stop at wall_t.
-side_left_seam_tabs  = [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [160, 8]];
-side_right_seam_tabs = [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [160, 8]];
+side_left_seam_tabs  = [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [165, 8]];
+side_right_seam_tabs = [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [165, 8]];
 assert(side_left_seam_tabs[0][0] - side_left_seam_tabs[0][1] >= wall_z0 + 0.5,
        "bottom left mid-seam tab breaks the wall foot");
 assert(side_left_seam_tabs[len(side_left_seam_tabs) - 1][0] <= wall_z1 - 0.5,
@@ -371,10 +371,11 @@ module io_pocket(margin, y0, y1) {
         cube([io_cutout_w + 2 * margin, y1 - y0, io_cutout_h + 2 * margin]);
 }
 
-module door_lugs() {
+// Only the lugs on this panel: one that merely touches the seam would leave a zero-thickness face there.
+module door_lugs(x0, x1) {
     for (lz = door_seg_local)
         for (lx = [sled_open_x0 - door_lug_w, sled_open_x1])
-            translate([lx, wall_t - 0.2, door_z0 + lz])
+            if (overlaps(lx, lx + door_lug_w, x0 + 0.01, x1 - 0.01)) translate([lx, wall_t - 0.2, door_z0 + lz])
                 cube([door_lug_w, door_lug_y1 - (wall_t - 0.2), door_seg_len]);
 }
 
@@ -474,7 +475,7 @@ module cage_stay_and_tilt() {
                 [wall_t + stay_w - 2, stay_y1 - 0.5]
             ]);
     // Anti-tilt rib along the cage's left side
-    tilt_z1 = floor_t + cage_base_z + cage_h;
+    tilt_z1 = cage_z0 + cage_base_z + cage_h;
     translate([wall_t - 0.5, cage_y - cage_stay_gap, tilt_z1 - cage_wall])
         cube([cage_x - cage_stay_gap - wall_t + 0.5, stay_y - (cage_y - cage_stay_gap), cage_wall]);
 }
@@ -522,7 +523,7 @@ module wall_front_square(i) {
             // via intersection, so a feature centred on this panel cannot leak.
             intersection() {
                 union() {
-                    door_lugs();
+                    door_lugs(x0, x1);
                     front_zip_anchors();
                 }
                 translate([x0, -1, -1])

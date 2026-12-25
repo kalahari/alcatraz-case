@@ -16,7 +16,7 @@
 // Joint contract (wall agent matches this exactly)
 //
 // The floor is base_t (7.6) thick right to the case edges. The frozen cage's feet
-// still stand at floor_t (3.6), in recessed pockets.
+// stand 1 mm above it, at cage_z0 (8.6), in tall pockets.
 //
 // Every tile-seam dovetail: axis="-z", length=base_t, origin Z = base_t.
 // Wide mouth at the top of the plate, narrow tip on the bed (Z=0). The female
@@ -254,7 +254,7 @@ function cage_feet(c, r) = [
 ];
 
 module cage_floor_pockets(c, r) {
-    pkt_h  = cage_lift - 0.3;
+    pkt_h  = cage_z0 - floor_t + cage_lift - 0.3;   // from floor_t up; solid below the foot
     pkt_gus_run = 5.0;
     pkt_o = pkt_c + pkt_w;
     for (f = cage_feet(c, r)) {
@@ -278,13 +278,13 @@ module cage_floor_pockets(c, r) {
     }
 }
 
-// The feet stand at floor_t, psu_pad_h below the floor's surface, so the cage keeps its height.
-// Behind a front foot the recess runs on under the leg's 45-deg rear bevel.
+// The feet stand at cage_z0. If that is below the floor's surface, the recess runs on behind a front foot,
+// under the leg's 45-deg rear bevel.
 module cage_foot_recesses(c, r) {
     for (f = cage_feet(c, r))
-        translate([f[0] - pkt_c, f[1] - pkt_c, floor_t])
+        translate([f[0] - pkt_c, f[1] - pkt_c, cage_z0])
             cube([foot_s + pkt_c + pkt_cr,
-                  foot_s + pkt_c + (f[2] ? psu_pad_h + 0.5 : pkt_c),
+                  foot_s + pkt_c + (f[2] ? max(pkt_c, base_t - cage_z0 + 0.5) : pkt_c),
                   cage_lift]);
 }
 

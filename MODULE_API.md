@@ -27,7 +27,7 @@ Ground truth: `parts/wall.scad` header, `wall_mid_joint`, corner joints, feet; m
 **1) Flat mid-seams** (`front_0|1`, `front_1|2` at `wall_front_seam_xs`; `rear_0|1`, `rear_1|2` at `wall_rear_seam_xs`; `left_0|1`, `right_0|1`):
 - Insertion `axis` = **wall normal** through the plate (`length = wall_mid_len = wall_t`): front `"+y"` from `Y=0`, rear `"-y"` from `Y=case_d`, left `"+x"` from `X=0`, right `"-x"` from `X=case_w`.
 - `protrude` = **across the seam** toward the lower-index panel (e.g. front `protrude="-x"`), with `depth = wall_mid_depth` (`wall_t − 2×wall_mid_skin`). Do **not** set both `axis` and `protrude` to the wall normal.
-- Male on the **higher-index** panel. The front `X = 153.9` seam has a tab only above the door (the `2.4 mm` sill is too short for one; the base holds the panels there); `side_left_seam_tabs` and `side_right_seam_tabs` now run the full wall height.
+- Male on the **higher-index** panel. The front `X = 153.9` seam has one tab above the door and a small one in the `7.4 mm` sill below it; `side_left_seam_tabs` and `side_right_seam_tabs` now run the full wall height.
 - Through-thickness only — **no** inward pads. Left clears frozen `cage_x = 10.2`; left mid-seam pockets use `end_clear = 0` so they stop at the inner face. Right mid-seam stays in the plate, clear of the PSU.
 
 **2) Corners** (front/rear × left/right) — side males into front/rear sockets:

@@ -69,7 +69,7 @@ if (a == "cage_drop")
     // Each step is intersected on its own: merging all the cages first takes minutes.
     for (dz = [2 * drop_k : 2 * drop_n : case_h])
         intersection() {
-            translate([cage_x, cage_y, floor_t + dz]) hdd_cage();
+            translate([cage_x, cage_y, cage_z0 + dz]) hdd_cage();
             if (b != a) grp(b); else translate([0, 0, -1]) cube([case_w, case_d, 3 * case_h]);
         }
 else

@@ -10,17 +10,19 @@ $fn = 36;
 // --- Rack & Outer Case Envelope (4U = 177.8mm max) ---
 case_w = 432.0;        // Fits inside the VEVOR shelf (shelf_inner_w = 436.3 mm, 2.15 mm per side)
 case_d = 235.0;        // Compact depth! (~105mm shallower than 3U layout)
-case_h = 170.0;        // Under 4U (177.8mm)
+case_h = 175.0;        // With the shelf's 1.35 mm sheet under it, 1.45 mm under 4U (177.8 mm)
 
 wall_t   = 3.2;        // Side/front/rear wall thickness (8x 0.4mm perimeters)
-floor_t  = 3.6;        // Height the HDD cage's feet stand at, in pockets in the floor. Datum for the frozen cage and everything placed with it: don't change it
-lid_t    = 3.2;        // Lid thickness at its edge, where it rests on the walls (sets the frozen cage height; see lid_core_drop)
+floor_t  = 3.6;        // Datum the floor (base_t), PSU, ITX board and cage heights are measured from
+cage_z0  = floor_t + 5.0; // Height the HDD cage's feet stand at (8.6), in raised pockets on the floor. The printed cage's height is
+                       // set by lid_seat_z - cage_z0 (cage_cap_top), so change case_h and this together
+lid_t    = 3.2;        // Lid thickness at its edge, where it rests on the walls (see lid_core_drop)
 
 case_chamfer = 1.0;    // 45° chamfer on every outside edge: base bottom, lid top (and ears), vertical corners
 
 inner_w = case_w - 2 * wall_t;      // 425.6 mm
 inner_d = case_d - 2 * wall_t;      // 228.6 mm
-inner_h = case_h - floor_t - lid_t; // 163.2 mm
+inner_h = case_h - floor_t - lid_t; // 168.2 mm
 
 // --- Panel grid (LIVE seam system): 4 columns × 2 rows on the 432 × 235 envelope ---
 // Tile (ix, iy) covers x = [ix, ix+1] * grid_pitch_x, y = [iy, iy+1] * grid_pitch_y
@@ -54,7 +56,7 @@ dt_min_gap   = 1.6;    // Least material between neighbouring dovetails at their
 dt_pitch     = 24.0;   // Default tab spacing along a wall edge
 
 // --- Wall top ---
-lid_seat_z   = case_h - lid_t; // Underside of lid plate when seated (166.8)
+lid_seat_z   = case_h - lid_t; // Underside of lid plate when seated (171.8)
 wall_top_lip = 6.0;            // Stiffening lip along the top inside of all four walls: reach in from the wall
 wall_top_lip_t = 3.2;          // Lip thickness (Z); square, since the walls print outer face down
 lid_core_drop = 4.0;           // Lid is this much thicker inside the wall-top lips (7.2 mm in all)
@@ -70,7 +72,7 @@ key_skin      = 1.6;           // Least wall around a key pocket (2 lines at 0.8
 key_h         = 4.4;           // Key height
 key_recess    = 0.4;           // Seated key top below the wall top, so the lid never rests on it
 key_pocket_d  = key_recess + key_h + 0.4;   // 5.2: pocket depth, with 0.4 mm under the key
-key_pad_t     = key_pocket_d + key_skin;    // 6.8: lip thickness at the keys (down to Z = 160)
+key_pad_t     = key_pocket_d + key_skin;    // 6.8: lip thickness at the keys (down to Z = 165)
 key_n0        = key_skin + dt_tol;                          // 1.65: key's flat outer side, in from the wall's outer face
 key_n1        = wall_t + wall_top_lip - key_skin - dt_tol;  // 7.55: key's inner peak
 key_mid_l     = 10.0;          // Mid-seam key length across the seam
@@ -138,12 +140,12 @@ cage_w       = hdd_count * sled_pitch + 2 * cage_wall + cage_guide_w; // 146.4 m
 cage_d      = 158.0;   // Depth of HDD cage
 cage_h      = sled_outer_h + sled_clear_z + cage_wall; // 111.6 mm (bay clear height = sled + 0.4 mm, plus top plate)
 cage_x      = wall_t + 7.0;                           // 10.2 mm. Fixed by the printed cage's fit with the base, door and lid; don't move it
-cage_lift   = 21.0;                                   // Cage base height above the chassis floor: centres the sleds vertically in the door opening (and clears the 10 mm ITX standoffs)
+cage_lift   = 21.0;                                   // Cage base height above its feet
 cage_base_z = cage_lift + cage_wall;                  // Z of the drive-bay floor inside the cage
 cage_pad_h  = 7.0;                                    // Lid capture pads (shortened; raises capture plate / shortens cage stack)
 cage_cap_rib_in = 6.0;                               // Left/right lid capture rib centres, in from the cage side edges
 cage_pad_gap = 0.3;                                   // Clearance between pad bottoms and the cage capture plate
-cage_cap_top = lid_seat_z - cage_pad_h - cage_pad_gap - floor_t; // Cage capture plate top (local)
+cage_cap_top = lid_seat_z - cage_pad_h - cage_pad_gap - cage_z0; // Cage capture plate top (local)
 cage_brace_gap = 0.3;                                 // Lid corner braces to the cage's outer faces (and to the wall stay)
 cage_brace_t   = 3.2;                                 // Brace leg thickness
 cage_brace_l   = 14.0;                                // Brace leg length along each cage face
@@ -154,8 +156,8 @@ cage_stay_gap = 0.2;                                  // Clearance between the w
 cage_stay_t   = 2.4;                                  // Stay thickness (Y; 3 × 0.8 mm lines)
 cage_stay_x1  = cage_x + 4.5;                         // Stays run from the left wall to this X (overlap cage top)
 // Rear stay on the left wall, from just above the drive bays to the top of the cage
-cage_stay_z0  = floor_t + cage_base_z + cage_h + cage_stay_gap; // 139.6
-cage_stay_z1  = floor_t + cage_cap_top;               // Stay top Z (abs, 159.5): level with the cage capture plate top
+cage_stay_z0  = cage_z0 + cage_base_z + cage_h + cage_stay_gap; // 144.6
+cage_stay_z1  = cage_z0 + cage_cap_top;               // Stay top Z (abs, 164.5): level with the cage capture plate top
 cage_recess = 30.0;    // Recessed behind front door for SATA data + power plugs
 cage_y      = wall_t + cage_recess;                   // 33.2 mm from front wall
 
@@ -214,15 +216,15 @@ sled_open_x1   = sled_open_x0 + (cage_w - 2 * cage_wall + 1.0); // Sled opening 
 // Front wall panel seams: the first runs up the right side of the sled opening, the second passes between the
 // power button's nut and the serial port. They don't follow the base grid.
 wall_front_seam_xs = [sled_open_x1, 332.0];
-sled_open_z0   = 10.0;                                        // Sled opening bottom (world Z); door clears the shelf lip
+sled_open_z0   = 15.0;                                        // Sled opening bottom (world Z), leaving a 7.4 mm sill; door clears the shelf lip
 assert(sled_open_z0 >= shelf_lip_h + 1.0, "door bottom must clear the rack shelf front lip");
-sled_open_z1   = 2 * (floor_t + cage_base_z + sled_outer_h / 2) - sled_open_z0; // Sled opening top (world Z, 153.6): centred on the sleds
+sled_open_z1   = 2 * (cage_z0 + cage_base_z + sled_outer_h / 2) - sled_open_z0; // Sled opening top (world Z, 158.6): centred on the sleds
 
 door_x0        = cage_x + cage_wall - 4.0;                    // Door left edge (world X, 9.4)
 door_w         = cage_w - 2 * cage_wall + 8.0;                // 148.0 mm
 door_t         = 3.2;                                         // Door panel thickness (outside the front wall)
 assert(case_w / 2 - lid_ear_w / 2 - lid_ear_r >= door_x0 + door_w + 2, "front lid ear must clear the HDD door as it lifts");
-door_z0        = sled_open_z0;                                // Door bottom (world Z, 10.0; 1.37 mm above the shelf lip)
+door_z0        = sled_open_z0;                                // Door bottom (world Z, 15.0; 6.37 mm above the shelf lip)
 door_h         = sled_open_z1 - sled_open_z0;                 // Door height = sled opening height (143.6)
 door_seg_n     = 4;                                           // Hooks up each side of the door
 door_seg_len   = 12.5;                                        // Hook and lug length (Z). Short, so the door needs little lift to come off
@@ -238,7 +240,7 @@ door_tol       = 0.10;                                        // Door hook slidi
 door_lug_y1    = 4.7;                                         // Lug front-to-back extent into the case (Y)
 door_head_y0   = door_lug_y1 + door_tol;                      // Hook head inner face, 0.1 mm clear of the lug
 door_head_y1   = door_head_y0 + 1.7;                          // Hook head outer face (Y)
-door_foot_h    = 2.0;                                         // Door foot height; rests on the sill (Z 10.0)
+door_foot_h    = 2.0;                                         // Door foot height; rests on the sill (Z 15.0)
 door_handle_neck = 8.0;                                       // Full-height center dovetail handle neck width
 door_handle_tip  = 14.0;                                      // Full-height center dovetail handle tip width
 door_handle_d    = 8.0;                                       // Full-height center dovetail handle protrusion
@@ -247,7 +249,7 @@ door_handle_d    = 8.0;                                       // Full-height cen
 itx_w = 170.0;
 itx_d = 170.0;
 itx_pcb_t = 1.6;
-itx_standoff_h = 10.0;
+itx_standoff_h = 15.0;
 assert(m3_hole_h >= m3_insert_h + 3 && floor_t + itx_standoff_h - m3_hole_h >= 3.2, "ITX standoff holes too shallow, or too close to the case bottom");
 
 // Position ITX board in Front-Center, I/O flush with front wall
@@ -277,7 +279,7 @@ atx_in      = 25.4;
 io_cutout_w = 6.25 * atx_in;    // 158.75
 io_cutout_h = 1.75 * atx_in;    // 44.45
 io_cutout_x_offset = itx_holes[0][0] + 11.1 * atx_in - (5.196 + 6.25) * atx_in; // -2.44: aperture start (board X)
-io_cut_z0   = floor_t + itx_standoff_h - 0.088 * atx_in;                         // 11.36: aperture bottom (world Z)
+io_cut_z0   = floor_t + itx_standoff_h - 0.088 * atx_in;                         // 16.36: aperture bottom (world Z)
 // The shield presses in from inside the case. A shallow pocket in the wall's inside face puts the shield flange at
 // the spec distance from the board (the board itself can't move: itx_y also sets the frozen HDD cage's cage_fr_dy).
 // The outside face is flat, so the panel is io_panel_y1 thick at the aperture, over the spec's 0.94-1.32 mm.
@@ -305,14 +307,14 @@ psu_x = case_w - wall_t - psu_w - 2.0; // Right-aligned (340.8 mm; ~8 mm gap to 
 psu_y = case_d - wall_t - psu_d;       // Flush with REAR wall!
 // Gaps between the PSU and its floor stops, for PSU size and print tolerance. Its four screws hold it to the rear wall.
 psu_stop_t    = 3.2;     // Stop thickness
-psu_stop_h    = 1.5;     // Stop height above the floor the PSU stands on: low enough to lift the PSU over (see psu_out_*)
+psu_stop_h    = 5.5;     // Stop height above the floor the PSU stands on: low enough to lift the PSU over (see psu_out_*)
 psu_gap_front = 1.0;     // Front stop: takes a PSU up to 141 mm deep
 psu_gap_left  = 0.5;     // Left stops (the right side has 2 mm to the wall)
 
 assert(cage_x >= wall_t + wall_top_lip + 0.8, "left wall-top lip must clear the HDD cage dropping in from above");
 // The PSU sits under the rear and right wall-top lips. To take it out past them with the walls in place, raise it over
 // its stops, slide it forward and left, then lift it straight up (check_interference.sh, psu_out).
-psu_out_up    = 2.0;     // Raise, under the key pads (2.4 mm of headroom)
+psu_out_up    = 6.0;     // Raise, under the key pads (7.4 mm of headroom)
 psu_out_fwd   = 7.5;     // Slide clear of the rear lip (6 mm)
 psu_out_left  = 5.0;     // Slide clear of the right lip (4 mm)
 psu_guard_t   = 5.0;     // Allowance for a wire guard on the PSU's fan (left side)
@@ -340,20 +342,21 @@ fan_zip_off      = 14.0;   // Extra zip-tie holes: 14 mm beyond the top/bottom M
 beam_x        = grid_seam_xs[1];                     // 216: under the seam where the four centre lid tiles meet
 beam_w        = 16.0;
 beam_h        = 30.0;                                // Depth, except at the front end and over the rear fan
-beam_z1       = lid_seat_z - lid_core_drop - 0.2;    // 162.6: top, 0.2 mm under the lid so the lid still sits on the walls
-beam_arm_z1   = lid_seat_z - key_recess;             // 166.4: hook top in the wall and lip, just under the lid's rim
-beam_ridge_z  = beam_z1 - 5.6;                       // 157: top of the lip's ridge, which the hooks rest on (5.6 = hook's thinnest section)
+beam_z1       = lid_seat_z - lid_core_drop - 0.2;    // 167.6: top, 0.2 mm under the lid so the lid still sits on the walls
+beam_arm_z1   = lid_seat_z - key_recess;             // 171.4: hook top in the wall and lip, just under the lid's rim
+beam_ridge_z  = beam_z1 - 5.6;                       // 162: top of the lip's ridge, which the hooks rest on (5.6 = hook's thinnest section)
 beam_tooth_t  = 4.2;                                 // Tooth thickness, in from the wall's outside face; leaves a 4.7 mm ridge
 beam_tooth_h  = 6.0;                                 // How far the tooth hangs below the ridge top
 beam_fillet   = 0.8;                                 // Filled inside corners of the hook
 beam_gap      = 0.3;                                 // Clearance around the ridge and under the tooth
-beam_floor_t  = 2.7;                                 // Lip material under the slot (down to Z = 148)
+beam_floor_t  = 2.7;                                 // Lip material under the slot (down to Z = 153)
 beam_pad_skin = 3.2;                                 // Lip material on each side of the slot
 beam_tol      = 0.2;                                 // Slot clearance per side (X)
-beam_fan_z    = floor_t + inner_h / 2 + fan_size / 2 + 1.2;            // 146.4: underside over the right rear fan
+beam_end_z    = beam_z1 - 16.2;                      // 151.4: underside of the shallow ends, over the right rear fan and the front cables
 beam_front_y  = 20.0;                                // The front end is that shallow too, back to here: a 14 mm cable bundle tied to the
                                                      // front wall's upper zip loops passes underneath
 beam_step_y   = case_d - wall_t - 1 - fan_thickness - 1.4;             // 204.4: that shallow part starts here, ahead of the fan
+assert(beam_end_z >= floor_t + inner_h / 2 + fan_size / 2 + 1.2, "beam must clear the top of the rear fan");
 assert(beam_ridge_z - beam_tooth_h - beam_gap - beam_floor_t >= floor_t + inner_h / 2 + fan_size / 2 + 1.5, "beam socket must clear the top of the rear fan");
 beam_pad_x0   = beam_x - beam_w / 2 - beam_tol - beam_pad_skin;   // 204.6 .. 227.4: thickened lip around a slot
 beam_pad_x1   = beam_x + beam_w / 2 + beam_tol + beam_pad_skin;
@@ -397,7 +400,7 @@ ser_rib_w     = 7.0;     // Standoff rib width (Y): 2.1 mm walls beside the inse
 ser_plate_x0  = itx_x + itx_w + 2.0;                        // 334.6: 2 mm clear of the ITX board edge
 ser_pcb_x0    = ser_plate_x0 + ser_plate_t + ser_standoff;  // 340.5: PCB back face
 ser_usb_cx    = ser_pcb_x0 + ser_pcb_t + ser_usb_h / 2;     // 343.7: receptacle centre (X)
-ser_usb_cz    = 35.0;                                       // Receptacle centre (Z), mid-height of the ITX I/O
+ser_usb_cz    = 40.0;                                       // Receptacle centre (Z), mid-height of the ITX I/O
 ser_pcb_y0    = wall_t + 0.2 + ser_usb_overhang;            // Receptacle face 0.2 mm behind the front wall
 ser_pcb_z0    = ser_usb_cz - ser_pcb_w / 2;
 // Front-wall opening for the USB-C plug's boot: with the plug fully in, the boot stops 2.0 mm short of the

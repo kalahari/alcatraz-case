@@ -6,7 +6,7 @@
 
 | Frozen STL | World footprint (approx) | Constrained tiles |
 |------------|-------------------------|-------------------|
-| `hdd_cage.stl` | X 10.2–156.6, Y 33.2–191.2, feet on Z=floor_t (recessed 4 mm into the 7.6 mm floor) | `base_c0_r0`, `base_c1_r0` (floor pockets); lid capture on left perimeter lid tiles |
+| `hdd_cage.stl` | X 10.2–156.6, Y 33.2–191.2, feet on Z=cage_z0 (8.6, 1 mm above the 7.6 mm floor) | `base_c0_r0`, `base_c1_r0` (floor pockets); lid capture on left perimeter lid tiles |
 | `hdd_sled.stl` | bays in cage local space | none on chassis grid |
 
 ## Joinery (locked)

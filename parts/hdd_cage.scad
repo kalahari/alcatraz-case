@@ -6,7 +6,7 @@
 include <../config.scad>
 use <../lib/primitives.scad>
 
-// Standalone cage part. Local origin = bottom of the feet (sits on the chassis floor at floor_t).
+// Standalone cage part. Local origin = bottom of the feet (stands in the base's pockets at cage_z0).
 // Stack (bottom to top): 4 feet -> base plate -> drive bays -> riser walls -> capture plate.
 // The capture plate is pressed on by pads hanging from the lid, so the cage is held in place by the top.
 module hdd_cage() {

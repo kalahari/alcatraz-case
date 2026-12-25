@@ -85,7 +85,7 @@ module lid_capture_rib(x_left, drop) {
 
 // Leg in local coordinates: runs +X from 0 to len, holding face at Y = 0, body toward -Y.
 module lid_brace_leg(len) {
-    z0 = -(lid_seat_z - floor_t - cage_cap_top + cage_brace_lap);
+    z0 = -(lid_seat_z - cage_z0 - cage_cap_top + cage_brace_lap);
     rotate([90, 0, 90])
         linear_extrude(height = len)
             polygon([[0, 0], [0, z0 + 3], [-cage_brace_lead, z0], [-cage_brace_t, z0], [-cage_brace_t, 0]]);
@@ -93,7 +93,7 @@ module lid_brace_leg(len) {
 
 // Outside gusset for one leg, centred at local X = xc.
 module lid_brace_gusset(xc) {
-    z0 = -(lid_seat_z - floor_t - cage_cap_top + cage_brace_lap);
+    z0 = -(lid_seat_z - cage_z0 - cage_cap_top + cage_brace_lap);
     translate([xc - cage_brace_t / 2, 0, 0])
         rotate([90, 0, 90])
             linear_extrude(height = cage_brace_t)

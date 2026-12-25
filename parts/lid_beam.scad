@@ -34,7 +34,7 @@ beam_lip_n = wall_t + wall_top_lip;          // 9.2: the lip's inner edge, in fr
 beam_end_n = beam_lip_n + beam_gap;          // 9.5: beam body starts here
 beam_ridge_n = beam_tooth_t + beam_gap;      // 4.5: ridge's outboard face
 beam_tooth_z0 = beam_ridge_z - beam_tooth_h; // 151: tooth tip
-beam_slot_z0 = beam_tooth_z0 - beam_gap;     // 150.7: slot floor. The tooth never touches it
+beam_slot_z0 = beam_tooth_z0 - beam_gap;     // 155.7: slot floor. The tooth never touches it
 
 // Hook outline [n, z], one end, overlapping 2 mm into the body
 function beam_hook_pts() = let(c = beam_fillet, t = 0.6) [
@@ -64,11 +64,11 @@ module beam_end_2d(rear) {
 
 module lid_beam_2d() {
     z_deep = beam_z1 - beam_h;
-    step = beam_fan_z - z_deep;              // 45 degree step up at each end
-    polygon([[beam_end_n, beam_z1], [beam_end_n, beam_fan_z],
-             [beam_front_y, beam_fan_z], [beam_front_y + step, z_deep],
-             [beam_step_y - step, z_deep], [beam_step_y, beam_fan_z],
-             [case_d - beam_end_n, beam_fan_z], [case_d - beam_end_n, beam_z1]]);
+    step = beam_end_z - z_deep;              // 45 degree step up at each end
+    polygon([[beam_end_n, beam_z1], [beam_end_n, beam_end_z],
+             [beam_front_y, beam_end_z], [beam_front_y + step, z_deep],
+             [beam_step_y - step, z_deep], [beam_step_y, beam_end_z],
+             [case_d - beam_end_n, beam_end_z], [case_d - beam_end_n, beam_z1]]);
     for (rear = [false, true]) beam_end_2d(rear) polygon(beam_hook_pts());
 }
 
