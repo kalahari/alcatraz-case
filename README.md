@@ -13,7 +13,7 @@ A 3D-printable, fully enclosed **4U compact-depth rack-server case** designed in
 | **Motherboard** | Radxa ROCK 5 ITX (Mini-ITX, 170 × 170 mm) | Front-center on M3 standoffs, `6 mm` above the floor; its standard I/O shield presses into an ATX-spec aperture in the front wall from inside the case |
 | **Power Supply** | ASRock Challenger CL-550B (ATX, 86 × 140 × 150 mm) | Rear-right, standing vertically on the floor between stops; AC inlet on the rear, cables exit forward, 120 mm intake faces left, into the case |
 | **Storage** | 4 × 3.5" SATA HDDs | Front-left in a standalone elevated cage with tool-less front-removable pinch-latch sleds behind a sliding perforated door |
-| **Cooling** | 2 × 120 mm × 25 mm fans | Rear exhaust (M4 mounting holes + outer zip-tie holes) |
+| **Cooling** | 2 × 120 mm × 25 mm fans | Rear exhaust (zip-tied, or M4 screws and nuts) |
 | **Front Control** | 16 mm momentary power button | Front panel |
 | **Serial Console** | Adafruit FT232H breakout (#2264, USB-C) | Front-right, on edge behind a front-wall USB-C opening right of the ITX I/O; wired to the board's debug UART header |
 | **Rack Mount** | VEVOR 2U 14" 19" rack shelf | Case rests on the shelf; another device sits directly on top of the lid |
@@ -36,7 +36,7 @@ The printed case, lid, cage, sleds, and door assemble **without fasteners**. The
 ### Cooling & front panel
 | Qty | Item | Notes |
 | ---: | :--- | :--- |
-| 2 | 120 × 120 × 25 mm case fans | Rear exhaust; M4 holes + outer zip-tie holes |
+| 2 | 120 × 120 × 25 mm case fans | Rear exhaust; zip-tied to the rear wall, or M4 screws and nuts |
 | 1 | 16 mm momentary metal panel-mount power button with LED ring | e.g. NOYITO 16 mm; LED rated 3–6 V / ≤20 mA. Wire `POWER SW` to `PWR_ON`/`PWR_GND` and `POWER LED±` to `PWR_LED±` on the ROCK 5 ITX `F_PANEL` header |
 | 1 *(optional)* | 3 mm status LED + resistor/leads | Front panel has a 3 mm hole; board also exposes `HDD_LED±` on `F_PANEL` if you want drive-activity indication |
 | 1 | Adafruit FT232H breakout, USB-C version (#2264) | Serial console on the front panel (the video console doesn't work on the current kernel). Solder 3 leads to a 3-pin 2.54 mm female housing for the ROCK 5 ITX `DEBUG UART` header: header GND → `GND`, header TX (pin 2) → `D1` (RX), header RX (pin 3) → `D0` (TX). Leave the `I2C Mode` switch **off** and don't connect 5 V. Open it at `1500000 8N1`, no flow control |
@@ -49,14 +49,15 @@ The printed case, lid, cage, sleds, and door assemble **without fasteners**. The
 | 4 | M2 heat-set inserts, `3.0 mm` OD × `4 mm` long (`2.8 mm` hole, `4.3 mm` deep) + M2 × 6 mm screws | FT232H breakout to its standoff ribs. Press the inserts in from the **back** (plate) face before fitting the ITX board, until each bottoms on the web in front of it. Screws longer than `7 mm` poke out of the back of the plate toward the ITX board edge (`2 mm` gap). 2 diagonal screws are enough |
 | 16 | `#6-32 × 1/4" (≈6 mm)` low-profile HDD screws | *Optional* — the sled's capture tabs hold the drive without them. 4 per drive through the right-side `2.4 mm` sled flanges into the drive's bottom-face holes; keep heads low (only `2.6 mm` sled-to-sled clearance) |
 | 4 | `#6-32 × 1/4" (≈6 mm)` PSU screws | Through the `3.2 mm` rear wall into the ATX PSU; `#6-32 × 5/16" (≈8 mm)` also fine |
-| 8 | M4 fan screws *(or zip-ties)* | 4 per 120 mm fan; zip-tie holes are provided as an alternative |
+| 8 *(alternative)* | M4 × 35 mm machine screws + nuts | Only if the fans aren't zip-tied (see below). 4 per 120 mm fan, from outside through the `3.2 mm` wall and the full `25 mm` fan, with the nut on the inside. Self-tapping fan screws don't grip in the wall's `4.4 mm` holes |
 | 6 *(optional)* | M4 heat-set inserts, `5.5 mm` OD × `8 mm` long (`5.3 mm` hole) | Press into the floor bosses from inside the case, before fitting the HDD cage, ITX board and PSU. Adjust `shelf_insert_d` to your insert's recommended hole |
 | 6 *(optional)* | M4 × 10 mm screws + washers | Bolt the case to the VEVOR shelf from underneath, up through the shelf's `7.5 mm` slots into the inserts. Use a washer under each head, which can otherwise slip through the slot |
 
 ### Cable management & rack
 | Qty | Item | Notes |
 | ---: | :--- | :--- |
-| 1 pack | Zip ties (`≈3.6–4.8 mm` wide) | Front-wall anchor loops + rear fan zip-tie holes |
+| 8 | Zip ties, up to `3.6 mm` wide, at least `150 mm` long | Hold the rear fans, 4 per fan. Wider ties don't fit the `4.4 mm` holes |
+| 1 pack | Zip ties (`≈3.6–4.8 mm` wide) | Cables, on the front-wall anchor loops |
 | 1 *(optional)* | Fan splitter / hub | If the board lacks enough fan headers |
 | 1 | VEVOR 2U 14" 19" rack shelf | Case sits on the shelf |
 
@@ -176,7 +177,7 @@ Printing the 4-bay HDD cage integrated into the case body would have required he
 ### 5. Airflow, Fans & Printability Trade-offs
 - **Front-to-back cooling:** Intake enters through the perforated HDD door and front upper vents, flows across the drives and Mini-ITX board, and exhausts through two 120 mm rear fans. The PSU is mounted fan-left (rotated 180° about the front-to-back axis from the usual fan-right orientation), so it draws case air and exhausts it through its rear grille as a third exhaust. A right-wall intake would be about half covered by the rack shelf's side wall, which runs `2.15 mm` from the case, so the right wall is solid.
 - **Rear fan placement:** The right-side 120 mm fan is centred on its wall panel at `X = 226.5 mm` (`rear_fan2_cx`). Its left and right hole columns fall either side of the lid beam's slot, and its frame stands `54.3 mm` clear of the PSU, so it doesn't block the PSU's fan or a wire guard on it. Both fans are centred vertically.
-- **Zip-tie fan mounting:** In addition to standard `105 mm`-spaced M4 holes, extra zip-tie holes sit `14 mm` above the top row and `14 mm` below the bottom row (outside the 120 mm fan frame).
+- **Zip-tie fan mounting:** The fans are meant to be zip-tied. In addition to standard `105 mm`-spaced M4 holes, extra zip-tie holes sit `14 mm` above the top row and `14 mm` below the bottom row (outside the 120 mm fan frame). At each corner, run a tie through the wall's M4 hole and the fan's corner hole, around the fan's edge and back out through the extra hole. M4 machine screws with nuts on the inside also work.
 - **Front-wall cable zip-tie anchors:** Half-round zip-tie arches (`7.5 mm` wide × `3.75 mm` high opening, `2.4 mm` band, `10 mm` long) stand on the wall face with their openings facing up and down, so a tie wraps around cables running horizontally. They print support-free with the panel face down. They sit on the inside of the front wall panels: at `X = 180`, `252` and the power-button column `X ≈ 314.6` (`wall_front_1`), and `366, 398` (`wall_front_2`). Both front vents sit between their upper and lower anchor rows. The power button leaves a `24 mm` clearance circle for its M16 retention nut, at least `2 mm` below the anchor above it, and the 3 mm LED hole sits `23 mm` below the button.
 - **Front-panel serial console:** The ROCK 5 ITX's video console doesn't work on the current kernel, so its 3-pin `DEBUG UART` header (`1500000 8N1`) is brought to the front through an Adafruit FT232H breakout (`ser_*` in `config.scad`). The breakout stands on edge on `base_c3_r0` (PCB vertical, components facing `+X`) in the gap between the ITX board edge and the front-right intake vent. Its flat back sits on two full-height standoff ribs on a `2.4 mm` plate. The USB-C opening is in `wall_front_2` (`9.4 × 15.4 mm`, centre `X ≈ 343.7`, `Z = 35 mm`).
 - **Support-friendly vents & grilles:**
