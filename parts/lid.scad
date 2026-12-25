@@ -20,7 +20,7 @@
 // axis "-z": the male tile goes down into the pocket (wide end at the top face).
 // axis "+z": the pocket tile goes down over the male (wide end at the underside).
 //
-// The lid drops straight down from above. There is no lock yet. To lift it off, an
+// The lid drops straight down from above. Gravity holds it there; there is no latch. To lift it off, an
 // ear on the front and rear edges (half on each c1 / c2 tile) gives each hand a grip.
 //
 // Cage capture ribs on lid_c0_* / lid_c1_* keep the frozen cage's X centres,

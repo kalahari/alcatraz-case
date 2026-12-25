@@ -18,7 +18,7 @@ Origin for every joint module = seated neck centre (wide mouth). Narrow tip lies
 
 Placement:
 - Tile grids: `+X`/`+Y` edges → `dt_male_tab`; neighbour `-X`/`-Y` → `dt_female_pocket`. Column seams `protrude="+x"`; row seams `protrude="+y"`. Press `axis="-z"` or `"+z"`.
-- Lid drops straight down: its rim rests on the wall tops and its thicker core sits inside the wall-top lips. No lock yet. Lid tabs are the full slab thickness (`lid_t + lid_core_drop`). The row seam and the X=324 seam use `axis="+z"` (pocket tile slides down over the male), X=108 and X=216 use `"-z"`, so every tile hangs from the lift-ear tiles.
+- Lid drops straight down: its rim rests on the wall tops and its thicker core sits inside the wall-top lips. Gravity holds it; there is no latch. Lid tabs are the full slab thickness (`lid_t + lid_core_drop`). The row seam and the X=324 seam use `axis="+z"` (pocket tile slides down over the male), X=108 and X=216 use `"-z"`, so every tile hangs from the lift-ear tiles.
 
 ### Wall joints (implemented — see also `SEAM_CONTRACT.md`)
 
