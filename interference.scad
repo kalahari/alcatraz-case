@@ -26,7 +26,7 @@ drop_k = 0;
 drop_n = 1;
 
 assembly_groups = ["base", "walls", "keys", "beam", "lid_l", "lid_r", "cage", "sleds", "hdds", "door",
-                   "itx", "psu", "serial", "fans", "shelf"];
+                   "itx", "psu", "serial", "fans", "sensor", "shelf"];
 shell_parts = concat(
     [for (t = ["base", "lid"], c = [0 : grid_nx - 1], r = [0 : grid_ny - 1]) str(t, "_c", c, "_r", r)],
     [for (s = ["front", "rear"], i = [0 : 2]) str("wall_", s, "_", i)],

@@ -17,6 +17,8 @@
 // pass over the right rear fan, the front to let cables run along the front wall. The
 // rear's shallow part is longer, so the beam only fits one way round.
 //
+// Two pairs of zip-tie slots in the rear half hold a USB temperature sensor (tsens_*).
+//
 // Hook section at the front wall, n = in from the outside face:
 //
 //      n=0      4.2     9.2
@@ -73,11 +75,19 @@ module lid_beam_2d() {
     for (rear = [false, true]) beam_end_2d(rear) polygon(beam_hook_pts());
 }
 
+// Zip-tie slots for the temperature sensor, straight through along X (upright holes as printed)
+module beam_sensor_slots() {
+    for (y = tsens_ys, s = [-1, 1])
+        translate([beam_x, y, tsens_z + s * (tsens_gap + tsens_slot_h) / 2])
+            cube([beam_w + 2, tsens_slot_w, tsens_slot_h], center = true);
+}
+
 // Seated beam in world coordinates
 module lid_beam() {
     difference() {
         beam_extrude(beam_w) lid_beam_2d();
         mark_beam();
+        beam_sensor_slots();
     }
 }
 

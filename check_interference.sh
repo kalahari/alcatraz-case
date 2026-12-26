@@ -83,11 +83,12 @@ serial:chassis serial:lid serial:itx serial:psu serial:fans shelf:serial
 fans:chassis fans:lid lid:chassis
 keys:chassis keys:lid keys:psu keys:cage keys:fans
 beam:chassis beam:lid beam:keys beam:cage beam:sleds beam:hdds beam:door beam:door_entry beam:itx beam:psu beam:serial beam:fans
+sensor:chassis sensor:lid sensor:beam sensor:keys sensor:cage sensor:itx sensor:psu sensor:serial sensor:fans
 sweep0:chassis sweep1:chassis sweep2:chassis sweep3:chassis
 shelf:chassis shelf:lid shelf:door shelf:door_entry shelf:sleds shelf:hdds shelf:beam
 bosses:cage bosses:itx bosses:psu bosses:fans bosses:sleds bosses:hdds
-cage_drop:chassis cage_drop:psu cage_drop:itx cage_drop:serial cage_drop:keys cage_drop:beam
-psu_out:chassis psu_out:keys psu_out:beam psu_out:itx psu_out:serial psu_out:fans psu_out:cage
+cage_drop:chassis cage_drop:psu cage_drop:itx cage_drop:serial cage_drop:keys cage_drop:beam cage_drop:sensor
+psu_out:chassis psu_out:keys psu_out:beam psu_out:itx psu_out:serial psu_out:fans psu_out:cage psu_out:sensor
 walls:base
 wall_front_0:wall_front_1 wall_front_1:wall_front_2 wall_rear_0:wall_rear_1 wall_rear_1:wall_rear_2
 wall_left_0:wall_left_1 wall_right_0:wall_right_1

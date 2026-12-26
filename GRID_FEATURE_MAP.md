@@ -19,6 +19,7 @@
 | Corner: side males; front/rear sockets; press toward centre | Males `wall_left_*` / `wall_right_*`; sockets `wall_front_0`/`2`, `wall_rear_0`/`2` |
 | Wall-top keys: 6 × `wall_key_mid`, 2 × `wall_key_corner_a` (FL, RR), 2 × `wall_key_corner_b` (FR, RL) | Pockets in every `wall_*_*` |
 | Lid support beam (`lid_beam`, X = 216) | Sockets in `wall_front_1` / `wall_rear_1` |
+| Temperature sensor zip-tie slots | `lid_beam` (Y = 155 and 180) |
 | Wall frame then press −Z into base | All walls → base |
 
 ## Chassis — structure & floor

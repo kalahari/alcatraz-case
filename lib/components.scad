@@ -125,3 +125,10 @@ module mock_ft232h() {
         translate([ser_pcb_t, 12, 4])
             cube([4.5, ser_pcb_l - 13, ser_pcb_w - 8]);
 }
+
+// Space for a USB temperature sensor or probe strapped to the lid beam's right side, in world coordinates
+module mock_temp_sensor() {
+    color("#e53935", 0.8)
+    translate([beam_x + beam_w / 2, (tsens_ys[0] + tsens_ys[1] - tsens_l) / 2, tsens_z - tsens_gap / 2])
+        cube([tsens_out, tsens_l, tsens_gap]);
+}

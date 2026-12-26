@@ -43,7 +43,7 @@ explode         = 0;    // Explode distance (mm). Separates each base/wall/lid t
 show_shelf      = false; // Show the VEVOR rack shelf reference model
 
 // only = "all" or one group: "base", "walls", "keys", "beam", "sleds", "hdds", "itx", "psu", "serial", "fans",
-//        "cage", "door", "lid_l", "lid_r", "shelf"
+//        "sensor", "cage", "door", "lid_l", "lid_r", "shelf"
 // "chassis" is not a group; interference.scad draws base + walls for that name.
 // sled_i = -1 for all bays, or a bay index to emit only that sled / drive (used by interference.scad)
 module full_assembly(only = "all", sled_i = -1) {
@@ -120,6 +120,9 @@ module full_assembly(only = "all", sled_i = -1) {
         if (want("serial"))
         translate([ser_pcb_x0, ser_pcb_y0, ser_pcb_z0])
             mock_ft232h();
+
+        if (want("sensor"))
+            translate([0, 0, explode / 2]) mock_temp_sensor();
 
         if (want("fans")) {
         translate([cage_x + cage_w / 2, case_d - wall_t - fan_thickness / 2 - 1, floor_t + inner_h / 2])

@@ -377,6 +377,18 @@ for (s = [-1, 1]) let(hx = rear_fan2_cx + s * fan_hole_spacing / 2)
 for (x = concat(wall_front_seam_xs, wall_rear_seam_xs))
     assert(x + key_pad_mid / 2 <= beam_pad_x0 || x - key_pad_mid / 2 >= beam_pad_x1, "beam sockets must clear the wall-top keys");
 
+// Temperature sensor mount: two pairs of zip-tie slots through the beam, holding a USB sensor or probe on its right side.
+// Each pair straddles the middle of the beam's depth, where the slots cost the least stiffness.
+tsens_ys      = [155.0, 180.0];                      // Zip tie centres: rear half, in the air heading for the right rear fan
+tsens_z       = beam_z1 - beam_h / 2;                // 152.6: sensor centre, 15 mm below the lid
+tsens_gap     = 14.0;                                // Between the slots of a pair: the tallest sensor (Z) that fits
+tsens_slot_w  = 6.0;                                 // Slot along Y, for ties up to 4.8 mm wide
+tsens_slot_h  = 2.4;                                 // Slot along Z
+tsens_l       = 60.0;                                // Space kept clear for the sensor: length (Y) ...
+tsens_out     = 20.0;                                // ... and reach out from the beam (X)
+assert(tsens_gap / 2 + tsens_slot_h <= beam_h / 2 - 5, "sensor slots must leave 5 mm of beam above and below");
+assert(max(tsens_ys) + tsens_slot_w / 2 + 5 <= beam_step_y - (beam_h - 16.2), "sensor slots must stay in the beam's deep part");
+
 // --- Front Panel Controls ---
 pwr_btn_d = 16.2;      // 16mm momentary power button
 pwr_btn_nut_d = 24.0;  // Clearance circle for the M16 retention nut behind the wall (~20-22 mm A/F hex)
