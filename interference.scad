@@ -6,7 +6,7 @@
 // "cage_drop" (a only): the whole HDD cage at 2 mm steps along its straight drop from above the walls to its
 //   seat. drop_k / drop_n split the steps between runs: run k of n takes every n-th step.
 // "bosses": the floor M4 insert bosses (shelf_inserts), base flare included.
-// "psu_out": the PSU, with a psu_guard_t thick fan guard, at steps along its way out past the wall-top lips:
+// "psu_out": the PSU, with its raised AC socket and a psu_guard_t thick fan guard, at steps along its way out past the wall-top lips:
 //   up over its stops, forward and left, then straight up.
 // "base_c0_r0", "lid_c0_r0", "wall_front_0", "wall_left_0" ..: one shell part, for checks against its neighbours.
 // a == b gives the group itself, which check_interference.sh uses to confirm that no group is empty.
@@ -94,6 +94,8 @@ module psu_out_path() {
     for (d = steps)
         translate(d) translate([psu_x, psu_y, floor_t + psu_pad_h]) {
             cube([psu_w, psu_d, psu_h]);
+            translate([(psu_w - psu_ac_w) / 2, psu_d - 0.1, psu_ac_z0])
+                cube([psu_ac_w, psu_ac_proud + 0.1, psu_ac_z1 - psu_ac_z0]);
             translate([-psu_guard_t, psu_d / 2, psu_h / 2]) rotate([0, 90, 0]) cylinder(h = psu_guard_t + 0.1, d = 124);
         }
 }

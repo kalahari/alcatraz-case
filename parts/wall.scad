@@ -449,8 +449,7 @@ module rear_cuts(i) {
                 fan_cutout(depth = wall_t + 4, hole_d = case_vent_hole_d);
     if (overlaps(psu_x, psu_x + psu_w, x0, x1))
         translate([psu_x + psu_w / 2, case_d - wall_t / 2, floor_t + psu_pad_h + psu_h / 2])
-            rotate([0, 180, 0])
-            rotate([90, 90, 0])
+            rotate([90, 90, 0])   // the cutout's fan side (-Y) to -X: the fan faces left, into the case
                 atx_psu_cutout(depth = wall_t + 4);
 }
 

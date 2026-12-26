@@ -75,8 +75,8 @@ module hex_vents(w, h, depth, hole_d = 6.0, hole_pitch = 7.5, clip_r = 0, skip_x
 }
 
 // Standard ATX PSU rear exhaust + 4 mounting holes (150x86 face, centered at [0,0], cuts along Z)
-// Hole pattern: ATX12V 2.0 design guide, Figures 8/9. The pair 138 mm apart (-Y here) is on the side
-// opposite the fan; the fan-side pair (+Y) is 114 mm apart.
+// Hole pattern: ATX12V 1.3 design guide, Figure 8 (Figure 9 in 2.0). The pair 138 mm apart (-Y here) is on
+// the fan side (the vented "top surface" in the figure); the pair opposite the fan (+Y) is 114 mm apart.
 module atx_psu_cutout(depth = 10) {
     psu_holes = [
         [-150/2 + 6,  -86/2 + 6],
@@ -87,7 +87,12 @@ module atx_psu_cutout(depth = 10) {
     // Exhaust opening (150mm along X, 86mm along Y before rotation). It keeps clear of each hole by
     // 3.1 mm so the screw heads have wall to clamp; only the last hole is close enough to notch it.
     difference() {
-        rbox(150 - 22, 86 - 18, depth, r = 4, center = true);
+        union() {
+            rbox(150 - 22, 86 - 18, depth, r = 4, center = true);
+            // Relief for the raised AC socket, at the +X end
+            translate([150 / 4 - psu_ac_relief_z / 2, 0, 0])
+                rbox(150 / 2 - psu_ac_relief_z, psu_ac_relief_w, depth, r = 4, center = true);
+        }
         for (p = psu_holes)
             translate([p[0], p[1], 0])
                 cylinder(h = depth + 1, d = 10, center = true);

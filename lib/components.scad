@@ -38,16 +38,22 @@ module mock_asrock_cl550b() {
     color("#263238", 0.85)
     cube([psu_w, psu_d, psu_h]);
 
+    // Raised AC socket and switch on the REAR face (+Y)
+    color("#111111", 0.95)
+    translate([(psu_w - psu_ac_w) / 2, psu_d - 0.01, psu_ac_z0])
+        cube([psu_ac_w, psu_ac_proud, psu_ac_z1 - psu_ac_z0]);
+
     // 120mm intake fan on the LEFT face (-X), drawing case air (PSU rotated 180 deg about Y)
     color("#455a64", 0.9)
     translate([-0.01, psu_d / 2, psu_h / 2])   // flush with the face
         rotate([0, 90, 0])
             cylinder(h = 1, d = 120);
 
-    // Non-modular cable bundle exiting FRONT (-Y) into open front-right bay (top of the face after rotation)
+    // Non-modular cable bundle exiting FRONT (-Y) into open front-right bay. Centred where the ATX12V design guide
+    // puts the harness: 33 mm from the fan face, 16 mm from the bottom with the fan facing left.
     color("#ff6f00", 0.6)
-    translate([psu_w - 18 - 32, -35, psu_h - 15 - 30])
-        cube([32, 35, 30]);
+    translate([33 - 12, -35, 16 - 10])
+        cube([24, 35, 20]);
 }
 
 module mock_hdd_35() {
