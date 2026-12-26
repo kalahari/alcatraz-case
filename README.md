@@ -62,7 +62,7 @@ The printed case, lid, cage, sleds, and door assemble **without fasteners**. The
 | 1 | VEVOR 2U 14" 19" rack shelf | Case sits on the shelf |
 
 ### Filament
-Weights are for solid parts (100% infill), so real prints use less.
+Weights are for solid parts (100% infill), so real prints use less. The table suits a warm rack or a lid with equipment standing on it; for a cool room and an unloaded lid, see [All-PLA option](#all-pla-option).
 
 | Part | Material | Up to | Why |
 | :--- | :--- | ---: | :--- |
@@ -74,10 +74,21 @@ Weights are for solid parts (100% infill), so real prints use less.
 | Lid beam | PETG | `125 g` | Under constant load in the warmest air |
 | Lid (8 tiles) | ABS | `725 g` | Heat collects here, and another device may stand on it |
 
-- **Heat:** PLA softens at about `55–60 °C` and can sag slowly under constant load from about `45–50 °C`, so keep it out of the lid, beam and rear wall. If PETG runs short, the front walls are the best ones to print in PLA.
+- **Heat:** PLA softens at about `55–60 °C` and can sag slowly under constant load from about `45–50 °C`, so keep it out of the lid, beam and rear wall unless the all-PLA conditions below are met. If PETG runs short, the front walls are the best ones to print in PLA.
 - **Joint fit:** `dt_tol = 0.05` has only been tested with PLA in PLA. Print the dovetail coupons first for the other pairs: PLA with PETG (base to walls), PETG with PETG (walls) and ABS with ABS (lid).
 - **ABS shrinkage:** ABS shrinks about `0.5–0.7%`, or `0.6–0.8 mm` across a tile. Print one lid tile, measure it and set the slicer's shrinkage compensation before printing the rest. Keep the printer closed, use a brim and ventilate the room. An all-ABS shell isn't recommended, because the base and wall joints are too tight for that shrinkage.
 - **Drive temperatures:** with a PLA cage and sleds, set a drive temperature alert at about `50 °C` and a shutdown at about `55 °C`, in case a fan stops. If the drives regularly run hotter than `50 °C`, reprint the sleds in PETG, then the cage.
+
+#### All-PLA option
+Every part can be PLA (about `3.2 kg` solid) if all of these hold:
+- The rack is in a cool room, away from hot equipment directly above or below the case.
+- Nothing heavier than a few ounces stands on the lid.
+- Drive temperature alerts and a shutdown are set up as above. The ROCK 5 ITX doesn't support fan tach, so rising temperatures are the only sign of a stopped fan. If the drives normally run near `35 °C`, add an early warning at about `45 °C`.
+
+It also keeps every joint PLA in PLA, the only pair tested at `dt_tol = 0.05`, and avoids ABS shrinkage. After assembly:
+- **Check the air temperature:** put a thermometer just under the lid near the rear during a long, heavy load. Below about `40 °C` is comfortable. If it stays above `45 °C`, replace the beam, lid and rear wall with the materials in the table.
+- **Recheck after a month:** look for sag in the lid and beam, and check the PSU screws. PLA relaxes under screw pressure, so tighten them snugly, not hard.
+- **Optional upgrades:** the lid beam and any sleds not yet printed are the parts that gain most from PETG. Neither uses the shell's dovetails, so the joint fit isn't affected.
 
 ### Print Settings
 The shell is drawn in multiples of `0.8 mm`, so print it with a `0.8 mm` nozzle. A `0.6 mm` nozzle doesn't divide evenly into the `3.2 mm` walls or the `1.6 mm` webs between vent holes.
