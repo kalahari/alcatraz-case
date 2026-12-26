@@ -79,12 +79,20 @@ Weights are for solid parts (100% infill), so real prints use less. The table su
 - **Joint fit:** `dt_tol = 0.05` has only been tested with PLA in PLA. Print the dovetail coupons first for the other pairs: PLA with PETG (base to walls), PETG with PETG (walls) and ABS with ABS (lid).
 - **ABS shrinkage:** ABS shrinks about `0.5–0.7%`, or `0.6–0.8 mm` across a tile. Print one lid tile, measure it and set the slicer's shrinkage compensation before printing the rest. Keep the printer closed, use a brim and ventilate the room. An all-ABS shell isn't recommended, because the base and wall joints are too tight for that shrinkage.
 - **Drive temperatures:** with a PLA cage and sleds, set a drive temperature alert at about `50 °C` and a shutdown at about `55 °C`, in case a fan stops. If the drives regularly run hotter than `50 °C`, reprint the sleds in PETG, then the cage.
+- **Bay order:** put the two 16 TB Seagates (`ST16000NE000`) in the outer bays and the two 4 TB WD Reds (`WD40EFRX`) between them, so the hottest drives don't heat each other. If only some sleds are PETG, use those for the Seagates.
+
+| Drives | Reading on 2026-12-26 | Early warning | Alert | Shutdown |
+| :--- | ---: | ---: | ---: | ---: |
+| WD Reds | `27–29 °C` | `40 °C` | `50 °C` | `55 °C` |
+| Seagates | `34–38 °C` | `48 °C` | `50 °C` | `55 °C` |
+
+The readings were taken before the move into this case, with the coolest sensor (an NVMe drive) at `20 °C`. The hottest Seagate ran about `18 °C` above that, so it could reach about `48 °C` in a `30 °C` room. Compare again in this case, both idle and during a scrub or rebuild. If a Seagate passes `45 °C` in a cool room, check the airflow.
 
 #### All-PLA option
 Every part can be PLA (about `3.2 kg` solid) if all of these hold:
 - The rack is in a cool room, away from hot equipment directly above or below the case.
 - Nothing heavier than a few ounces stands on the lid.
-- Drive temperature alerts and a shutdown are set up as above. The ROCK 5 ITX doesn't support fan tach, so rising temperatures are the only sign of a stopped fan. If the drives normally run near `35 °C`, add an early warning at about `45 °C`.
+- Drive temperature alerts and a shutdown are set up as above. The ROCK 5 ITX doesn't support fan tach, so rising temperatures are the only sign of a stopped fan.
 
 It also keeps every joint PLA in PLA, the only pair tested at `dt_tol = 0.05`, and avoids ABS shrinkage. After assembly:
 - **Check the air temperature:** put a thermometer just under the lid near the rear during a long, heavy load. Below about `40 °C` is comfortable. If it stays above `45 °C`, replace the beam, lid and rear wall with the materials in the table.
