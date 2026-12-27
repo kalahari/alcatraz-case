@@ -113,6 +113,7 @@ The shell is drawn in multiples of `0.8 mm`, so print it with a `0.8 mm` nozzle.
 
 - **Infill pattern:** gyroid. A 45° grid also works, but its lines cross within each layer, where the nozzle can catch on them, and its long straight lines pull more on large ABS tiles. For more strength, add loops or shell layers before infill.
 - **Line width:** set `0.80 mm` for the walls. At Bambu Studio's default of `0.82 mm`, two lines are slightly too wide for the `1.6 mm` webs.
+- **Front lettering:** keep the wall generator on Classic for `wall_front_1`. Sliced at `0.80 mm`, Classic fills the letters slightly better than Arachne, which leaves a hole in the middle of the `t`. Place the prime tower clear of the panel, for example with the panel toward the front of the bed and the tower behind it; slicing fails if they overlap. If the two colors print from separate nozzles, both need to be `0.8 mm`.
 - **Base layers:** add a height range modifier with `0.2 mm` layers from `7.6 mm` up. The cage pads (`8.6 mm`) and motherboard standoffs (`18.6 mm`) end halfway through a `0.4 mm` layer and could otherwise print `0.2 mm` high or low, and the cage has only `0.3 mm` of clearance under the lid.
 - **Coupons:** print the dovetail coupons with the same nozzle, loops and line width as the parts they stand for.
 
