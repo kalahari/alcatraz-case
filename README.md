@@ -117,6 +117,22 @@ The shell is drawn in multiples of `0.8 mm`, so print it with a `0.8 mm` nozzle.
 - **Base layers:** add a height range modifier with `0.2 mm` layers from `7.6 mm` up. The cage pads (`8.6 mm`) and motherboard standoffs (`18.6 mm`) end halfway through a `0.4 mm` layer and could otherwise print `0.2 mm` high or low, and the cage has only `0.3 mm` of clearance under the lid.
 - **Coupons:** print the dovetail coupons with the same nozzle, loops and line width as the parts they stand for.
 
+### Heat-Set Inserts
+All the inserts go into the base tiles, before anything is mounted on them. For PLA, aim for a tip at about `200–225 °C`. An iron without a temperature readout has to be set by feel: on a Weller WLC100, whose 1–5 dial sets power rather than temperature, start at about 2 (an estimate, not a Weller figure). Let it warm up for about 10 minutes, and wait a few minutes after each change.
+
+Practice first on scrap PLA with a hole of the right size, such as a failed base tile. The insert should sink under light pressure in roughly 5–10 seconds. If you have to push, turn the iron up a little. If the insert drops in at once, or the plastic strings, bubbles or smokes, turn it down.
+
+| Insert | Where | Hole | Press until |
+| :--- | :--- | :--- | :--- |
+| M4 × 8 mm (6, optional) | Floor bosses, from inside the case | `5.3 mm` | Flush with the top |
+| M3 × 6 mm (4) | Motherboard standoffs | `4.3 mm` | Flush with the top |
+| M2 × 4 mm (4) | Serial board ribs, from the back (plate) face | `2.8 mm` | It bottoms, then stop: only a thin web is in front of it |
+
+- **Order:** work down the table. The M4 bosses are the sturdiest, and those inserts may need a slightly hotter iron. The M2 inserts heat almost instantly, so use a light touch.
+- **Finish:** stop just short of full depth, take the iron away, and press the insert level with something flat and metal for a few seconds while the plastic sets.
+- **Tip:** clean off any solder first. A conical tip can wedge in an insert and pull it back out, so use an insert tip if one fits your iron.
+- **Safety:** ventilate the room, and let the inserts cool before touching them.
+
 ---
 
 ## Renders
