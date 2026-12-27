@@ -190,7 +190,26 @@ Wall mid-seams are **through-thickness**: insertion along the wall normal (`leng
 
 `FRONT 0`–`2` and `REAR 0`–`2` also run left to right as seen from the front. `LEFT 0` and `RIGHT 0` are the front halves of the side walls. The lid's marks are on its underside, so its columns run right to left while it is upside down with its front towards you. The wall-top keys are too small to mark.
 
-**Assembly:** join each wall’s mid-panels along the wall normal, press the side walls inward into the front/rear sockets, press the ten keys into the wall tops wide end up, stand the PSU between its stops on the base (they leave `1 mm` in front of it and `0.5 mm` on its left, `psu_gap_front` / `psu_gap_left`; its four screws hold it against the rear wall), then press the closed frame straight down into the base around it. The lid support beam (section 3) drops into the wall tops last, before the lid. The PSU can also go in after the walls, by the removal path below in reverse. Base tiles print as modeled, bottom on the bed. Wall panels print **outer face down**, so the bottom tabs lie on the bed; in `wall_front_1` and `wall_rear_1` the ridge behind the lid beam's slot is a `16.4 mm` bridge. Lid tiles are flipped so the top face is on the bed.
+**Assembly order:** a dovetail's leading end is `0.3 mm` narrower than the rest, so each joint goes together in one direction only. Left and right are as seen from the front of the case.
+
+*Base*, on a flat surface, bottom down. The tabs are on each tile's right and rear edges, so every tile is pressed straight down onto the neighbours to its right and rear:
+1. `C3 R1`, then `C3 R0`
+2. `C2 R1`, then `C2 R0`
+3. `C1 R1`, then `C1 R0`
+4. `C0 R1`, then `C0 R0`
+
+Start all of a tile's tabs together and keep it level. The dovetails have no stop, so press until the bottoms are flush. To undo a joint, lift the tabbed tile straight up.
+
+*Walls*
+1. Join each wall's panels with their outer faces down, highest number first, pressing each next panel down onto the last: `FRONT 2`, `1`, `0`; `REAR 2`, `1`, `0`; `LEFT 1`, `0`; `RIGHT 1`, `0`.
+2. Stand the front and rear walls up and press the side walls inward into their sockets.
+3. Press the ten keys into the wall tops, wide end up.
+4. Stand the PSU between its stops on the base. They leave `1 mm` in front of it and `0.5 mm` on its left (`psu_gap_front` / `psu_gap_left`); its four screws hold it against the rear wall. The PSU can also go in after the walls, by the removal path below in reverse.
+5. Press the closed frame straight down into the base, around the PSU.
+
+*Lid:* join the lid tiles in the order given in section 3. Drop the lid support beam (section 3) into the wall tops last, then put the lid on.
+
+**Print orientation:** Base tiles print as modeled, bottom on the bed. Wall panels print **outer face down**, so the bottom tabs lie on the bed; in `wall_front_1` and `wall_rear_1` the ridge behind the lid beam's slot is a `16.4 mm` bridge. Lid tiles are flipped so the top face is on the bed.
 
 **PSU removal:** the walls can stay in place. The PSU's floor stops are only `5.5 mm` high (`psu_stop_h`), so it can slide out from under the rear and right wall-top lips:
 1. Take off the lid, unplug the PSU's cables and remove its four rear screws.
