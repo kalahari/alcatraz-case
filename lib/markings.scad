@@ -6,6 +6,7 @@
 // The base, lid, side walls and beam also carry an arrow to the case's front.
 // Text reads upright from inside the case; on the base and lid its foot points to the front.
 // The font ships with OpenSCAD.
+// The case name on the front is separate: a flush inlay in the outside face (logo_* below).
 // =============================================================================
 
 include <../config.scad>
@@ -89,6 +90,21 @@ module mark_wall_right(r) {
         translate([0, -8]) mark_front(10, "right");
     }
 }
+
+// --- Case name on the outside of wall_front_1: a flush inlay in a second colour ---
+// The panel prints outer face down, so both parts start on the bed and the colours only change in the first
+// logo_d of height. The pocket and the inlay share one outline with no gap, because they print together.
+logo_text = "Alcatraz";
+logo_size = 18;
+logo_d    = 0.8;    // Depth: 2 layers at 0.4 mm
+assert(wall_t - logo_d - mark_d >= 1.6, "logo and markings too deep for the walls");
+
+// Centred on x, z; y0 / y1 = extent in from the outside face
+module logo_solid(x, z, y0, y1) {
+    translate([x, y1, z]) rotate([90, 0, 0]) linear_extrude(height = y1 - y0) mark_text(logo_text, logo_size);
+}
+module logo_pocket(x, z) { logo_solid(x, z, -0.5, logo_d); }
+module logo_inlay(x, z)  { logo_solid(x, z, 0, logo_d); }
 
 // --- Beam: on its right side, which is up as printed ---
 module mark_beam() {

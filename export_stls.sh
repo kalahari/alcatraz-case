@@ -31,6 +31,7 @@ for i in 0 1 2; do
   export_part "wall_front_${i}" "wall_front_${i}.stl"
   export_part "wall_rear_${i}"  "wall_rear_${i}.stl"
 done
+export_part "wall_front_1_text" "wall_front_1_text.stl"
 for r in 0 1; do
   export_part "wall_left_${r}"  "wall_left_${r}.stl"
   export_part "wall_right_${r}" "wall_right_${r}.stl"

@@ -43,6 +43,7 @@
 | Door notches / sled opening | opening in `wall_front_0`; right-hand notches in `wall_front_1` |
 | ITX I/O aperture + inside shield pocket | `wall_front_1` |
 | Front-centre vent | `wall_front_1` |
+| Front lettering | pocket in `wall_front_1`; inlay `wall_front_1_text` |
 | Power button + LED | `wall_front_1` (X≈314.6) |
 | Serial USB-C + FR vent | `wall_front_2` |
 | Zip anchors | `wall_front_1` (180, 252, pwr_btn); `wall_front_2` (366,398) |

@@ -389,6 +389,20 @@ module front_zip_anchors() {
 
 function overlaps(a0, a1, b0, b1) = (a1 > b0) && (a0 < b1);
 
+// Centre intake vent, above the I/O aperture
+front_vent_x0 = itx_x + 7.0;
+front_vent_x1 = itx_x + itx_w / 2 + 30.0;
+front_vent_h  = 46;
+front_vent_xc = (front_vent_x0 + front_vent_x1) / 2;
+front_vent_zc = zip_gap_mid(zip_ctr_z);
+
+// Case name: centred over that vent, midway between it and the lid beam's slot
+logo_x = front_vent_xc;
+logo_z = (front_vent_zc + front_vent_h / 2 + beam_ridge_z - beam_tooth_h - beam_gap) / 2;
+
+// The inlay that fills the logo pocket in wall_front(1). Same coordinates as that panel.
+module wall_front_1_text() { logo_inlay(logo_x, logo_z); }
+
 module front_cuts(i) {
     x0 = front_x0(i);
     x1 = front_x1(i);
@@ -408,13 +422,10 @@ module front_cuts(i) {
             cube([io_cutout_w, wall_t + 4, io_cutout_h]);
         io_pocket(io_in_margin, io_panel_y1, wall_t + 1);
     }
-    front_vent_x0 = itx_x + 7.0;
-    front_vent_x1 = itx_x + itx_w / 2 + 30.0;
     if (overlaps(front_vent_x0, front_vent_x1, x0, x1)) {
-        front_vent_xc = (front_vent_x0 + front_vent_x1) / 2;
-        translate([front_vent_xc, wall_t + 2, zip_gap_mid(zip_ctr_z)])
+        translate([front_vent_xc, wall_t + 2, front_vent_zc])
             rotate([90, 0, 0])
-                hex_vents(front_vent_x1 - front_vent_x0, 46, wall_t + 4,
+                hex_vents(front_vent_x1 - front_vent_x0, front_vent_h, wall_t + 4,
                           hole_d = case_vent_hole_d);
     }
     if (overlaps(pwr_btn_x - pwr_btn_d / 2, pwr_btn_x + pwr_btn_d / 2, x0, x1)) {
@@ -537,6 +548,7 @@ module wall_front_square(i) {
         if (i == len(wall_front_seam_xs)) corner_females("right", false);
         front_cuts(i);
         mark_wall_front(i);
+        if (i == 1) logo_pocket(logo_x, logo_z);
         clip_outside_case();
     }
 }
@@ -638,6 +650,7 @@ module wall_frame() {
         color(["#5f7f90", "#7494a6", "#9ebed0"][i]) wall_front(i);
         color(["#6a6248", "#7c7356", "#a09572"][i]) wall_rear(i);
     }
+    color("#fafafa") wall_front_1_text();
     for (r = [0 : 1]) {
         color(["#4d6b4d", "#6a8a6a"][r]) wall_left(r);
         color(["#6b4d4d", "#8a6a6a"][r]) wall_right(r);

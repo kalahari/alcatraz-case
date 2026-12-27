@@ -25,6 +25,7 @@ use <parts/hdd_cage.scad>
 // "assembly"
 // "base_c0_r0" .. "base_c3_r1"
 // "wall_front_0" .. "wall_front_2", "wall_rear_0" .. "wall_rear_2"
+// "wall_front_1_text" (second-colour inlay, in the same coordinates as "wall_front_1")
 // "wall_left_0", "wall_left_1", "wall_right_0", "wall_right_1"
 // "lid_c0_r0" .. "lid_c3_r1", plus "lid_l" / "lid_r" preview groupings (lid_half)
 // "wall_key_mid", "wall_key_corner_a", "wall_key_corner_b"
@@ -70,6 +71,9 @@ module full_assembly(only = "all", sled_i = -1) {
             translate([(i - 1) * 1.5 * explode, wall_out_y, 0])
                 wall_rear(i);
         }
+        color("#fafafa")
+        translate([0, -wall_out_y, 0])
+            wall_front_1_text();
         for (r = [0 : 1]) {
             color(["#4d6b4d", "#6a8a6a"][r])
             translate([-wall_out_x, ex_dy(r), 0])
@@ -197,6 +201,8 @@ if (part == "assembly") {
     lid_half("left");
 } else if (part == "lid_r") {
     lid_half("right");
+} else if (part == "wall_front_1_text") {
+    wall_front_1_text();
 } else if (part == "wall_key_mid") {
     wall_key("mid");
 } else if (part == "wall_key_corner_a") {

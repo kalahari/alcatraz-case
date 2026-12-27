@@ -190,6 +190,8 @@ Wall mid-seams are **through-thickness**: insertion along the wall normal (`leng
 
 `FRONT 0`–`2` and `REAR 0`–`2` also run left to right as seen from the front. `LEFT 0` and `RIGHT 0` are the front halves of the side walls. The lid's marks are on its underside, so its columns run right to left while it is upside down with its front towards you. The wall-top keys are too small to mark.
 
+**Front lettering** (`logo_*` in `lib/markings.scad`): "Alcatraz" is a flush inlay in the outside of `wall_front_1`, centered above the middle intake vent, for printing in a second color. It is `0.8 mm` deep (two layers), and it is a separate STL, `wall_front_1_text`, that fills a matching pocket in the panel. In Bambu Studio, import `wall_front_1.stl` and `wall_front_1_text.stl` together and choose to load them as one object with multiple parts, so they stay aligned. Give the text part its own filament, of the same material as the panel, then turn the object outer face down. The pocket needs its inlay: there is no gap between them, so they have to be printed together.
+
 **Assembly order:** a dovetail's leading end is `0.3 mm` narrower than the rest, so each joint goes together in one direction only. Left and right are as seen from the front of the case.
 
 *Base*, on a flat surface, bottom down. The tabs are on each tile's right and rear edges, so every tile is pressed straight down onto the neighbours to its right and rear:
@@ -280,7 +282,7 @@ alcatraz-case/
 ├── assembly.scad            # Full assembly view & single-part export router
 ├── lib/
 │   ├── primitives.scad      # Rounded boxes, dovetails, fan grilles, hex vents, standoffs
-│   ├── markings.scad        # Part names and front arrows debossed inside the shell parts
+│   ├── markings.scad        # Part names and front arrows debossed inside the shell parts, and the front lettering
 │   └── components.scad      # Reference models (ITX board, PSU, HDDs, fans, VEVOR rack shelf)
 ├── parts/
 │   ├── base.scad            # 2×4 floor tiles, keystoned seams, wall-bottom pockets
@@ -319,6 +321,7 @@ Requires [OpenSCAD](https://openscad.org/) with the **Manifold** backend (macOS 
 Outputs to `stl/`:
 - `base_c0_r0.stl` … `base_c3_r1.stl` (8 floor tiles; print bottom-down)
 - `wall_front_0.stl` … `wall_front_2.stl`, `wall_rear_0.stl` … `wall_rear_2.stl`, `wall_left_0.stl` / `wall_left_1.stl`, `wall_right_0.stl` / `wall_right_1.stl` (print outer face down)
+- `wall_front_1_text.stl` (second-color lettering; print together with `wall_front_1.stl`, as parts of one object)
 - `wall_key_mid.stl` (print 6×), `wall_key_corner_a.stl` (2×), `wall_key_corner_b.stl` (2×) (as exported, wide end on the bed)
 - `lid_beam.stl` (as exported, on its side; `235 mm` long)
 - `lid_c0_r0.stl` … `lid_c3_r1.stl` (8 lid tiles; flip so the top face is on the bed)
