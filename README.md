@@ -376,8 +376,9 @@ Compares every pair of dovetails within the base, the lid and each wall (tile se
 These parts are **frozen** because they have already been printed, so the rest of the design has to fit them as they are:
 
 - HDD cage and drive sleds: printed since 2026-12-07, baseline commit `a9ea4b1`
+- Base tiles (all 8): printed by 2026-12-28 and fit together well, baseline commit `c163bdb`
 
-The script re-exports each frozen part from the current source and compares it byte-for-byte with its STL at that part's baseline commit. It exits non-zero if any of them would change, including changes that only reach them through shared `config.scad` values (for example the lid's rim thickness `lid_t`, which sets the cage height). `export_stls.sh` runs it at the end, after writing the STLs, and exits non-zero if it fails. If a frozen part is deliberately changed and reprinted, update its baseline in the `FROZEN` list in the script. Setting `FROZEN_REF` compares every part against that one commit instead.
+The script re-exports each frozen part from the current source and compares it byte-for-byte with its STL at that part's baseline commit. It exits non-zero if any of them would change, including changes that only reach them through shared `config.scad` values (for example the lid's rim thickness `lid_t`, which sets the cage height, or a wall foot position, which moves a base pocket). `export_stls.sh` runs it at the end, after writing the STLs, and exits non-zero if it fails. If a frozen part is deliberately changed and reprinted, update its baseline in the `FROZEN` list in the script. Setting `FROZEN_REF` compares every part against that one commit instead.
 
 ### Custom section views
 `section_xz.scad` cuts the full assembly on an X/Z plane. `mode="slab"` draws a flat, per-part-colored profile; `mode="cutaway"` removes everything in front of the plane. Override the cut with `-D 'cut_y=<mm>'` and aim the camera at the same Y:

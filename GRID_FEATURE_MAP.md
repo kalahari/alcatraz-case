@@ -8,6 +8,7 @@
 |------------|-------------------------|-------------------|
 | `hdd_cage.stl` | X 10.2–156.6, Y 33.2–191.2, feet on Z=cage_z0 (8.6, 1 mm above the 7.6 mm floor) | `base_c0_r0`, `base_c1_r0` (floor pockets); lid capture on left perimeter lid tiles |
 | `hdd_sled.stl` | bays in cage local space | none on chassis grid |
+| `base_c0_r0.stl` … `base_c3_r1.stl` | X 0–432, Y 0–235, floor Z 0–7.6 | every wall panel (feet must match the printed pockets: `wall_*_foot_xs` / `wall_side_foot_ys`, `wall_foot_depth`); PSU, ITX, serial and cage mounts |
 
 ## Joinery (locked)
 

@@ -22,7 +22,7 @@ Placement:
 
 ### Wall joints (implemented — see also `SEAM_CONTRACT.md`)
 
-Ground truth: `parts/wall.scad` header, `wall_mid_joint`, corner joints, feet; matching base pockets in `parts/base.scad`. Walls print **outer-face-down**; seated bottoms hang into the base. Frozen: cage/sled @ `a9ea4b1`, `cage_x = 10.2` unchanged.
+Ground truth: `parts/wall.scad` header, `wall_mid_joint`, corner joints, feet; matching base pockets in `parts/base.scad`. Walls print **outer-face-down**; seated bottoms hang into the base. Frozen: cage/sled @ `a9ea4b1`, `cage_x = 10.2` unchanged; base tiles @ `c163bdb`, so the feet must keep fitting the printed pockets.
 
 **1) Flat mid-seams** (`front_0|1`, `front_1|2` at `wall_front_seam_xs`; `rear_0|1`, `rear_1|2` at `wall_rear_seam_xs`; `left_0|1`, `right_0|1`):
 - Insertion `axis` = **wall normal** through the plate (`length = wall_mid_len = wall_t`): front `"+y"` from `Y=0`, rear `"-y"` from `Y=case_d`, left `"+x"` from `X=0`, right `"-x"` from `X=case_w`.

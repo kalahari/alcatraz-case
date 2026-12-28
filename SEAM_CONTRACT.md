@@ -1,7 +1,7 @@
 # Wall seam geometry contract
 
 **Status:** mid-seams, corner joints, and wall→base feet implemented in `parts/wall.scad` / matching `parts/base.scad`.  
-**Frozen:** `hdd_cage` / `hdd_sled` at `a9ea4b1`; do not change cage/sled geometry or `cage_x` (`10.2`).  
+**Frozen:** `hdd_cage` / `hdd_sled` at `a9ea4b1`; do not change cage/sled geometry or `cage_x` (`10.2`). All eight `base_c*_r*` tiles at `c163bdb`; the wall feet have to match their pockets.  
 **Print:** walls print **outer-face-down**; bottom males still hang into the base when seated.
 
 Shared section params remain `dt_neck` / `dt_tip` / `dt_depth` / `dt_keystone` / `dt_tol`. Wall thickness `wall_t = 3.2`. Outside edges, vertical corners included, have a `case_chamfer` (1 mm) chamfer.
