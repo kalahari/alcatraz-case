@@ -55,6 +55,9 @@ export_coupon dovetail_test.scad "dovetail_test_male.stl" -D 'show="male"'
 for t in 0.10 0.05; do
   export_coupon dovetail_test.scad "dovetail_test_female_${t}.stl" -D 'show="female"' -D "tols=[${t}]"
 done
+for s in foot corner mid small; do
+  export_coupon wall_test.scad "wall_test_${s}.stl" -D "show=\"${s}\""
+done
 
 echo ""
 echo "All STLs exported to ${OUT_DIR}/:"
