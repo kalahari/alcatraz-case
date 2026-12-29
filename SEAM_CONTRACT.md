@@ -47,22 +47,22 @@ Assembly motion for mid-seams: after each wall’s own mid-panels are joined alo
 
 ## 2. Corners (front/rear × left/right)
 
-**Under redesign (2026-12-28).** The joint below is too tight at `dt_tol` and backs out when loosened: its steep slope prints as stairs in the sockets, and the keystone pushes the tabs back out. `parts/wall_test.scad` has the round 2 coupons (14° slope, no keystone, with and without a snap). Don't print walls until this is settled.
+**Snap joint (2026-12-28), fit B10 from the coupons in `parts/wall_test.scad`.** It has its own section, not `dt_neck` / `dt_tip`: `corner_tab_neck` 16.4 at the inner face, `corner_tab_tip` 18 at the outer face (14° slope, so the layer stairs stay small), no keystone. Each side is `corner_snap` (0.15) narrower at the mouth than at the inner end, on tab and socket alike; the socket adds `corner_tol` (0.10) per side. The tabs' last layer is `corner_lead` (0.3) narrower per side to start them. The earlier keystoned 43° dovetail was too tight at `dt_tol` and backed out when loosened.
 
 Side walls carry the males. Front/rear walls carry the sockets. Each side wall seats by pressing in from the outside toward the case centre.
 
 | | **Previous (reset)** | **Now** |
 |---|---|---|
-| **Male** | None | `dt_male_tab` on each side-panel front/rear end |
-| **Female** | None | `dt_female_pocket` in the front/rear end of `front_0`/`2` and `rear_0`/`2`, with `end_clear = 0` |
-| **Reach** | Plain plates | Male extends through the front/rear thickness (`depth = wall_t`); `length = wall_t` fills the side-wall thickness. Pocket length matches `wall_t` |
+| **Male** | None | `corner_male_tab` on each side-panel front/rear end |
+| **Female** | None | `corner_female_pocket` in the front/rear end of `front_0`/`2` and `rear_0`/`2` |
+| **Reach** | Plain plates | Male extends through the front/rear thickness (`depth = wall_t`); `length = wall_t` fills the side-wall thickness. The socket is `corner_end` (0.4) deeper |
 | **Insertion** | Unjoined | Left `axis="+x"`; right `axis="-x"` (press toward centre) |
 | **Plates** | Both plates ran to the outer corner | Side plates stop at the front/rear inner faces; front/rear own the corner square |
 | **Chamfer** | Full-height on both meeting panels | `case_chamfer` (1 mm) on every outside edge, cut by `case_envelope()` |
 
 ### Corner axis / protrude
 
-Origin = seated neck centre on the front/rear **inner** face at the outer side. `axis` = insertion toward centre. `protrude` = neck→tip through the front/rear thickness toward the outer face. Width (`dt_neck` / `dt_tip`) is along Z. Centres: `corner_tab_zs`.
+Origin = seated neck centre on the front/rear **inner** face at the outer side. `axis` = insertion toward centre. `protrude` = neck→tip through the front/rear thickness toward the outer face. Width (`corner_tab_neck` / `corner_tab_tip`) is along Z. Centres: `corner_tab_zs`.
 
 | Corner | Male | Female | Origin (neck) | `axis` | `protrude` |
 |---|---|---|---|---|---|
@@ -71,7 +71,7 @@ Origin = seated neck centre on the front/rear **inner** face at the outer side. 
 | Rear-left | `left_1` | `rear_0` | `(0, case_d − wall_t, zc)` | `"+x"` | `"+y"` |
 | Rear-right | `right_1` | `rear_2` | `(case_w, case_d − wall_t, zc)` | `"-x"` | `"+y"` |
 
-Front-left sockets stay inside `X≤wall_t`, clear of the door lug. Rear-right sockets stay in the rear-wall thickness, clear of the PSU.
+Front-left sockets stay inside `X ≤ wall_t + corner_end` (3.6), clear of the door lug. Rear-right sockets stay in the rear-wall thickness, clear of the PSU.
 
 ---
 

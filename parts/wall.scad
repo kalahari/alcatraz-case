@@ -21,7 +21,7 @@
 //
 // Corners: side walls carry male tabs; front/rear walls carry matching
 // sockets. Males extend ±Y through the front/rear thickness (depth = wall_t)
-// from the side-panel end. Insertion is toward the case centre: left
+// from the side-panel end, and snap in (see corner_snap). Insertion is toward the case centre: left
 // axis="+x", right axis="-x". length = wall_t so the tab fills the side-wall
 // thickness. Side plates stop at the front/rear inner faces; front/rear own
 // the corner square. case_envelope() then chamfers every outside edge (case_chamfer).
@@ -75,8 +75,15 @@ function wall_mid_neck(tip)     = tip == wall_mid_small_tip ? 2.4 : tip * (dt_ne
 function wall_mid_tab_depth(tip) = tip == wall_mid_small_tip ? wall_mid_small_depth : wall_mid_depth;
 
 // --- Corner joints: side males into front/rear sockets, press toward centre --
-corner_tab_tip  = dt_tip;
-corner_tab_neck = dt_neck;
+// The sockets' sloped sides rise off the bed, so the slope is only 14 degrees: its 0.4 mm layer stairs stick out about
+// 0.05 mm. No keystone, which would push the tabs back out; instead the mouth is narrower than the inner end, so the
+// tabs snap in. Coupon B10 in wall_test.scad, confirmed 2026-12-28.
+corner_tab_neck = 16.4;   // tab width along Z at the front/rear wall's inner face
+corner_tab_tip  = 18.0;   // and at its outer face
+corner_tol      = 0.10;   // socket clearance per side
+corner_snap     = 0.15;   // each side is this much narrower at the mouth
+corner_lead     = 0.3;    // the tabs' last layer (0.4 mm) is this much narrower per side, to start them
+corner_end      = 0.4;    // sockets run this much deeper than the tabs
 corner_tab_len  = wall_t;   // fills the side-wall thickness along the press
 corner_tab_depth = wall_t;  // reaches through the front/rear plate
 function wall_span_centers(lo, hi, pitch = dt_pitch) =
@@ -97,7 +104,7 @@ assert(min(corner_tab_zs) - corner_tab_tip / 2 >= wall_z0 + 0.5,
        "bottom corner tab breaks the wall foot");
 assert(max(corner_tab_zs) + corner_tab_tip / 2 <= wall_z1 - 0.5,
        "top corner tab breaks the wall top");
-assert(wall_t <= sled_open_x0 - door_lug_w,
+assert(wall_t + corner_end <= sled_open_x0 - door_lug_w,
        "front-left corner sockets must clear the door lug");
 
 // --- Copied chassis feature placement (world frame) ------------------------
@@ -187,19 +194,33 @@ function corner_neck_y(rear) = rear ? case_d - wall_t : wall_t;
 function corner_axis(side) = (side == "left") ? "+x" : "-x";
 function corner_protrude(rear) = rear ? "+y" : "-y";
 
+// Local frame as dt_frame(): x = neck to tip, z = insertion. g = growth per side at z
+module corner_slice(z, g) {
+    hw = function(x) (corner_tab_neck + (corner_tab_tip - corner_tab_neck) * x / corner_tab_depth) / 2 + g;
+    xa = -1;                        // into the side wall
+    xb = corner_tab_depth + 0.5;    // past the outer face; case_envelope() trims it
+    translate([0, 0, z]) linear_extrude(height = 0.01)
+        polygon([[xa, -hw(xa)], [xb, -hw(xb)], [xb, hw(xb)], [xa, hw(xa)]]);
+}
+
 module corner_male_tab(side, rear, zc) {
+    z1 = corner_tab_len - 0.4;
     translate([corner_origin_x(side), corner_neck_y(rear), zc])
-        dt_male_tab(length = corner_tab_len, neck = corner_tab_neck,
-                    tip = corner_tab_tip, depth = corner_tab_depth,
-                    axis = corner_axis(side), protrude = corner_protrude(rear));
+        dt_frame(corner_axis(side), corner_protrude(rear)) {
+            hull() { corner_slice(0, -corner_snap); corner_slice(z1 - 0.01, 0); }
+            hull() { corner_slice(z1 - 0.02, -corner_lead); corner_slice(corner_tab_len - 0.01, -corner_lead); }
+        }
 }
 
 module corner_female_pocket(side, rear, zc) {
+    z1 = corner_tab_len - 0.4;
+    mouth = corner_tol - corner_snap;
     translate([corner_origin_x(side), corner_neck_y(rear), zc])
-        dt_female_pocket(length = corner_tab_len, neck = corner_tab_neck,
-                         tip = corner_tab_tip, depth = corner_tab_depth,
-                         axis = corner_axis(side), protrude = corner_protrude(rear),
-                         through = 0.4, end_clear = 0);
+        dt_frame(corner_axis(side), corner_protrude(rear)) {
+            hull() { corner_slice(-0.5, mouth); corner_slice(0, mouth); }
+            hull() { corner_slice(-0.01, mouth); corner_slice(z1, corner_tol); }
+            hull() { corner_slice(z1 - 0.02, corner_tol); corner_slice(corner_tab_len + corner_end, corner_tol); }
+        }
 }
 
 module corner_males(side, rear) {

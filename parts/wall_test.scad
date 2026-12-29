@@ -15,7 +15,7 @@
 //   small   the same for the narrow strips above and below the drive door
 //
 // Results, 2026-12-28 (used in wall.scad): foot 20, mid 05, small 05. Corner round 1 used the old steep dovetail
-// (43 degrees, keystoned); 30 fitted best, but the joint pushed itself back out.
+// (43 degrees, keystoned); 30 fitted best, but the joint pushed itself back out. Round 2: B10, also used in wall.scad.
 //
 // show = "foot" | "corner" | "mid" | "small"
 // =============================================================================

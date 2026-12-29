@@ -31,8 +31,8 @@ Ground truth: `parts/wall.scad` header, `wall_mid_joint`, corner joints, feet; m
 - Through-thickness only — **no** inward pads. Left clears frozen `cage_x = 10.2`; left mid-seam pockets use `end_clear = 0` so they stop at the inner face. Right mid-seam stays in the plate, clear of the PSU.
 
 **2) Corners** (front/rear × left/right) — side males into front/rear sockets:
-- `dt_male_tab` on each side-panel front/rear end; `dt_female_pocket` in the matching front/rear end.
-- Left `axis="+x"` from `X=0`; right `axis="-x"` from `X=case_w` (press toward centre). `protrude` through the front/rear thickness toward the outer face (`"-y"` front / `"+y"` rear). `depth = wall_t`; `length = wall_t`. Corner sockets use `end_clear = 0`, so the pocket stops at the side-wall thickness.
+- `corner_male_tab(side, rear, zc)` on each side-panel front/rear end; `corner_female_pocket(...)` in the matching front/rear end. Own snap section (`corner_*` in `parts/wall.scad`): 14° slope, no keystone, `corner_tol = 0.10`, mouth `corner_snap = 0.15` narrower per side.
+- Left `axis="+x"` from `X=0`; right `axis="-x"` from `X=case_w` (press toward centre). `protrude` through the front/rear thickness toward the outer face (`"-y"` front / `"+y"` rear). `depth = wall_t`; `length = wall_t`. Corner sockets run `corner_end` (0.4) deeper than the side-wall thickness.
 - Side plates stop at the front/rear inner faces. Z centres: `corner_tab_zs`. Door-lug clearance at front-left; PSU clearance at rear-right.
 - Every outside edge is chamfered by `case_chamfer`: each shell part is intersected with `case_envelope()` (the lid with `lid_envelope()`, which adds the ears).
 
