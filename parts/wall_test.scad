@@ -1,27 +1,32 @@
 // =============================================================================
 // Wall joint test coupons. All print like the walls: outer face down, 3.2 mm thick.
 //
-// The wall feet and the corner sockets have sloped sides that rise off the bed, so at 0.4 mm layers
+// The wall feet have sloped sides that rise off the bed, as did the first corner sockets, so at 0.4 mm layers
 // the slope prints as stairs that stick out about 0.14 mm past the drawn face. dt_tol (0.05) only suits joints whose
 // outline lies flat on the bed on both parts, like the base tile seams.
 //
 //   foot    four feet on the 24 mm pitch. Fits the printed base: the four pockets on either half of the left or
 //           right side, or the first four from the left along the front or rear. The number is the clearance
 //           per side, in hundredths of a mm. "25T" is also one layer (0.4 mm) thinner at the feet's inner face.
-//   corner  one side-wall piece (S) with three tabs, and front-wall pieces with sockets at each clearance
+//   corner  round 2. Two side-wall pieces with three tabs each, and front-wall pieces with sockets for them:
+//             A  shallow slope, parallel sides: a plain press fit
+//             B  the same, but narrower at the mouth, so the tabs snap in and resist backing out
 //   mid     flat seam with deeper tabs: one male (M), and females at each clearance
 //   small   the same for the narrow strips above and below the drive door
 //
-// show = "plate" | "foot" | "corner" | "mid" | "small"
+// Results, 2026-12-28 (used in wall.scad): foot 20, mid 05, small 05. Corner round 1 used the old steep dovetail
+// (43 degrees, keystoned); 30 fitted best, but the joint pushed itself back out.
+//
+// show = "foot" | "corner" | "mid" | "small"
 // =============================================================================
 
 include <../config.scad>
 use <../lib/primitives.scad>
 
-show = "plate";
+show = "corner";
 
-slope_tols = [0.20, 0.25, 0.30];   // feet and corners
-flat_tols  = [0.05, 0.10, 0.15];   // flat seams: outline flat on the bed
+slope_tols = [0.20, 0.25, 0.30];   // feet
+flat_tols  = [0.05, 0.10, 0.15];   // corners and flat seams
 
 mid_neck = 8;  mid_tip = 12;  mid_depth = 6;           // clears the I/O shield pocket and the power button
 small_neck = 2.4;  small_tip = 4.2;  small_depth = 5;  // 3 lines at the neck
@@ -68,39 +73,57 @@ module foot_coupon(t, thin = 0) {
 }
 
 // --- Corner: side wall tabs pressed toward the case centre into the front wall's sockets ---
+// The slope is only 14 degrees, so its stairs stick out about 0.05 mm rather than 0.14, and there is no keystone
+// taper to push the tabs back out. Half-widths at the wall's inner face (neck) and outer face (tip):
+corner_neck = 8.2;
+corner_tip  = 9.0;
+corner_snap = 0.15;   // B: how much narrower each side is at the mouth than at the inner end
+corner_lead = 0.3;    // tabs' last layer is this much narrower per side, to start them in the sockets
 corner_n = 3;
-corner_h = (corner_n - 1) * pitch + dt_tip + 4;
-function corner_z(k) = 40 + 2 + dt_tip / 2 + k * pitch;
-module corner_side() {
+corner_h = (corner_n - 1) * pitch + 2 * corner_tip + 4;
+function corner_z(k) = 40 + 2 + corner_tip + k * pitch;
+
+// Local frame as dt_frame(): x = neck to tip, z = insertion. g = growth per side at z
+module corner_slice(z, g) {
+    hw = function(x) corner_neck + (corner_tip - corner_neck) * x / wall_t + g;
+    translate([0, 0, z]) linear_extrude(height = 0.01)
+        polygon([[-1, -hw(-1)], [wall_t + 0.5, -hw(wall_t + 0.5)], [wall_t + 0.5, hw(wall_t + 0.5)], [-1, hw(-1)]]);
+}
+module corner_tab(snap) {
+    z1 = wall_t - 0.4;
+    hull() { corner_slice(0, -snap); corner_slice(z1 - 0.01, 0); }
+    hull() { corner_slice(z1 - 0.02, -corner_lead); corner_slice(wall_t - 0.01, -corner_lead); }
+}
+module corner_socket(snap, t) {
+    hull() { corner_slice(-0.5, t - snap); corner_slice(0, t - snap); }
+    hull() { corner_slice(-0.01, t - snap); corner_slice(wall_t - 0.4, t); }
+    hull() { corner_slice(wall_t - 0.42, t); corner_slice(wall_t + 0.4, t); }
+}
+
+module corner_side(snap, name) {
     difference() {
         translate([0, -40, 0]) lay_side() intersection() {
             case_envelope();
             union() {
                 translate([0, wall_t, 40]) cube([wall_t, body, corner_h]);
                 for (k = [0 : corner_n - 1]) translate([0, wall_t, corner_z(k)])
-                    dt_male_tab(length = wall_t, depth = wall_t, axis = "+x", protrude = "-y");
+                    dt_frame("+x", "-y") corner_tab(snap);
             }
         }
-        translate([wall_t + body / 2, corner_h / 2, 0]) rotate(90) mark("CORNER S", 0, 0, 6);
+        translate([wall_t + body / 2, corner_h / 2, 0]) rotate(90) mark(str("SIDE ", name), 0, 0, 7);
     }
 }
-// dt_female_pocket's expand also deepens the pocket, which lowers the slope and loses most of the side clearance
-// near the tip. Here the same slope runs on past the outer face, and only the width grows, by t per side.
-sock_d   = wall_t + 0.5;
-sock_tip = dt_neck + (dt_tip - dt_neck) * (sock_d + 1) / (wall_t + 1);
-module corner_front(t) {
+module corner_front(snap, name, t) {
     difference() {
         translate([0, 40 + corner_h, 0]) lay_front() intersection() {
             case_envelope();
             difference() {
                 translate([0, 0, 40]) cube([wall_t + body, wall_t, corner_h]);
                 for (k = [0 : corner_n - 1]) translate([0, wall_t, corner_z(k)])
-                    dt_female_pocket(length = wall_t, neck = dt_neck + 2 * t, tip = sock_tip + 2 * t, depth = sock_d,
-                                     expand = 0, axis = "+x", protrude = "-y",
-                                     through = 0.4, end_clear = 0.4);
+                    dt_frame("+x", "-y") corner_socket(snap, t);
             }
         }
-        translate([wall_t + body / 2 + 1, corner_h / 2, 0]) rotate(90) mark(str("CORNER ", label(t)), 0, 0, 6);
+        translate([wall_t + body / 2 + 1, corner_h / 2, 0]) rotate(90) mark(str("FRONT ", name, label(t)), 0, 0, 6);
     }
 }
 
@@ -133,15 +156,19 @@ module mid_female(t)     { flat_female(mid_h, 2, mid_neck, mid_tip, mid_depth, t
 module small_male()      { flat_male(small_h, 1, small_neck, small_tip, small_depth, "M", 4); }
 module small_female(t)   { flat_female(small_h, 1, small_neck, small_tip, small_depth, t, label(t), 4); }
 
-// --- Plate: 14 mm between parts leaves room for a 5 mm brim on each ---
+// --- Sets: 14 mm between parts leaves room for a 5 mm brim on each ---
 gap = 14;
 module foot_set() {
     for (i = [0 : 2]) translate([0, i * (base_t + 14 + gap), 0]) foot_coupon(slope_tols[i]);
     translate([0, 3 * (base_t + 14 + gap), 0]) foot_coupon(slope_tols[1], thin = 0.4);
 }
 module corner_set() {
-    corner_side();
-    for (i = [0 : 2]) translate([(i + 1) * (wall_t + body + gap), 0, 0]) corner_front(slope_tols[i]);
+    for (v = [0, 1]) translate([0, v * (corner_h + gap), 0]) {
+        snap = v * corner_snap;
+        name = v == 0 ? "A" : "B";
+        corner_side(snap, name);
+        for (i = [0 : 2]) translate([(i + 1) * (wall_t + body + gap), 0, 0]) corner_front(snap, name, flat_tols[i]);
+    }
 }
 module mid_set() {
     mid_male();
@@ -157,9 +184,3 @@ if (show == "foot") foot_set();
 else if (show == "corner") corner_set();
 else if (show == "mid") mid_set();
 else if (show == "small") small_set();
-else {
-    foot_set();
-    translate([foot_w + gap, 0, 0]) mid_set();
-    translate([foot_w + gap + 2 * (body + mid_depth + gap), 0, 0]) small_set();
-    translate([0, 4 * (base_t + 14 + gap), 0]) corner_set();
-}

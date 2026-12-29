@@ -20,9 +20,9 @@ Seams: front `0|1`, `1|2` at `X = wall_front_seam_xs` (`153.9`, `332`); rear `0|
 | **Left mid-seam** | Pad inward (+X); compact section; `axis="-z"` | `axis="+x"` from `X=0`; `protrude` across seam toward lower-index (−Y); no inward pad |
 | **Right mid-seam** | Pad inward (−X); `axis="-z"` | `axis="-x"` from `X=case_w`; `protrude` across seam toward lower-index (−Y); no inward pad |
 | **Male ownership** | Higher-index panel | **Unchanged** — male on higher-index panel |
-| **Z bands** | `front_seam_tabs`, `rear_seam_tabs`, `side_left_seam_tabs`, `side_right_seam_tabs` | All tabs start above the `7.6 mm` floor; the front `X = 153.9` seam has one tab, above the door; both side lists now run the full wall height |
-| **Depth / pad** | Inward pad `wall_pad_reach() ≈ 21.3` (default); left compact ≈ `8.5` | Through-thickness: `wall_mid_depth = wall_t − 2×wall_mid_skin` (1.6). **No** inward pads |
-| **Through-thickness** | Tip wider than `wall_t` → pad into interior | Depth ≤ `wall_t` minus ~0.8 mm skins on each face |
+| **Z bands** | `front_seam_tabs`, `rear_seam_tabs`, `side_left_seam_tabs`, `side_right_seam_tabs` | All tabs start above the `7.6 mm` floor; the front `X = 153.9` seam has two small tabs, in the sill and above the door; the `X = 332` seam skips the power button's nut; both side lists now run the full wall height |
+| **Depth / pad** | Inward pad `wall_pad_reach() ≈ 21.3` (default); left compact ≈ `8.5` | Through-thickness: `wall_mid_depth` (6), or `wall_mid_small_depth` (5) in the strips above and below the door. **No** inward pads |
+| **Through-thickness** | Tip wider than `wall_t` → pad into interior | Outline lies flat on the bed on both panels, so the depth isn't limited by `wall_t`; `dt_tol` fits |
 | **Left clearance** | Compact section; pad ≤ `cage_x − 0.3` | Through-thickness mid-seam stays in the wall; the cage stay sits at the cage's rear end, so the tab row runs the full height. Left pockets use `end_clear = 0` so they do not cut the anti-tilt rib |
 | **Right clearance** | Only tab above PSU (`side_right_seam_tabs`) | Through-thickness mid-seam stays in the wall; PSU is 2 mm inboard, so the tab row runs the full height |
 
@@ -46,6 +46,8 @@ Assembly motion for mid-seams: after each wall’s own mid-panels are joined alo
 ---
 
 ## 2. Corners (front/rear × left/right)
+
+**Under redesign (2026-12-28).** The joint below is too tight at `dt_tol` and backs out when loosened: its steep slope prints as stairs in the sockets, and the keystone pushes the tabs back out. `parts/wall_test.scad` has the round 2 coupons (14° slope, no keystone, with and without a snap). Don't print walls until this is settled.
 
 Side walls carry the males. Front/rear walls carry the sockets. Each side wall seats by pressing in from the outside toward the case centre.
 
@@ -93,7 +95,7 @@ Front-left sockets stay inside `X≤wall_t`, clear of the door lug. Rear-right s
 | Left | `(0, y, base_t)` | `"-z"` | `"+x"` | same |
 | Right | `(case_w, y, base_t)` | `"-z"` | `"-x"` | same |
 
-Base perimeter females in `parts/base.scad` use the same `wall_foot_depth`. Centres stay `wall_front_foot_xs` / `wall_rear_foot_xs` / `wall_side_foot_ys`.
+Base perimeter females in `parts/base.scad` use the same `wall_foot_depth`. The feet are `wall_foot_tol` (0.20) narrower per side than the nominal section, because their slope rises off the bed and prints as stairs. Centres stay `wall_front_foot_xs` / `wall_rear_foot_xs` / `wall_side_foot_ys`.
 
 ---
 

@@ -14,8 +14,8 @@
 //
 // Mid-seams: engage along the WALL NORMAL. Front/rear axis="+y"/"-y" from
 // the outer face through wall_t; left/right axis="+x"/"-x". protrude across
-// the seam (±X front/rear, ±Y sides) with depth = wall_mid_depth (≤ wall_t
-// minus skins). Male on higher-index panel. Z bands: front_seam_tabs /
+// the seam (±X front/rear, ±Y sides), wall_mid_depth deep. The outline lies flat on the bed on both
+// panels, so its depth isn't limited by wall_t. Male on higher-index panel. Z bands: front_seam_tabs /
 // rear_seam_tabs / side_*_seam_tabs. No inward pads. Both side mid-seams
 // stay in the plate and can run the full wall height.
 //
@@ -64,11 +64,15 @@ function wall_y1(r) = (r + 1) * grid_pitch_y;
 
 // --- Mid-seam section (through wall thickness; bite across the seam) --------
 // Insertion axis = wall normal, length = wall_t. protrude across the seam.
-// Depth stays ≤ wall_t minus ~0.8 mm skins on each face of a printable web.
-wall_mid_skin  = 0.8;
-wall_mid_depth = wall_t - 2 * wall_mid_skin; // 1.6
-wall_mid_len   = wall_t;                     // through-thickness engagement
-assert(wall_mid_depth > 0.6, "mid-seam depth too shallow to print");
+// Tabs are listed by tip width: wall_mid_tip, or wall_mid_small_tip in the narrow strips above and below the door.
+// Both sizes and dt_tol confirmed with the wall_test.scad coupons (2026-12-28).
+wall_mid_tip         = 12.0;
+wall_mid_depth       = 6.0;    // keeps clear of the I/O shield pocket and the power button beside X = 332
+wall_mid_small_tip   = 4.2;
+wall_mid_small_depth = 5.0;
+wall_mid_len         = wall_t; // through-thickness engagement
+function wall_mid_neck(tip)     = tip == wall_mid_small_tip ? 2.4 : tip * (dt_neck / dt_tip);   // 8, or 3 lines
+function wall_mid_tab_depth(tip) = tip == wall_mid_small_tip ? wall_mid_small_depth : wall_mid_depth;
 
 // --- Corner joints: side males into front/rear sockets, press toward centre --
 corner_tab_tip  = dt_tip;
@@ -120,13 +124,15 @@ pwr_btn_z = zip_ctr_z[1] - zip_z_lo - pwr_btn_nut_clear - pwr_btn_nut_d / 2;
 // upper edge of that band (legacy packing from the old axis="-z" layout).
 // Placed only in solid bands: door, I/O, vents, fans, button and zip anchors
 // punch the seam, so a full-height tail cannot live there.
+mid_tops = [22, 45, 69, 93, 117, 141, 165];     // full-height row
+function mid_row(tops) = [for (z = tops) [z, wall_mid_tip]];
 front_seam_tabs = [
-    [[13.4, 4.2], [165, 5.4]],              // X = 153.9, in the sill under the door opening and above it
-    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [165, 8]]   // X = 332, solid from floor to lip
+    [[13.4, wall_mid_small_tip], [164.7, wall_mid_small_tip]],   // X = 153.9, in the sill under the door opening and above it
+    mid_row([22, 46, 70, 96, 144, 165])                          // X = 332, skipping the power button's nut
 ];
 rear_seam_tabs = [
-    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [165, 8]],  // X = 157, between the fans
-    [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [165, 8]]   // X = 296, between fan 2 and the PSU
+    mid_row(mid_tops),   // X = 157, between the fans
+    mid_row(mid_tops)    // X = 296, between fan 2 and the PSU
 ];
 for (seam = concat(front_seam_tabs, rear_seam_tabs), t = seam)
     assert(t[0] - t[1] >= wall_z0 + 0.5 && t[0] <= wall_z1 - 0.5, "front/rear mid-seam tab breaks the wall edge");
@@ -135,8 +141,8 @@ for (tabs = concat(front_seam_tabs, rear_seam_tabs, [side_left_seam_tabs, side_r
 // Side mid seams at Y = 117.5. Through-thickness joints stay in the plate.
 // The left stay sits at the cage's rear end, not on this seam; the anti-tilt rib is on
 // the inner face, so the left pockets stop at wall_t.
-side_left_seam_tabs  = [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [165, 8]];
-side_right_seam_tabs = [[24, 8], [48, 8], [72, 8], [96, 8], [120, 8], [144, 8], [165, 8]];
+side_left_seam_tabs  = mid_row(mid_tops);
+side_right_seam_tabs = mid_row(mid_tops);
 assert(side_left_seam_tabs[0][0] - side_left_seam_tabs[0][1] >= wall_z0 + 0.5,
        "bottom left mid-seam tab breaks the wall foot");
 assert(side_left_seam_tabs[len(side_left_seam_tabs) - 1][0] <= wall_z1 - 0.5,
@@ -206,6 +212,13 @@ module corner_females(side, rear) {
         corner_female_pocket(side, rear, zc);
 }
 
+// The feet print with their sloped sides rising off the bed, so 0.4 mm layers leave stairs that stick out about
+// 0.14 mm. The base pockets are printed and frozen, so the clearance for that comes off the feet.
+// Confirmed on the printed base with the wall_test.scad coupons (2026-12-28).
+wall_foot_tol = 0.20;                        // per side, on top of the pocket's dt_tol
+foot_neck     = dt_neck - 2 * wall_foot_tol;
+foot_tip      = dt_tip - 2 * wall_foot_tol;
+
 module wall_feet_along_x(centers, y, protrude) {
     // Neck on the outer face so the tab is on the bed when printed outer-face-down.
     // Depth = wall_foot_depth ≤ wall_t: tip stops at/near the inner face.
@@ -214,10 +227,10 @@ module wall_feet_along_x(centers, y, protrude) {
     dy = sgn * wall_foot_depth;
     for (xc = centers) {
         translate([xc, y, wall_z0])
-            dt_male_tab(length = base_t, depth = wall_foot_depth,
+            dt_male_tab(length = base_t, neck = foot_neck, tip = foot_tip, depth = wall_foot_depth,
                         axis = "-z", protrude = protrude);
-        translate([xc - dt_neck / 2, y + min(dy, 0), wall_z0 - 0.02])
-            cube([dt_neck, abs(dy), 0.7]);
+        translate([xc - foot_neck / 2, y + min(dy, 0), wall_z0 - 0.02])
+            cube([foot_neck, abs(dy), 0.7]);
     }
 }
 
@@ -226,12 +239,12 @@ module wall_feet_along_y(centers, x, protrude) {
     dx = sgn * wall_foot_depth;
     for (yc = centers) {
         translate([x, yc, wall_z0])
-            dt_male_tab(length = base_t, depth = wall_foot_depth,
+            dt_male_tab(length = base_t, neck = foot_neck, tip = foot_tip, depth = wall_foot_depth,
                         axis = "-z", protrude = protrude);
         // Keep the root pad at the floor plane. A taller pad on the left
         // inner face hits the cage-pocket gusset that reaches the wall.
-        translate([x + min(dx, 0), yc - dt_neck / 2, wall_z0 - 0.02])
-            cube([abs(dx), dt_neck, 0.04]);
+        translate([x + min(dx, 0), yc - foot_neck / 2, wall_z0 - 0.02])
+            cube([abs(dx), foot_neck, 0.04]);
     }
 }
 
@@ -250,10 +263,10 @@ module clip_outside_case() {
 
 // Through-thickness mid-seam keystone. `male` = higher-index panel.
 // seam_axis "x": front/rear split at constant X. "y": side split at constant Y.
-// Tab list entry [z_top, tip]: tip = Z-width of the dovetail; neck scales with tip.
+// Tab list entry [z_top, tip]: tip = Z-width of the dovetail, which also sets its neck and depth.
 module wall_mid_joint(seam, z_top, tip, male, seam_axis, inward, end_clear = dt_end_clear) {
-    neck = tip * (dt_neck / dt_tip);
-    depth = wall_mid_depth;
+    neck = wall_mid_neck(tip);
+    depth = wall_mid_tab_depth(tip);
     zc = z_top - tip / 2;
     // Local: origin on seam at outer face; +X toward lower index; +Y = insertion
     // into the wall (wall normal from outer face); Z up. Male parent is −X.
@@ -637,7 +650,7 @@ function wall_dt_boxes(side) =
     )
     concat(
         [for (i = [0 : len(seams) - 1], t = tabs[i])
-            [str("mid seam ", seams[i], " tab top Z=", t[0]), seams[i] - wall_mid_depth, seams[i], t[0] - t[1], t[0]]],
+            [str("mid seam ", seams[i], " tab top Z=", t[0]), seams[i] - wall_mid_tab_depth(t[1]), seams[i], t[0] - t[1], t[0]]],
         [for (e = [0, u1 - wall_t], z = corner_tab_zs)
             [str("corner at ", e == 0 ? 0 : u1, " tab Z=", z), e, e + wall_t, z - corner_tab_tip / 2, z + corner_tab_tip / 2]],
         [if (along_x) ["lid beam socket", beam_x - beam_w / 2, beam_x + beam_w / 2, beam_ridge_z - beam_tooth_h - beam_gap, lid_seat_z]],
