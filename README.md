@@ -111,6 +111,7 @@ The shell is drawn in multiples of `0.8 mm`, so print it with a `0.8 mm` nozzle.
 | Wall-top keys | `0.4` / `0.2 mm` | 4 | 5 / 5 | 100% |
 | Drive door and sleds | `0.4` / `0.2 mm` | 4 | 5 / 5 | 25% |
 
+- **Bambu Studio projects:** nozzle size is set per project, so there are two. `stl/alcatraz-case-0.8.3mf` is for the `0.8 mm` nozzle (cage, base, walls, lid and their coupons), and `stl/alcatraz-case-0.4.3mf` is for the `0.4 mm` nozzle (drive sled and wall-top key coupons).
 - **Infill pattern:** gyroid. A 45° grid also works, but its lines cross within each layer, where the nozzle can catch on them, and its long straight lines pull more on large ABS tiles. For more strength, add loops or shell layers before infill.
 - **Line width:** set `0.80 mm` for the walls. At Bambu Studio's default of `0.82 mm`, two lines are slightly too wide for the `1.6 mm` webs.
 - **Front lettering:** keep the wall generator on Classic for `wall_front_1`. Sliced at `0.80 mm`, Classic fills the letters slightly better than Arachne, which leaves a hole in the middle of the `t`. Place the prime tower clear of the panel, for example with the panel toward the front of the bed and the tower behind it; slicing fails if they overlap. If the two colors print from separate nozzles, both need to be `0.8 mm`.
@@ -237,7 +238,7 @@ Start all of a tile's tabs together and keep it level. The dovetails have no sto
 
 The lid beam, Mini-ITX board, fans and HDD cage can all stay in, and there is room for a wire guard up to `5 mm` thick on the PSU's fan (`psu_guard_t`).
 
-`parts/dovetail_test.scad` is the keystone section coupon. `parts/wall_test.scad` has the wall joint coupons (feet, corners and flat seams); the **Corner Coupons 2** plate of `stl/alcatraz-case.3mf` prints the corner set with the walls' settings and brim. The walls use its **B10** fit. `parts/beam_test.scad` has short ends of the lid beam to try in the slots of printed front and rear walls, with four clearances behind the tooth, where the slot's bridge can sag; the **Beam Coupons** plate prints them with the beam's settings and no brim, which would fill the hooks. `MODULE_API.md` and `GRID_FEATURE_MAP.md` document the joint helpers and feature→tile assignments.
+`parts/dovetail_test.scad` is the keystone section coupon. `parts/wall_test.scad` has the wall joint coupons (feet, corners and flat seams); the **Corner Coupons 2** plate of `stl/alcatraz-case-0.8.3mf` prints the corner set with the walls' settings and brim. The walls use its **B10** fit. `parts/beam_test.scad` has short ends of the lid beam to try in the slots of printed front and rear walls, with four clearances behind the tooth, where the slot's bridge can sag; the **Beam Coupons** plate prints them with the beam's settings and no brim, which would fill the hooks. `parts/key_test.scad` has mid and corner wall-top keys on labelled grips at five clearances, on the **Key Coupons** plate of `stl/alcatraz-case-0.4.3mf`; print them with the nozzle the real keys will use. `MODULE_API.md` and `GRID_FEATURE_MAP.md` document the joint helpers and feature→tile assignments.
 
 ### 3. Lid seat
 The lid **drops straight down from above**, and its `3.2 mm` rim sits on the wall tops. Inside the wall-top lips the lid is `4 mm` thicker (`lid_core_drop`), and that core drops between the lips with `0.3 mm` clearance per side (`lid_inset_gap`), which locates the lid front to back and side to side. **Gravity holds it in place**, by design: there is no latch, and it only comes off straight up. Before moving or tipping the case, take the drives out or strap the lid down, since the lid also keeps the HDD cage in its floor pockets. Lift the case from underneath, not by the lid's ears. To lift the lid off, grip the two **lift ears** (`lid_ear_*`), one in the middle of the front edge and one in the middle of the rear edge. Each is `90 mm` wide, sticks out `12 mm` past the wall and is `3.2 mm` thick, flush with the lid's top face so a device can still sit on it. The outer corners and the inside corners where it meets the case edge share a `4 mm` radius (`lid_ear_r`). They are split across `lid_c1_*` and `lid_c2_*`, and the front one clears the drive door when it is raised. Tile dovetails run through the full `7.2 mm`, three evenly spaced along each tile edge.
@@ -311,12 +312,13 @@ alcatraz-case/
 │   ├── hdd_sled.scad        # Tool-less pinch-latch 3.5" drive sled (print 4x)
 │   ├── hdd_door.scad        # Perforated front drive bay door (stepped side hooks, full-height dovetail handle)
 │   ├── dovetail_test.scad   # Keystone dovetail tolerance coupon
+│   ├── key_test.scad        # Wall-top key clearance coupons
 │   ├── beam_test.scad       # Lid beam hook coupons for the front / rear wall slots
 │   └── wall_test.scad       # Wall joint coupons: feet, corners and flat seams
 ├── MODULE_API.md            # Keystone joint module contract
 ├── GRID_FEATURE_MAP.md      # Feature → tile assignment map
 ├── renders/                 # Generated preview PNGs
-├── stl/                     # Exported STL files ready for slicing
+├── stl/                     # Exported STL files ready for slicing, and the Bambu Studio projects (alcatraz-case-0.8.3mf, alcatraz-case-0.4.3mf)
 ├── section_xz.scad          # Full-assembly XZ section through the cage front-right foot (used by render.sh)
 ├── interference.scad        # Intersection of two assembly part groups / sled pull-out and cage drop-in sweeps (used by check_interference.sh)
 ├── check_interference.sh    # Report overlapping parts in the assembled case
@@ -350,6 +352,7 @@ Outputs to `stl/`:
 - `dovetail_test_male.stl`, `dovetail_test_female_0.10.stl`, `dovetail_test_female_0.05.stl`
 - `wall_test_foot.stl`, `wall_test_corner.stl`, `wall_test_mid.stl`, `wall_test_small.stl` (wall joint coupons, as exported)
 - `beam_test.stl` (four lid beam hook coupons, as exported, on their sides)
+- `key_test.stl` (mid and corner wall-top key coupons, as exported, grips on the bed)
 
 `part=lid_l` / `lid_r` build left/right lid groupings from the tiles for previews; the exported lid parts are the eight tiles.
 
