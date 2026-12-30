@@ -237,7 +237,7 @@ Start all of a tile's tabs together and keep it level. The dovetails have no sto
 
 The lid beam, Mini-ITX board, fans and HDD cage can all stay in, and there is room for a wire guard up to `5 mm` thick on the PSU's fan (`psu_guard_t`).
 
-`parts/dovetail_test.scad` is the keystone section coupon. `parts/wall_test.scad` has the wall joint coupons (feet, corners and flat seams); the last plate of `stl/alcatraz-case.3mf`, **Corner Coupons 2**, prints the corner set with the walls' settings and brim. The walls use its **B10** fit. `MODULE_API.md` and `GRID_FEATURE_MAP.md` document the joint helpers and feature→tile assignments.
+`parts/dovetail_test.scad` is the keystone section coupon. `parts/wall_test.scad` has the wall joint coupons (feet, corners and flat seams); the **Corner Coupons 2** plate of `stl/alcatraz-case.3mf` prints the corner set with the walls' settings and brim. The walls use its **B10** fit. `parts/beam_test.scad` has short ends of the lid beam to try in the slots of printed front and rear walls, with four clearances behind the tooth, where the slot's bridge can sag; the **Beam Coupons** plate prints them with the beam's settings and no brim, which would fill the hooks. `MODULE_API.md` and `GRID_FEATURE_MAP.md` document the joint helpers and feature→tile assignments.
 
 ### 3. Lid seat
 The lid **drops straight down from above**, and its `3.2 mm` rim sits on the wall tops. Inside the wall-top lips the lid is `4 mm` thicker (`lid_core_drop`), and that core drops between the lips with `0.3 mm` clearance per side (`lid_inset_gap`), which locates the lid front to back and side to side. **Gravity holds it in place**, by design: there is no latch, and it only comes off straight up. Before moving or tipping the case, take the drives out or strap the lid down, since the lid also keeps the HDD cage in its floor pockets. Lift the case from underneath, not by the lid's ears. To lift the lid off, grip the two **lift ears** (`lid_ear_*`), one in the middle of the front edge and one in the middle of the rear edge. Each is `90 mm` wide, sticks out `12 mm` past the wall and is `3.2 mm` thick, flush with the lid's top face so a device can still sit on it. The outer corners and the inside corners where it meets the case edge share a `4 mm` radius (`lid_ear_r`). They are split across `lid_c1_*` and `lid_c2_*`, and the front one clears the drive door when it is raised. Tile dovetails run through the full `7.2 mm`, three evenly spaced along each tile edge.
@@ -311,6 +311,7 @@ alcatraz-case/
 │   ├── hdd_sled.scad        # Tool-less pinch-latch 3.5" drive sled (print 4x)
 │   ├── hdd_door.scad        # Perforated front drive bay door (stepped side hooks, full-height dovetail handle)
 │   ├── dovetail_test.scad   # Keystone dovetail tolerance coupon
+│   ├── beam_test.scad       # Lid beam hook coupons for the front / rear wall slots
 │   └── wall_test.scad       # Wall joint coupons: feet, corners and flat seams
 ├── MODULE_API.md            # Keystone joint module contract
 ├── GRID_FEATURE_MAP.md      # Feature → tile assignment map
@@ -348,6 +349,7 @@ Outputs to `stl/`:
 - `hdd_door.stl`
 - `dovetail_test_male.stl`, `dovetail_test_female_0.10.stl`, `dovetail_test_female_0.05.stl`
 - `wall_test_foot.stl`, `wall_test_corner.stl`, `wall_test_mid.stl`, `wall_test_small.stl` (wall joint coupons, as exported)
+- `beam_test.stl` (four lid beam hook coupons, as exported, on their sides)
 
 `part=lid_l` / `lid_r` build left/right lid groupings from the tiles for previews; the exported lid parts are the eight tiles.
 

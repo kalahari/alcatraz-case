@@ -39,11 +39,11 @@ beam_ridge_n = beam_tooth_t + beam_gap;      // 4.5: ridge's outboard face
 beam_tooth_z0 = beam_ridge_z - beam_tooth_h; // 151: tooth tip
 beam_slot_z0 = beam_tooth_z0 - beam_gap;     // 155.7: slot floor. The tooth never touches it
 
-// Hook outline [n, z], one end, overlapping 2 mm into the body
-function beam_hook_pts() = let(c = beam_fillet, t = 0.6) [
+// Hook outline [n, z], one end, overlapping 2 mm into the body. tooth = tooth thickness (parts/beam_test.scad varies it)
+function beam_hook_pts(tooth = beam_tooth_t) = let(c = beam_fillet, t = 0.6) [
     [beam_end_n + 2, beam_z1], [beam_lip_n, beam_z1], [beam_lip_n, beam_arm_z1], [0, beam_arm_z1],
-    [0, beam_tooth_z0], [beam_tooth_t - t, beam_tooth_z0], [beam_tooth_t, beam_tooth_z0 + t],   // lead-in on the tip
-    [beam_tooth_t, beam_ridge_z - c], [beam_tooth_t + c, beam_ridge_z],                         // filled corners beside the ridge
+    [0, beam_tooth_z0], [tooth - t, beam_tooth_z0], [tooth, beam_tooth_z0 + t],   // lead-in on the tip
+    [tooth, beam_ridge_z - c], [tooth + c, beam_ridge_z],                         // filled corners beside the ridge
     [beam_end_n - c, beam_ridge_z], [beam_end_n, beam_ridge_z - c], [beam_end_n + 2, beam_ridge_z - c]
 ];
 

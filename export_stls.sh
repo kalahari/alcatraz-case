@@ -58,6 +58,7 @@ done
 for s in foot corner mid small; do
   export_coupon wall_test.scad "wall_test_${s}.stl" -D "show=\"${s}\""
 done
+export_coupon beam_test.scad "beam_test.stl"
 
 echo ""
 echo "All STLs exported to ${OUT_DIR}/:"
