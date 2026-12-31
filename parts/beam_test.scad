@@ -6,7 +6,8 @@
 // into the space the tooth needs. Each piece has a thinner tooth than the last. Its outer face stays flush with
 // the wall; the clearance opens up on the ridge side only.
 //
-// The number is the clearance between tooth and ridge as drawn, in tenths of a mm. 03 is the beam as designed.
+// The number is the clearance between tooth and ridge as drawn, in tenths of a mm. 03 is the beam as designed,
+// and fitted best in the printed walls (2026-12-30).
 // Prints like the beam: on its side, number up, with the beam's settings.
 // =============================================================================
 

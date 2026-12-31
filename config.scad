@@ -360,7 +360,7 @@ beam_ridge_z  = beam_z1 - 5.6;                       // 162: top of the lip's ri
 beam_tooth_t  = 4.2;                                 // Tooth thickness, in from the wall's outside face; leaves a 4.7 mm ridge
 beam_tooth_h  = 6.0;                                 // How far the tooth hangs below the ridge top
 beam_fillet   = 0.8;                                 // Filled inside corners of the hook
-beam_gap      = 0.3;                                 // Clearance around the ridge and under the tooth
+beam_gap      = 0.3;                                 // Clearance around the ridge and under the tooth. Confirmed with the beam_test.scad coupons (2026-12-30)
 beam_floor_t  = 2.7;                                 // Lip material under the slot (down to Z = 153)
 beam_pad_skin = 3.2;                                 // Lip material on each side of the slot
 beam_tol      = 0.2;                                 // Slot clearance per side (X)
