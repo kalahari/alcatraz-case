@@ -13,7 +13,8 @@
 // shape and a straight tongue reaches into the front / rear lip.
 //
 // Keys are keystoned like the dovetails (dt_keystone narrower at the bottom,
-// dt_tol clearance in the pocket). They seat just below the wall top, the lid
+// dt_tol clearance in the pocket, confirmed with the key_test.scad coupons
+// 2026-12-31). They seat just below the wall top, the lid
 // rim covers them, and a hole through each pocket floor lets a pin push them
 // out from below once the walls are off the base.
 // =============================================================================

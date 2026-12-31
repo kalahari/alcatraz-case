@@ -2,7 +2,7 @@
 // Wall-top key test coupons: mid and corner keys at five clearances, to try in the pockets of the printed walls.
 //
 // The pockets' sloped inner side rises off the bed as the walls print, so like the wall feet it comes out as small
-// stairs that stick out past the drawn face. The keys' dt_tol (0.05) may be too tight there.
+// stairs that stick out past the drawn face. These coupons check that the keys' dt_tol (0.05) isn't too tight there.
 //
 // Each key hangs under a labelled grip, so it can be pulled back out without the push-out hole. Seated, the grip
 // is grip_gap above the wall top; if the gap is bigger, the key isn't all the way down. The grip points out of the case.
@@ -10,7 +10,8 @@
 //   top row     mid keys, for any mid-seam
 //   bottom row  corner_a keys, for the front-left and rear-right corners (corner_b is the mirror image)
 //
-// The number is the clearance per side, in hundredths of a mm. 05 is the key as designed.
+// The number is the clearance per side, in hundredths of a mm. 05 is the key as designed,
+// and fitted best for both types in the printed walls (2026-12-31).
 // Prints grip down, key up. Use the nozzle, layer height and settings the real keys will have.
 // =============================================================================
 
