@@ -5,6 +5,7 @@
 // "above": a device standing on the lid, as wide as the case and reaching forward to the rack ear face.
 // "cage_drop" (a only): the whole HDD cage at 2 mm steps along its straight drop from above the walls to its
 //   seat. drop_k / drop_n split the steps between runs: run k of n takes every n-th step.
+// "seam_clip": the clip on the key pad above the drive door, at the pad's drawn width.
 // "bosses": the floor M4 insert bosses (shelf_inserts), base flare included.
 // "psu_out": the PSU, with its raised AC socket and a psu_guard_t thick fan guard, at steps along its way out past the wall-top lips:
 //   up over its stops, forward and left, then straight up.
@@ -18,6 +19,7 @@ use <parts/hdd_cage.scad>
 use <parts/base.scad>
 use <parts/wall.scad>
 use <parts/lid.scad>
+use <parts/seam_clip.scad>
 
 a = "cage";
 b = "chassis";
@@ -31,7 +33,7 @@ shell_parts = concat(
     [for (t = ["base", "lid"], c = [0 : grid_nx - 1], r = [0 : grid_ny - 1]) str(t, "_c", c, "_r", r)],
     [for (s = ["front", "rear"], i = [0 : 2]) str("wall_", s, "_", i)],
     [for (s = ["left", "right"], i = [0 : 1]) str("wall_", s, "_", i)]);
-special_groups = ["chassis", "lid", "door_entry", "above", "bosses", "cage_drop", "psu_out", "sweep0", "sweep1", "sweep2", "sweep3"];
+special_groups = ["chassis", "lid", "seam_clip", "door_entry", "above", "bosses", "cage_drop", "psu_out", "sweep0", "sweep1", "sweep2", "sweep3"];
 
 function has(list, n) = len([for (g = list) if (g == n) 1]) > 0;
 for (n = [a, b])
@@ -43,6 +45,7 @@ module grp(n) {
     else if (n == "lid") translate([0, 0, lid_dz]) { full_assembly("lid_l"); full_assembly("lid_r"); }
     else if (n == "door_entry") translate([0, 0, door_entry_lift]) full_assembly("door");
     else if (n == "above") translate([0, shelf_y0, case_h]) cube([case_w, case_d, 44]);
+    else if (n == "seam_clip") seam_clip_seated();
     else if (n == "bosses") insert_bosses();
     else if (n == "psu_out") psu_out_path();
     else if (len(n) == 6 && str(n[0], n[1], n[2], n[3], n[4]) == "sweep") sled_sweep(ord(n[5]) - 48);

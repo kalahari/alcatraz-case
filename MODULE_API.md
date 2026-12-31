@@ -38,6 +38,8 @@ Ground truth: `parts/wall.scad` header, `wall_mid_joint`, corner joints, feet; m
 
 **Wall-top keys** (`parts/wall_key.scad`): `wall_key(kind)` is one key as printed (`"mid"`, `"corner_a"`, `"corner_b"`), `wall_keys()` all ten seated, `wall_key_pads(side)` the thicker lip, `wall_key_pockets()` every pocket cutter. See `SEAM_CONTRACT.md` §4.
 
+**Seam clip** (`parts/seam_clip.scad`): `seam_clip(width)` is one clip as printed, `seam_clip_seated(width)` the same clip above the drive door, `seam_clip_set()` every width in `clip_widths`.
+
 **Lid support beam** (`parts/lid_beam.scad`): `lid_beam()` seated, `lid_beam_print()` as printed, `beam_socket_pad(side)` the thicker lip, `beam_socket(side)` the socket cutter (`side` = `"front"` / `"rear"`). See `SEAM_CONTRACT.md` §5.
 
 **3) Wall → base feet:**

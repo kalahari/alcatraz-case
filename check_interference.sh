@@ -87,8 +87,9 @@ sensor:chassis sensor:lid sensor:beam sensor:keys sensor:cage sensor:itx sensor:
 sweep0:chassis sweep1:chassis sweep2:chassis sweep3:chassis
 shelf:chassis shelf:lid shelf:door shelf:door_entry shelf:sleds shelf:hdds shelf:beam
 bosses:cage bosses:itx bosses:psu bosses:fans bosses:sleds bosses:hdds
-cage_drop:chassis cage_drop:psu cage_drop:itx cage_drop:serial cage_drop:keys cage_drop:beam cage_drop:sensor
+cage_drop:chassis cage_drop:psu cage_drop:itx cage_drop:serial cage_drop:keys cage_drop:beam cage_drop:sensor cage_drop:seam_clip
 psu_out:chassis psu_out:keys psu_out:beam psu_out:itx psu_out:serial psu_out:fans psu_out:cage psu_out:sensor
+seam_clip:chassis seam_clip:lid seam_clip:keys seam_clip:door seam_clip:door_entry seam_clip:cage seam_clip:sleds seam_clip:hdds seam_clip:itx seam_clip:beam seam_clip:serial
 walls:base
 wall_front_0:wall_front_1 wall_front_1:wall_front_2 wall_rear_0:wall_rear_1 wall_rear_1:wall_rear_2
 wall_left_0:wall_left_1 wall_right_0:wall_right_1

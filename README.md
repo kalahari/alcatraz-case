@@ -120,6 +120,7 @@ The shell is drawn in multiples of `0.8 mm`, so print it with a `0.8 mm` nozzle.
 - **Drive door:** print it standing on its bottom edge, as exported, with tree supports from the bed under the upper three hooks on each side. The **HDD Door** plate of `stl/alcatraz-case-0.4.3mf` is set up this way, with a `7 mm` radius brim ear at each end. The ears sit on the outside corners, clear of the gap behind the panel that the wall lugs slide into.
 - **Wall-top keys:** the **Wall Keys** plate of `stl/alcatraz-case-0.4.3mf` has all ten, wide end down and without a brim. The two corner types are mirror images and unmarked, so keep them apart: with the plate seen from the front, the front row is two `corner_a` on the left and two `corner_b` on the right.
 - **Key above the drive door:** that seam has only one small dovetail above the opening, and a standard mid key wedges it open. `wall_key_mid_10` and `wall_key_mid_15` are looser mid keys to try there instead, with `0.10` and `0.15 mm` clearance per side. The **Mid Key Fits** plate prints one of each. The `10` has one dimple in its narrow end and the `15` has two.
+- **Seam clips:** print `seam_clip.stl` base down with the keys' settings, without a brim or supports, as on the **Seam Clips** plate of `stl/alcatraz-case-0.4.3mf`. It has four clips with inside widths from `13.7` to `14.0 mm`, marked on the base. Use the tightest one that pushes fully on.
 - **Coupons:** print the dovetail coupons with the same nozzle, loops and line width as the parts they stand for.
 
 ### Heat-Set Inserts
@@ -202,6 +203,8 @@ Every wall bottom has male tabs (`axis="-z"`, length = the `7.6 mm` floor, neck 
 Wall mid-seams are **through-thickness**: insertion along the wall normal (`length = wall_t`), bite across the seam toward the lower-index panel (`depth = wall_mid_depth`), male on the **higher-index** panel. No inward pads. Tabs are `6 mm` deep and `12 mm` wide at the tip, with `dt_tol` clearance (`5 mm` and `4.2 mm` in the narrow strips above and below the door). Both side mid-seams run a full-height tab row (`mid_tops`): the joint stays in the wall, clear of the frozen cage on the left (`cage_x = 10.2`) and `2 mm` outboard of the PSU on the right. Left pockets stop at the inner face so they do not cut the anti-tilt rib.
 
 **Wall-top keys** (`parts/wall_key.scad`, `key_*` in `config.scad`) stop the panel tops moving in or out relative to each other. Ten small loose keys drop in from above, one across each mid-seam (6 × `wall_key_mid`) and each corner (2 × `wall_key_corner_a` at front-left and rear-right, 2 × `wall_key_corner_b` at front-right and rear-left). The lip is thickened to `6.8 mm` around each one, still `2.4 mm` above the PSU. Keys use the dovetails' `dt_tol` and `dt_keystone`, and seat `0.4 mm` below the wall top, where the lid's rim covers them. Each pocket's inner side slopes at 45° so it prints without support with the wall outer face down. To take a key out, lift the walls off the base and push a `2 mm` pin up through the hole in the pocket floor. The top mid-seam dovetails stop at `Z = 165`, below the pockets.
+
+**Seam clip** (`parts/seam_clip.scad`): an optional U-shaped piece that holds the seam above the drive door closed, where there is only room for one small dovetail. It grips both sides of the thickened lip around the key, below the lip itself, and pulls the two panels together. Its base sits under that block and its back stops `0.4 mm` below the lid's core. It pushes on from inside the case or up from below, with or without the key in place, and only friction holds it. Pull it off before pushing the key out, because it covers the key's push-out hole.
 
 **Assembly markings** (`lib/markings.scad`): every base tile, wall panel and lid tile, and the beam, has its name debossed `0.8 mm` deep in the face that is inside the assembled case. That face is up on the print bed, so the marks need no support. The names match the STL files, so `BASE C1 R0` is `base_c1_r0` and `REAR 2` is `wall_rear_2`. The base, lid, side walls and beam also have an arrow to the front of the case. Columns count from the left and rows from the front, as seen from the front of the case:
 
@@ -317,6 +320,7 @@ alcatraz-case/
 │   ├── hdd_door.scad        # Perforated front drive bay door (stepped side hooks, full-height dovetail handle)
 │   ├── dovetail_test.scad   # Keystone dovetail tolerance coupon
 │   ├── key_test.scad        # Wall-top key clearance coupons
+│   ├── seam_clip.scad       # Friction clip that holds the seam above the drive door closed, in four widths
 │   ├── beam_test.scad       # Lid beam hook coupons for the front / rear wall slots
 │   └── wall_test.scad       # Wall joint coupons: feet, corners and flat seams
 ├── MODULE_API.md            # Keystone joint module contract
@@ -349,6 +353,7 @@ Outputs to `stl/`:
 - `wall_front_1_text.stl` (second-color lettering; print together with `wall_front_1.stl`, as parts of one object)
 - `wall_key_mid.stl` (print 6×), `wall_key_corner_a.stl` (2×), `wall_key_corner_b.stl` (2×) (as exported, wide end on the bed)
 - `wall_key_mid_10.stl`, `wall_key_mid_15.stl` (looser mid keys to try above the drive door, as exported)
+- `seam_clip.stl` (four widths of the clip for the seam above the drive door; use one, base on the bed)
 - `lid_beam.stl` (as exported, on its side; `235 mm` long)
 - `lid_c0_r0.stl` … `lid_c3_r1.stl` (8 lid tiles; flip so the top face is on the bed)
 - `hdd_cage.stl`

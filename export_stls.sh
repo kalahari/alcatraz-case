@@ -60,6 +60,7 @@ for s in foot corner mid small; do
 done
 export_coupon beam_test.scad "beam_test.stl"
 export_coupon key_test.scad "key_test.stl"
+export_coupon seam_clip.scad "seam_clip.stl"
 
 echo ""
 echo "All STLs exported to ${OUT_DIR}/:"
