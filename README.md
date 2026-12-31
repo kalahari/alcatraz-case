@@ -111,12 +111,13 @@ The shell is drawn in multiples of `0.8 mm`, so print it with a `0.8 mm` nozzle.
 | Wall-top keys | `0.4` / `0.2 mm` | 4 | 5 / 5 | 100% |
 | Drive door and sleds | `0.4` / `0.2 mm` | 4 | 5 / 5 | 25% |
 
-- **Bambu Studio projects:** nozzle size is set per project, so there are two. `stl/alcatraz-case-0.8.3mf` is for the `0.8 mm` nozzle (cage, base, walls, lid, lid beam and their coupons), and `stl/alcatraz-case-0.4.3mf` is for the `0.4 mm` nozzle (drive sled and wall-top key coupons).
+- **Bambu Studio projects:** nozzle size is set per project, so there are two. `stl/alcatraz-case-0.8.3mf` is for the `0.8 mm` nozzle (cage, base, walls, lid, lid beam and their coupons), and `stl/alcatraz-case-0.4.3mf` is for the `0.4 mm` nozzle (drive sled, drive door and wall-top key coupons).
 - **Infill pattern:** gyroid. A 45° grid also works, but its lines cross within each layer, where the nozzle can catch on them, and its long straight lines pull more on large ABS tiles. For more strength, add loops or shell layers before infill.
 - **Line width:** set `0.80 mm` for the walls. At Bambu Studio's default of `0.82 mm`, two lines are slightly too wide for the `1.6 mm` webs.
 - **Front lettering:** keep the wall generator on Classic for `wall_front_1`. Sliced at `0.80 mm`, Classic fills the letters slightly better than Arachne, which leaves a hole in the middle of the `t`. Place the prime tower clear of the panel, for example with the panel toward the front of the bed and the tower behind it; slicing fails if they overlap. If the two colors print from separate nozzles, both need to be `0.8 mm`.
 - **Base layers:** add a height range modifier with `0.2 mm` layers from `7.6 mm` up. The cage pads (`8.6 mm`) and motherboard standoffs (`18.6 mm`) end halfway through a `0.4 mm` layer and could otherwise print `0.2 mm` high or low, and the cage has only `0.3 mm` of clearance under the lid.
 - **Lid beam:** don't use a full brim, which would fill the gaps in the hooks. The **Lid Beam** plate of `stl/alcatraz-case-0.8.3mf` has a `7 mm` radius brim ear at each end instead, on the hook's outer top corner, and lays the beam at 45° to keep its ends away from the bed edges. Trim the ears flush, because the end shows on the outside of the wall and the top sits just under the lid.
+- **Drive door:** print it standing on its bottom edge, as exported, with tree supports from the bed under the upper three hooks on each side. The **HDD Door** plate of `stl/alcatraz-case-0.4.3mf` is set up this way, with a `7 mm` radius brim ear at each end. The ears sit on the outside corners, clear of the gap behind the panel that the wall lugs slide into.
 - **Coupons:** print the dovetail coupons with the same nozzle, loops and line width as the parts they stand for.
 
 ### Heat-Set Inserts
