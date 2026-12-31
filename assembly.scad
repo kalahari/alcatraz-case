@@ -29,6 +29,7 @@ use <parts/hdd_cage.scad>
 // "wall_left_0", "wall_left_1", "wall_right_0", "wall_right_1"
 // "lid_c0_r0" .. "lid_c3_r1", plus "lid_l" / "lid_r" preview groupings (lid_half)
 // "wall_key_mid", "wall_key_corner_a", "wall_key_corner_b"
+// "wall_key_mid_10", "wall_key_mid_15" (looser mid keys for the seam above the drive door)
 // "lid_beam", "sled", "door", "cage"
 part = "assembly";
 
@@ -205,6 +206,10 @@ if (part == "assembly") {
     wall_front_1_text();
 } else if (part == "wall_key_mid") {
     wall_key("mid");
+} else if (part == "wall_key_mid_10") {
+    wall_key_loose(0.10, dots = 1);
+} else if (part == "wall_key_mid_15") {
+    wall_key_loose(0.15, dots = 2);
 } else if (part == "wall_key_corner_a") {
     wall_key("corner_a");
 } else if (part == "wall_key_corner_b") {

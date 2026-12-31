@@ -145,4 +145,18 @@ module wall_key(kind) {
             key_solid(kind == "mid" ? "mid" : "corner");
 }
 
+// Looser mid key, for the seam above the drive door. Its single small dovetail can't hold the seam against a dt_tol
+// key, whose sloped sides wedge the panels apart along the wall. `clear` is the clearance per side in the pocket.
+// `dots` are dimples in the narrow end, to tell the sizes apart.
+module wall_key_loose(clear, dots) {
+    dot_d = 1.4;
+    dot_depth = 0.6;
+    difference() {
+        rotate([180, 0, 0]) translate([0, 0, key_recess]) key_solid("mid", dt_tol - clear);
+        for (i = [0 : dots - 1])
+            translate([(i - (dots - 1) / 2) * 3, -(key_n0 + 2.2), key_h - dot_depth])
+                cylinder(h = dot_depth + 1, d = dot_d, $fn = 24);
+    }
+}
+
 wall_key(key_show);

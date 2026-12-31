@@ -119,6 +119,7 @@ The shell is drawn in multiples of `0.8 mm`, so print it with a `0.8 mm` nozzle.
 - **Lid beam:** don't use a full brim, which would fill the gaps in the hooks. The **Lid Beam** plate of `stl/alcatraz-case-0.8.3mf` has a `7 mm` radius brim ear at each end instead, on the hook's outer top corner, and lays the beam at 45° to keep its ends away from the bed edges. Trim the ears flush, because the end shows on the outside of the wall and the top sits just under the lid.
 - **Drive door:** print it standing on its bottom edge, as exported, with tree supports from the bed under the upper three hooks on each side. The **HDD Door** plate of `stl/alcatraz-case-0.4.3mf` is set up this way, with a `7 mm` radius brim ear at each end. The ears sit on the outside corners, clear of the gap behind the panel that the wall lugs slide into.
 - **Wall-top keys:** the **Wall Keys** plate of `stl/alcatraz-case-0.4.3mf` has all ten, wide end down and without a brim. The two corner types are mirror images and unmarked, so keep them apart: with the plate seen from the front, the front row is two `corner_a` on the left and two `corner_b` on the right.
+- **Key above the drive door:** that seam has only one small dovetail above the opening, and a standard mid key wedges it open. `wall_key_mid_10` and `wall_key_mid_15` are looser mid keys to try there instead, with `0.10` and `0.15 mm` clearance per side. The **Mid Key Fits** plate prints one of each. The `10` has one dimple in its narrow end and the `15` has two.
 - **Coupons:** print the dovetail coupons with the same nozzle, loops and line width as the parts they stand for.
 
 ### Heat-Set Inserts
@@ -226,7 +227,7 @@ Start all of a tile's tabs together and keep it level. The dovetails have no sto
 *Walls*
 1. Join each wall's panels with their outer faces down, highest number first, pressing each next panel down onto the last: `FRONT 2`, `1`, `0`; `REAR 2`, `1`, `0`; `LEFT 1`, `0`; `RIGHT 1`, `0`.
 2. Stand the front and rear walls up and press the side walls inward into their sockets.
-3. Press the ten keys into the wall tops, wide end up.
+3. Press the ten keys into the wall tops, wide end up. The wide end is the face that was on the print bed. Above the drive door, use a looser mid key if the standard one pushes the seam open (see [Print Settings](#print-settings)).
 4. Stand the PSU between its stops on the base. They leave `1 mm` in front of it and `0.5 mm` on its left (`psu_gap_front` / `psu_gap_left`); its four screws hold it against the rear wall. The PSU can also go in after the walls, by the removal path below in reverse.
 5. Press the closed frame straight down into the base, around the PSU.
 
@@ -347,6 +348,7 @@ Outputs to `stl/`:
 - `wall_front_0.stl` … `wall_front_2.stl`, `wall_rear_0.stl` … `wall_rear_2.stl`, `wall_left_0.stl` / `wall_left_1.stl`, `wall_right_0.stl` / `wall_right_1.stl` (print outer face down)
 - `wall_front_1_text.stl` (second-color lettering; print together with `wall_front_1.stl`, as parts of one object)
 - `wall_key_mid.stl` (print 6×), `wall_key_corner_a.stl` (2×), `wall_key_corner_b.stl` (2×) (as exported, wide end on the bed)
+- `wall_key_mid_10.stl`, `wall_key_mid_15.stl` (looser mid keys to try above the drive door, as exported)
 - `lid_beam.stl` (as exported, on its side; `235 mm` long)
 - `lid_c0_r0.stl` … `lid_c3_r1.stl` (8 lid tiles; flip so the top face is on the bed)
 - `hdd_cage.stl`

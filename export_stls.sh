@@ -36,7 +36,7 @@ for r in 0 1; do
   export_part "wall_left_${r}"  "wall_left_${r}.stl"
   export_part "wall_right_${r}" "wall_right_${r}.stl"
 done
-for k in mid corner_a corner_b; do
+for k in mid mid_10 mid_15 corner_a corner_b; do
   export_part "wall_key_${k}" "wall_key_${k}.stl"
 done
 export_part "lid_beam" "lid_beam.stl"
